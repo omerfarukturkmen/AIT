@@ -37,7 +37,7 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// Featured card: a deep black panel with a fine turquoise edge, like the logo.
+/// Featured card: a deep navy panel with a fine orange edge, like the logo.
 /// Its content always uses the dark theme so it reads well in both modes.
 class HeroCard extends StatelessWidget {
   final Widget child;
@@ -49,14 +49,14 @@ class HeroCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(Gap.xl),
   });
 
-  static const Color foreground = Color(0xFFF5F3EE);
-  static const Color muted = Color(0xFFB4B0A8);
+  static const Color foreground = AppTheme.ivory;
+  static const Color muted = Color(0xFFA8B0BF);
 
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0xFF141416),
+        color: const Color(0xFF0F1A2C),
         borderRadius: BorderRadius.circular(Radii.lg),
         border: Border.all(color: AppTheme.accent.withValues(alpha: 0.28)),
         boxShadow: const [

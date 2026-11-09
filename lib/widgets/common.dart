@@ -253,7 +253,7 @@ class _RingPainter extends CustomPainter {
       old.progress != progress || old.color != color || old.track != track;
 }
 
-/// App logo: the turquoise "AIT" icon (assets/brand/ait_icon.png, drawn from
+/// App logo: the ivory-on-navy "AIT" icon (assets/brand/ait_icon.png, drawn from
 /// assets/brand/ait_icon.svg).
 class BrandMark extends StatelessWidget {
   final double size;

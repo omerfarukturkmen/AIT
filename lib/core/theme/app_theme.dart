@@ -95,12 +95,16 @@ abstract final class Radii {
 }
 
 abstract final class AppTheme {
-  /// Brand palette: black and turquoise, after the AIT logo. Status colors
-  /// (green / orange / red) stay distinct from the turquoise accent.
-  static const Color accent = Color(0xFF2DD4BF);
-  static const Color accentLight = Color(0xFFA7F3EA);
-  static const Color accentDeep = Color(0xFF0F766E);
-  static const Color ink = Color(0xFF0A0C0C);
+  /// Brand palette, after the AIT logo: deep navy (trust), ivory (premium)
+  /// and a signal orange used sparingly for actions (sport). Steel blue
+  /// carries icons so the orange stays special. Status colors stay distinct.
+  static const Color accent = Color(0xFFFF7A3D);
+  static const Color accentLight = Color(0xFFFFD2BC);
+  static const Color accentDeep = Color(0xFFD9480F);
+  static const Color steel = Color(0xFF8FB3E8);
+  static const Color steelDeep = Color(0xFF1F4E8C);
+  static const Color ivory = Color(0xFFF4F1EA);
+  static const Color ink = Color(0xFF0A1220);
   static const Color brand = accent;
 
   /// Display font for headings and numbers (bundled, see pubspec.yaml).
@@ -108,74 +112,72 @@ abstract final class AppTheme {
 
   static ThemeData dark() {
     const tokens = AppTokens(
-      surfaceRaised: Color(0xFF1C2121),
-      border: Color(0xFF283030),
-      textSecondary: Color(0xFFA3ADAC),
-      textTertiary: Color(0xFF6E7978),
-      success: Color(0xFF86EFAC),
-      warning: Color(0xFFFB923C),
+      surfaceRaised: Color(0xFF172338),
+      border: Color(0xFF22304A),
+      textSecondary: Color(0xFFA8B0BF),
+      textTertiary: Color(0xFF6F7A8D),
+      success: Color(0xFF4ADE80),
+      warning: Color(0xFFFACC15),
       danger: Color(0xFFF87171),
-      info: Color(0xFF7DB4F5),
+      info: steel,
     );
     const scheme = ColorScheme(
       brightness: Brightness.dark,
       primary: accent,
-      onPrimary: Color(0xFF032E2A),
-      primaryContainer: Color(0xFF0B3B37),
+      onPrimary: Color(0xFF1F0A00),
+      primaryContainer: Color(0xFF3A1E10),
       onPrimaryContainer: accentLight,
-      secondary: accent,
-      onSecondary: Color(0xFF032E2A),
-      secondaryContainer: Color(0xFF0A302D),
-      onSecondaryContainer: accentLight,
+      secondary: steel,
+      onSecondary: Color(0xFF0A1A33),
+      secondaryContainer: Color(0xFF1C2C47),
+      onSecondaryContainer: Color(0xFFD6E4FA),
       error: Color(0xFFF87171),
       onError: Color(0xFF2B0505),
-      surface: Color(0xFF141818),
-      onSurface: Color(0xFFF1F5F4),
-      onSurfaceVariant: Color(0xFFA3ADAC),
-      surfaceContainerHighest: Color(0xFF1C2121),
-      outline: Color(0xFF3E4847),
-      outlineVariant: Color(0xFF283030),
-      inverseSurface: Color(0xFFF1F5F4),
-      onInverseSurface: Color(0xFF141818),
+      surface: Color(0xFF111B2C),
+      onSurface: ivory,
+      onSurfaceVariant: Color(0xFFA8B0BF),
+      surfaceContainerHighest: Color(0xFF172338),
+      outline: Color(0xFF3A4963),
+      outlineVariant: Color(0xFF22304A),
+      inverseSurface: ivory,
+      onInverseSurface: Color(0xFF111B2C),
     );
     return _build(scheme, tokens, background: ink);
   }
 
   static ThemeData light() {
     const tokens = AppTokens(
-      surfaceRaised: Color(0xFFEFEFF2),
-      border: Color(0xFFE3E3E8),
-      textSecondary: Color(0xFF6E6E73),
-      textTertiary: Color(0xFF8E8E93),
+      surfaceRaised: Color(0xFFEEEBE4),
+      border: Color(0xFFE2DED5),
+      textSecondary: Color(0xFF5B6577),
+      textTertiary: Color(0xFF8A93A3),
       success: Color(0xFF15803D),
-      warning: Color(0xFFC2410C),
+      warning: Color(0xFFA16207),
       danger: Color(0xFFDC2626),
-      info: Color(0xFF1D4ED8),
+      info: steelDeep,
     );
-    // Turquoise is too light for text on white: light mode uses black
-    // buttons with turquoise labels and a deeper teal for icons and tints.
     const scheme = ColorScheme(
       brightness: Brightness.light,
-      primary: Color(0xFF1D1D1F),
-      onPrimary: Color(0xFF5EEAD4),
-      primaryContainer: Color(0xFFD5F5F0),
-      onPrimaryContainer: Color(0xFF053B36),
-      secondary: accentDeep,
+      primary: accentDeep,
+      onPrimary: Colors.white,
+      primaryContainer: Color(0xFFFFE4D6),
+      onPrimaryContainer: Color(0xFF5A1D02),
+      secondary: steelDeep,
       onSecondary: Colors.white,
-      secondaryContainer: Color(0xFFD5F5F0),
-      onSecondaryContainer: Color(0xFF053B36),
+      secondaryContainer: Color(0xFFDDE8F7),
+      onSecondaryContainer: Color(0xFF0E2A52),
       error: Color(0xFFDC2626),
       onError: Colors.white,
       surface: Colors.white,
-      onSurface: Color(0xFF1D1D1F),
-      onSurfaceVariant: Color(0xFF6E6E73),
-      surfaceContainerHighest: Color(0xFFEFEFF2),
-      outline: Color(0xFFC7C7CC),
-      outlineVariant: Color(0xFFE3E3E8),
-      inverseSurface: Color(0xFF1C2121),
-      onInverseSurface: Color(0xFFF1F5F4),
+      onSurface: Color(0xFF0E1A2B),
+      onSurfaceVariant: Color(0xFF5B6577),
+      surfaceContainerHighest: Color(0xFFEEEBE4),
+      outline: Color(0xFFC9C4B9),
+      outlineVariant: Color(0xFFE2DED5),
+      inverseSurface: Color(0xFF111B2C),
+      onInverseSurface: ivory,
     );
-    return _build(scheme, tokens, background: const Color(0xFFF5F5F7));
+    return _build(scheme, tokens, background: ivory);
   }
 
   static ThemeData _build(
