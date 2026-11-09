@@ -37,8 +37,8 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// Featured card: black gradient with a volt glow and a fine volt edge. Its
-/// content always uses the dark theme so it reads well in both modes.
+/// Featured card: a deep black panel with a fine gold edge, like the logo.
+/// Its content always uses the dark theme so it reads well in both modes.
 class HeroCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -49,22 +49,23 @@ class HeroCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(Gap.xl),
   });
 
-  static const Color foreground = Color(0xFFF2F4F6);
-  static const Color muted = Color(0xFFB9C0C8);
+  static const Color foreground = Color(0xFFF5F3EE);
+  static const Color muted = Color(0xFFB4B0A8);
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(Radii.lg);
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: radius,
-        border: Border.all(color: AppTheme.volt.withValues(alpha: 0.35)),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF0B0C0E), Color(0xFF15190F), Color(0xFF2B3A0C)],
-          stops: [0, 0.55, 1],
-        ),
+        color: const Color(0xFF141416),
+        borderRadius: BorderRadius.circular(Radii.lg),
+        border: Border.all(color: AppTheme.gold.withValues(alpha: 0.28)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 24,
+            offset: Offset(0, 10),
+          ),
+        ],
       ),
       child: Theme(
         data: AppTheme.dark(),

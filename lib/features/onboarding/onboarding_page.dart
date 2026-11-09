@@ -92,7 +92,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     children: [
                       const BrandMark(size: 36),
                       const SizedBox(width: Gap.md),
-                      Text(l10n.appName, style: context.text.titleLarge),
+                      const Wordmark(size: 22),
                       const Spacer(),
                       const _LanguageToggle(),
                       TextButton(

@@ -102,7 +102,7 @@ class AppMenuDrawer extends StatelessWidget {
                 children: [
                   const BrandMark(size: 28),
                   const SizedBox(width: Gap.sm),
-                  Text(l10n.appName, style: context.text.titleSmall),
+                  const Wordmark(size: 16),
                   const Spacer(),
                   Text('v$appVersion', style: context.text.labelSmall),
                 ],
@@ -136,14 +136,14 @@ class _MenuHeader extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: Colors.black.withValues(alpha: 0.35),
-              border: Border.all(color: AppTheme.volt, width: 1.5),
+              border: Border.all(color: AppTheme.gold, width: 1.5),
             ),
             child: user == null
-                ? const Icon(Icons.person_rounded, color: AppTheme.volt)
+                ? const Icon(Icons.person_rounded, color: AppTheme.gold)
                 : Text(
                     user.initials,
                     style: context.text.titleMedium?.copyWith(
-                      color: AppTheme.volt,
+                      color: AppTheme.gold,
                     ),
                   ),
           ),

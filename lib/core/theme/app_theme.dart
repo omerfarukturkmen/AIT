@@ -95,83 +95,87 @@ abstract final class Radii {
 }
 
 abstract final class AppTheme {
-  /// Brand palette: near-black with a single volt (neon lime) accent. Status
-  /// colors (emerald / orange / red) stay distinct from the accent.
-  static const Color volt = Color(0xFFC6F432);
-  static const Color voltSoft = Color(0xFFE4FBA0);
-  static const Color ink = Color(0xFF0A0B0D);
-  static const Color brand = volt;
+  /// Brand palette: black and gold, after the AIT logo. Status colors
+  /// (emerald / orange / red) stay distinct from the gold accent.
+  static const Color gold = Color(0xFFE2B451);
+  static const Color goldLight = Color(0xFFF6DFA2);
+  static const Color goldDeep = Color(0xFF9C7414);
+  static const Color ink = Color(0xFF0B0B0C);
+  static const Color brand = gold;
+
+  /// Display font for headings and numbers (bundled, see pubspec.yaml).
+  static const String displayFont = 'Montserrat';
 
   static ThemeData dark() {
     const tokens = AppTokens(
-      surfaceRaised: Color(0xFF1C1F24),
-      border: Color(0xFF272B31),
-      textSecondary: Color(0xFFA8AFB8),
-      textTertiary: Color(0xFF6F7782),
+      surfaceRaised: Color(0xFF1F1F22),
+      border: Color(0xFF2A2A2E),
+      textSecondary: Color(0xFFA9A6A0),
+      textTertiary: Color(0xFF74716B),
       success: Color(0xFF34D399),
       warning: Color(0xFFFB923C),
       danger: Color(0xFFF87171),
-      info: Color(0xFF60A5FA),
+      info: Color(0xFF7DB4F5),
     );
     const scheme = ColorScheme(
       brightness: Brightness.dark,
-      primary: volt,
-      onPrimary: ink,
-      primaryContainer: Color(0xFF2A3410),
-      onPrimaryContainer: voltSoft,
-      secondary: volt,
-      onSecondary: ink,
-      secondaryContainer: Color(0xFF2A3410),
-      onSecondaryContainer: voltSoft,
+      primary: gold,
+      onPrimary: Color(0xFF1A1305),
+      primaryContainer: Color(0xFF3A2D0E),
+      onPrimaryContainer: goldLight,
+      secondary: gold,
+      onSecondary: Color(0xFF1A1305),
+      secondaryContainer: Color(0xFF2E2410),
+      onSecondaryContainer: goldLight,
       error: Color(0xFFF87171),
       onError: Color(0xFF2B0505),
-      surface: Color(0xFF14161A),
-      onSurface: Color(0xFFF2F4F6),
-      onSurfaceVariant: Color(0xFFA8AFB8),
-      surfaceContainerHighest: Color(0xFF1C1F24),
-      outline: Color(0xFF3A3F47),
-      outlineVariant: Color(0xFF272B31),
-      inverseSurface: Color(0xFFF2F4F6),
-      onInverseSurface: Color(0xFF14161A),
+      surface: Color(0xFF161618),
+      onSurface: Color(0xFFF5F3EE),
+      onSurfaceVariant: Color(0xFFA9A6A0),
+      surfaceContainerHighest: Color(0xFF1F1F22),
+      outline: Color(0xFF45433F),
+      outlineVariant: Color(0xFF2A2A2E),
+      inverseSurface: Color(0xFFF5F3EE),
+      onInverseSurface: Color(0xFF161618),
     );
     return _build(scheme, tokens, background: ink);
   }
 
   static ThemeData light() {
     const tokens = AppTokens(
-      surfaceRaised: Color(0xFFEEF0F3),
-      border: Color(0xFFE1E4E9),
-      textSecondary: Color(0xFF4B525C),
-      textTertiary: Color(0xFF858C96),
+      surfaceRaised: Color(0xFFEFEFF2),
+      border: Color(0xFFE3E3E8),
+      textSecondary: Color(0xFF6E6E73),
+      textTertiary: Color(0xFF8E8E93),
       success: Color(0xFF047857),
       warning: Color(0xFFC2410C),
       danger: Color(0xFFDC2626),
       info: Color(0xFF1D4ED8),
     );
-    // Volt is unreadable on white, so light mode uses black buttons with
-    // volt labels and a deeper lime for icons and tints.
+    // Gold is too light for text on white: light mode uses black buttons
+    // with gold labels and a deeper gold for icons and tints.
     const scheme = ColorScheme(
       brightness: Brightness.light,
-      primary: Color(0xFF0E1013),
-      onPrimary: volt,
-      primaryContainer: Color(0xFFE7F6BD),
-      onPrimaryContainer: Color(0xFF1F2A05),
-      secondary: Color(0xFF4D7C0F),
+      primary: Color(0xFF1D1D1F),
+      onPrimary: Color(0xFFE8C063),
+      primaryContainer: Color(0xFFF6EBCB),
+      onPrimaryContainer: Color(0xFF3B2C05),
+      secondary: goldDeep,
       onSecondary: Colors.white,
-      secondaryContainer: Color(0xFFE7F6BD),
-      onSecondaryContainer: Color(0xFF1F2A05),
+      secondaryContainer: Color(0xFFF6EBCB),
+      onSecondaryContainer: Color(0xFF3B2C05),
       error: Color(0xFFDC2626),
       onError: Colors.white,
       surface: Colors.white,
-      onSurface: Color(0xFF0E1013),
-      onSurfaceVariant: Color(0xFF4B525C),
-      surfaceContainerHighest: Color(0xFFEEF0F3),
-      outline: Color(0xFFC9CED6),
-      outlineVariant: Color(0xFFE1E4E9),
-      inverseSurface: Color(0xFF1C1F24),
-      onInverseSurface: Color(0xFFF2F4F6),
+      onSurface: Color(0xFF1D1D1F),
+      onSurfaceVariant: Color(0xFF6E6E73),
+      surfaceContainerHighest: Color(0xFFEFEFF2),
+      outline: Color(0xFFC7C7CC),
+      outlineVariant: Color(0xFFE3E3E8),
+      inverseSurface: Color(0xFF1F1F22),
+      onInverseSurface: Color(0xFFF5F3EE),
     );
-    return _build(scheme, tokens, background: const Color(0xFFF4F5F7));
+    return _build(scheme, tokens, background: const Color(0xFFF5F5F7));
   }
 
   static ThemeData _build(
@@ -360,24 +364,28 @@ abstract final class AppTheme {
     final primary = scheme.onSurface;
     return base.copyWith(
       displaySmall: base.displaySmall?.copyWith(
+        fontFamily: displayFont,
         fontSize: 32,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.8,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.6,
         color: primary,
       ),
       headlineMedium: base.headlineMedium?.copyWith(
+        fontFamily: displayFont,
         fontSize: 26,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.5,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.4,
         color: primary,
       ),
       headlineSmall: base.headlineSmall?.copyWith(
+        fontFamily: displayFont,
         fontSize: 22,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.3,
         color: primary,
       ),
       titleLarge: base.titleLarge?.copyWith(
+        fontFamily: displayFont,
         fontSize: 19,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.2,

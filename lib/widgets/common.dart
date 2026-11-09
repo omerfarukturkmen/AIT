@@ -253,7 +253,8 @@ class _RingPainter extends CustomPainter {
       old.progress != progress || old.color != color || old.track != track;
 }
 
-/// App logo mark (black tile with a volt dumbbell).
+/// App logo: the gold "AIT" icon (assets/brand/ait_icon.png, drawn from
+/// assets/brand/ait_icon.svg).
 class BrandMark extends StatelessWidget {
   final double size;
 
@@ -262,26 +263,36 @@ class BrandMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ExcludeSemantics(
-      child: Container(
+      child: Image.asset(
+        'assets/brand/ait_icon.png',
         width: size,
         height: size,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(size * 0.28),
-          border: Border.all(
-            color: AppTheme.volt.withValues(alpha: 0.6),
-            width: size > 40 ? 1.5 : 1,
-          ),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF22262C), AppTheme.ink],
-          ),
-        ),
-        child: Icon(
-          Icons.fitness_center_rounded,
-          color: AppTheme.volt,
-          size: size * 0.52,
-        ),
+        filterQuality: FilterQuality.medium,
+      ),
+    );
+  }
+}
+
+/// "AIT" set like the logo: Montserrat black italic.
+class Wordmark extends StatelessWidget {
+  final double size;
+  final Color? color;
+
+  const Wordmark({super.key, this.size = 22, this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      'AIT',
+      semanticsLabel: 'AIT',
+      style: TextStyle(
+        fontFamily: AppTheme.displayFont,
+        fontWeight: FontWeight.w900,
+        fontStyle: FontStyle.italic,
+        fontSize: size,
+        letterSpacing: size * 0.04,
+        height: 1,
+        color: color ?? context.colors.onSurface,
       ),
     );
   }

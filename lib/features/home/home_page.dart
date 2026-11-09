@@ -119,10 +119,6 @@ class _NewAnalysisCard extends StatelessWidget {
                         style: context.text.titleLarge,
                       ),
                     ),
-                    Icon(
-                      Icons.auto_awesome_rounded,
-                      color: context.colors.primary,
-                    ),
                   ],
                 ),
                 const SizedBox(height: Gap.xs),

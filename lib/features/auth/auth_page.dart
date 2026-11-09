@@ -204,7 +204,7 @@ class _CompactBrand extends StatelessWidget {
       children: [
         const BrandMark(size: 36),
         const SizedBox(width: Gap.md),
-        Text(context.l10n.appName, style: context.text.titleLarge),
+        const Wordmark(size: 22),
         const Spacer(),
         const _LanguageButton(),
       ],
@@ -260,7 +260,7 @@ class _BrandPanel extends StatelessWidget {
           children: [
             const BrandMark(size: 44),
             const SizedBox(width: Gap.md + 2),
-            Text(l10n.appName, style: context.text.headlineSmall),
+            const Wordmark(size: 26),
             const Spacer(),
             const _LanguageButton(),
           ],
