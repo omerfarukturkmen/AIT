@@ -56,6 +56,8 @@ class HomePage extends StatelessWidget {
               const SizedBox(height: Gap.lg),
             ],
             const _NewAnalysisCard(),
+            const SizedBox(height: Gap.md),
+            const _QuickLinks(),
             const _WeekSummary(),
             const _LatestAnalysis(),
             const _TodayPlan(),
@@ -202,6 +204,66 @@ class _NewAnalysisCard extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// One-tap shortcuts to the places people look for most, so nothing is
+/// hidden behind the menu.
+class _QuickLinks extends StatelessWidget {
+  const _QuickLinks();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final links = [
+      (
+        const Key('quick_history'),
+        Icons.history_rounded,
+        l10n.navHistory,
+        () => AppMenu.open(context, MenuPage.history),
+      ),
+      (
+        const Key('quick_progress'),
+        Icons.insights_rounded,
+        l10n.navProgress,
+        () => AppMenu.open(context, MenuPage.progress),
+      ),
+      (
+        const Key('quick_program'),
+        Icons.calendar_month_rounded,
+        l10n.navProgram,
+        () => NavigationStore.go(AppTab.program),
+      ),
+    ];
+    return Row(
+      children: [
+        for (final (i, (key, icon, label, onTap)) in links.indexed) ...[
+          if (i > 0) const SizedBox(width: Gap.md),
+          Expanded(
+            child: AppCard(
+              key: key,
+              onTap: onTap,
+              padding: const EdgeInsets.symmetric(
+                horizontal: Gap.sm,
+                vertical: Gap.md + 2,
+              ),
+              child: Column(
+                children: [
+                  IconBadge(icon: icon, size: 36),
+                  const SizedBox(height: Gap.sm),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.text.labelLarge,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

@@ -253,7 +253,7 @@ class _RingPainter extends CustomPainter {
       old.progress != progress || old.color != color || old.track != track;
 }
 
-/// App logo: the ivory-on-navy "AIT" icon (assets/brand/ait_icon.png, drawn from
+/// App logo: the AIT kettlebell on lime (assets/brand/ait_icon.png, drawn from
 /// assets/brand/ait_icon.svg).
 class BrandMark extends StatelessWidget {
   final double size;
@@ -273,27 +273,39 @@ class BrandMark extends StatelessWidget {
   }
 }
 
-/// "AIT" set like the logo: Montserrat black italic.
+/// The AIT COACH wordmark in the logo's typeface. On dark backgrounds
+/// "COACH" is lime, as in the logo; on light ones it follows the text color.
 class Wordmark extends StatelessWidget {
   final double size;
-  final Color? color;
+  final bool showCoach;
 
-  const Wordmark({super.key, this.size = 22, this.color});
+  const Wordmark({super.key, this.size = 22, this.showCoach = true});
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      'AIT',
-      semanticsLabel: 'AIT',
-      style: TextStyle(
-        fontFamily: AppTheme.displayFont,
-        fontWeight: FontWeight.w900,
-        fontStyle: FontStyle.italic,
-        fontSize: size,
-        letterSpacing: size * 0.04,
-        height: 1,
-        color: color ?? context.colors.onSurface,
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final base = TextStyle(
+      fontFamily: AppTheme.displayFont,
+      fontSize: size,
+      height: 1,
+      letterSpacing: size * 0.03,
+      color: context.colors.onSurface,
+    );
+    return Text.rich(
+      TextSpan(
+        text: 'AIT',
+        children: [
+          if (showCoach)
+            TextSpan(
+              text: ' COACH',
+              style: TextStyle(
+                color: dark ? AppTheme.lime : context.colors.onSurface,
+              ),
+            ),
+        ],
       ),
+      semanticsLabel: showCoach ? 'AIT Coach' : 'AIT',
+      style: base,
     );
   }
 }

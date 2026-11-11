@@ -636,7 +636,7 @@
       }
     }
   },
-  "homeHeroStreak": "Bu hafta {count} analiz yaptın, harika gidiyorsun!",
+  "homeHeroStreak": "{count, plural, =1{Bu hafta 1 analiz yaptın, harika gidiyorsun!} other{Bu hafta {count} analiz yaptın, harika gidiyorsun!}}",
   "@homeHeroStreak": {
     "placeholders": {
       "count": {

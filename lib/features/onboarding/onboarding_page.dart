@@ -92,8 +92,16 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     children: [
                       const BrandMark(size: 36),
                       const SizedBox(width: Gap.md),
-                      const Wordmark(size: 22),
-                      const Spacer(),
+                      // Shrinks instead of overflowing on narrow screens or large text.
+                      const Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Wordmark(size: 22),
+                          ),
+                        ),
+                      ),
                       const _LanguageToggle(),
                       TextButton(
                         onPressed: _finish,

@@ -395,7 +395,7 @@
   "homeGreetingMorning": "Good morning, {name}",
   "homeGreetingEvening": "Good evening, {name}",
   "homeSubtitle": "{date} · Let's take your form a step further today.",
-  "homeHeroStreak": "You've done {count} analyses this week. Keep it up!",
+  "homeHeroStreak": "{count, plural, =1{You've done 1 analysis this week. Keep it up!} other{You've done {count} analyses this week. Keep it up!}}",
   "menuTitle": "Menu",
   "menuOpen": "Open menu",
   "menuSubtitle": "What would you like to do today?",

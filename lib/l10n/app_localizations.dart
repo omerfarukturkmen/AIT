@@ -2471,7 +2471,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeHeroStreak.
   ///
   /// In tr, this message translates to:
-  /// **'Bu hafta {count} analiz yaptın, harika gidiyorsun!'**
+  /// **'{count, plural, =1{Bu hafta 1 analiz yaptın, harika gidiyorsun!} other{Bu hafta {count} analiz yaptın, harika gidiyorsun!}}'**
   String homeHeroStreak(int count);
 
   /// No description provided for @menuTitle.

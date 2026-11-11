@@ -95,89 +95,89 @@ abstract final class Radii {
 }
 
 abstract final class AppTheme {
-  /// Brand palette, after the AIT logo: deep navy (trust), ivory (premium)
-  /// and a signal orange used sparingly for actions (sport). Steel blue
-  /// carries icons so the orange stays special. Status colors stay distinct.
-  static const Color accent = Color(0xFFFF7A3D);
-  static const Color accentLight = Color(0xFFFFD2BC);
-  static const Color accentDeep = Color(0xFFD9480F);
-  static const Color steel = Color(0xFF8FB3E8);
-  static const Color steelDeep = Color(0xFF1F4E8C);
-  static const Color ivory = Color(0xFFF4F1EA);
-  static const Color ink = Color(0xFF0A1220);
-  static const Color brand = accent;
+  /// Brand palette from the AIT COACH logo: ink black, lime and white. Lime
+  /// marks actions and highlights; status colors (emerald / orange / red)
+  /// stay distinct from it.
+  static const Color lime = Color(0xFFD4FF00);
+  static const Color limeSoft = Color(0xFFEEFF99);
+  static const Color limeDeep = Color(0xFF4D6600);
+  static const Color ink = Color(0xFF0F0F10);
+  static const Color paper = Color(0xFFF2F2EE);
+  static const Color brand = lime;
 
-  /// Display font for headings and numbers (bundled, see pubspec.yaml).
-  static const String displayFont = 'Montserrat';
+  /// Display font for the wordmark, headings and big numbers (bundled).
+  static const String displayFont = 'Anton';
 
   static ThemeData dark() {
     const tokens = AppTokens(
-      surfaceRaised: Color(0xFF172338),
-      border: Color(0xFF22304A),
-      textSecondary: Color(0xFFA8B0BF),
-      textTertiary: Color(0xFF6F7A8D),
-      success: Color(0xFF4ADE80),
-      warning: Color(0xFFFACC15),
+      surfaceRaised: Color(0xFF222225),
+      border: Color(0xFF2C2C30),
+      textSecondary: Color(0xFFA1A1A6),
+      textTertiary: Color(0xFF6E6E73),
+      success: Color(0xFF34D399),
+      warning: Color(0xFFFB923C),
       danger: Color(0xFFF87171),
-      info: steel,
+      info: Color(0xFF60A5FA),
     );
     const scheme = ColorScheme(
       brightness: Brightness.dark,
-      primary: accent,
-      onPrimary: Color(0xFF1F0A00),
-      primaryContainer: Color(0xFF3A1E10),
-      onPrimaryContainer: accentLight,
-      secondary: steel,
-      onSecondary: Color(0xFF0A1A33),
-      secondaryContainer: Color(0xFF1C2C47),
-      onSecondaryContainer: Color(0xFFD6E4FA),
+      primary: lime,
+      onPrimary: ink,
+      primaryContainer: Color(0xFF2B3300),
+      onPrimaryContainer: limeSoft,
+      secondary: lime,
+      onSecondary: ink,
+      secondaryContainer: Color(0xFF262A12),
+      onSecondaryContainer: Color(0xFFE6F59A),
       error: Color(0xFFF87171),
       onError: Color(0xFF2B0505),
-      surface: Color(0xFF111B2C),
-      onSurface: ivory,
-      onSurfaceVariant: Color(0xFFA8B0BF),
-      surfaceContainerHighest: Color(0xFF172338),
-      outline: Color(0xFF3A4963),
-      outlineVariant: Color(0xFF22304A),
-      inverseSurface: ivory,
-      onInverseSurface: Color(0xFF111B2C),
+      surface: Color(0xFF19191B),
+      onSurface: Colors.white,
+      onSurfaceVariant: Color(0xFFA1A1A6),
+      surfaceContainerHighest: Color(0xFF222225),
+      outline: Color(0xFF3F3F44),
+      outlineVariant: Color(0xFF2C2C30),
+      inverseSurface: Colors.white,
+      onInverseSurface: ink,
     );
     return _build(scheme, tokens, background: ink);
   }
 
   static ThemeData light() {
     const tokens = AppTokens(
-      surfaceRaised: Color(0xFFEEEBE4),
-      border: Color(0xFFE2DED5),
-      textSecondary: Color(0xFF5B6577),
-      textTertiary: Color(0xFF8A93A3),
-      success: Color(0xFF15803D),
-      warning: Color(0xFFA16207),
+      surfaceRaised: Color(0xFFEAEAE5),
+      border: Color(0xFFDEDED8),
+      textSecondary: Color(0xFF5F5F63),
+      textTertiary: Color(0xFF8E8E93),
+      success: Color(0xFF047857),
+      warning: Color(0xFFC2410C),
       danger: Color(0xFFDC2626),
-      info: steelDeep,
+      info: Color(0xFF1D4ED8),
     );
+    // Lime is unreadable on white: light mode uses black buttons with lime
+    // labels (as in the logo) and a deep olive for icons and tints.
     const scheme = ColorScheme(
       brightness: Brightness.light,
-      primary: accentDeep,
-      onPrimary: Colors.white,
-      primaryContainer: Color(0xFFFFE4D6),
-      onPrimaryContainer: Color(0xFF5A1D02),
-      secondary: steelDeep,
+      primary: ink,
+      onPrimary: lime,
+      primaryContainer: Color(0xFFF1FFB0),
+      onPrimaryContainer: Color(0xFF2B3300),
+      secondary: limeDeep,
       onSecondary: Colors.white,
-      secondaryContainer: Color(0xFFDDE8F7),
-      onSecondaryContainer: Color(0xFF0E2A52),
+      secondaryContainer: Color(0xFFEEF7C4),
+      onSecondaryContainer: Color(0xFF2B3300),
       error: Color(0xFFDC2626),
       onError: Colors.white,
       surface: Colors.white,
-      onSurface: Color(0xFF0E1A2B),
-      onSurfaceVariant: Color(0xFF5B6577),
-      surfaceContainerHighest: Color(0xFFEEEBE4),
-      outline: Color(0xFFC9C4B9),
-      outlineVariant: Color(0xFFE2DED5),
-      inverseSurface: Color(0xFF111B2C),
-      onInverseSurface: ivory,
+      onSurface: ink,
+      onSurfaceVariant: Color(0xFF5F5F63),
+      surfaceContainerHighest: Color(0xFFEAEAE5),
+      outline: Color(0xFFC7C7C1),
+      outlineVariant: Color(0xFFDEDED8),
+      inverseSurface: Color(0xFF222225),
+      onInverseSurface: Colors.white,
     );
-    return _build(scheme, tokens, background: ivory);
+    return _build(scheme, tokens, background: paper);
   }
 
   static ThemeData _build(
@@ -368,26 +368,25 @@ abstract final class AppTheme {
       displaySmall: base.displaySmall?.copyWith(
         fontFamily: displayFont,
         fontSize: 32,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.6,
+        fontWeight: FontWeight.w400,
+        letterSpacing: 0.3,
         color: primary,
       ),
       headlineMedium: base.headlineMedium?.copyWith(
         fontFamily: displayFont,
         fontSize: 26,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.4,
+        fontWeight: FontWeight.w400,
+        letterSpacing: 0.3,
         color: primary,
       ),
       headlineSmall: base.headlineSmall?.copyWith(
         fontFamily: displayFont,
         fontSize: 22,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.3,
+        fontWeight: FontWeight.w400,
+        letterSpacing: 0.3,
         color: primary,
       ),
       titleLarge: base.titleLarge?.copyWith(
-        fontFamily: displayFont,
         fontSize: 19,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.2,

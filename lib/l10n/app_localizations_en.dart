@@ -1355,7 +1355,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeHeroStreak(int count) {
-    return 'You\'ve done $count analyses this week. Keep it up!';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You\'ve done $count analyses this week. Keep it up!',
+      one: 'You\'ve done 1 analysis this week. Keep it up!',
+    );
+    return '$_temp0';
   }
 
   @override

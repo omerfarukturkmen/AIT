@@ -165,6 +165,27 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 
+  testWidgets('home shortcuts open history and progress', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(wrapApp(const MainNavigationPage()));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('quick_history')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('quick_history')));
+    await tester.pumpAndSettle();
+    expect(find.text(trL10n.historyCount(3)), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('quick_progress')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('quick_progress')));
+    await tester.pumpAndSettle();
+    expect(find.text(trL10n.bmiTitle), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('unverified users see the verification banner', (tester) async {
     signInForTest(emailVerified: false);
     setScreenSize(tester, _sizes['phone']!);
