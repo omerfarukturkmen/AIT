@@ -51,13 +51,13 @@ class HomePage extends StatelessWidget {
           subtitle: l10n.homeSubtitle(today),
           onRefresh: AnalysisHistoryStore.refresh,
           children: [
-            if (user != null && !user.emailVerified) ...[
-              const _VerifyEmailBanner(),
-              const SizedBox(height: Gap.lg),
-            ],
             const _NewAnalysisCard(),
             const SizedBox(height: Gap.md),
             const _QuickLinks(),
+            if (user != null && !user.emailVerified) ...[
+              const SizedBox(height: Gap.md),
+              const _VerifyEmailBanner(),
+            ],
             const _WeekSummary(),
             const _LatestAnalysis(),
             const _TodayPlan(),
@@ -76,14 +76,17 @@ class _VerifyEmailBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AppCard(
-      color: context.colors.primaryContainer.withValues(alpha: 0.5),
-      borderColor: context.colors.primary.withValues(alpha: 0.3),
+      padding: const EdgeInsets.fromLTRB(Gap.lg, Gap.sm, Gap.sm, Gap.sm),
       child: Row(
         children: [
-          Icon(Icons.mark_email_unread_outlined, color: context.colors.primary),
+          Icon(
+            Icons.mark_email_unread_outlined,
+            size: 20,
+            color: context.tokens.warning,
+          ),
           const SizedBox(width: Gap.md),
           Expanded(
-            child: Text(l10n.homeVerifyEmail, style: context.text.bodyMedium),
+            child: Text(l10n.homeVerifyEmail, style: context.text.bodySmall),
           ),
           TextButton(
             onPressed: () => VerifyEmailSheet.show(context),
@@ -108,7 +111,7 @@ class _NewAnalysisCard extends StatelessWidget {
     return ValueListenableBuilder<ExerciseId>(
       valueListenable: SelectedExerciseStore.selectedExercise,
       builder: (context, selected, _) {
-        return HeroCard(
+        return LimeCard(
           child: Builder(
             builder: (context) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

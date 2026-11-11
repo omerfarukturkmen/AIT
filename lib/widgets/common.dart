@@ -51,15 +51,20 @@ class StatTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 20, color: context.tokens.textSecondary),
-            const SizedBox(height: Gap.sm),
+            Icon(icon, size: 18, color: context.colors.secondary),
+            const SizedBox(height: Gap.md),
           ],
           Text(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: context.text.headlineSmall?.copyWith(color: valueColor),
+            style: context.text.displaySmall?.copyWith(
+              fontSize: 30,
+              height: 1,
+              color: valueColor,
+            ),
           ),
+          const SizedBox(height: 4),
           const SizedBox(height: 2),
           Text(
             label,

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
 
-/// Flat surface with a hairline border; tappable when [onTap] is set.
+/// Borderless surface: set apart by tone in dark mode and by a soft shadow
+/// in light mode. Tappable when [onTap] is set.
 class AppCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -22,11 +23,16 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(Radii.lg);
+    final light = Theme.of(context).brightness == Brightness.light;
     return Material(
       color: color ?? context.colors.surface,
+      elevation: light && color == null ? 2 : 0,
+      shadowColor: const Color(0x22000000),
       shape: RoundedRectangleBorder(
         borderRadius: radius,
-        side: BorderSide(color: borderColor ?? context.tokens.border),
+        side: borderColor == null
+            ? BorderSide.none
+            : BorderSide(color: borderColor!),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -69,6 +75,40 @@ class HeroCard extends StatelessWidget {
       ),
       child: Theme(
         data: AppTheme.dark(),
+        child: Padding(padding: padding, child: child),
+      ),
+    );
+  }
+}
+
+/// The brand's lime panel (as in the app icon) for the one main action on a
+/// screen. Content uses [AppTheme.onLime]: black text and buttons.
+class LimeCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  const LimeCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(Gap.xl),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppTheme.lime,
+        borderRadius: BorderRadius.circular(Radii.lg + 4),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 24,
+            offset: Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Theme(
+        data: AppTheme.onLime(),
         child: Padding(padding: padding, child: child),
       ),
     );

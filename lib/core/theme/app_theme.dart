@@ -180,6 +180,43 @@ abstract final class AppTheme {
     return _build(scheme, tokens, background: paper);
   }
 
+  /// For content on a lime panel (the logo's tile): black text, black
+  /// buttons with lime labels.
+  static ThemeData onLime() {
+    const tokens = AppTokens(
+      surfaceRaised: Color(0xFFC4EC00),
+      border: Color(0x330F0F10),
+      textSecondary: Color(0xFF2F3800),
+      textTertiary: Color(0xFF4A5500),
+      success: Color(0xFF065F46),
+      warning: Color(0xFF9A3412),
+      danger: Color(0xFFB91C1C),
+      info: Color(0xFF1E3A8A),
+    );
+    const scheme = ColorScheme(
+      brightness: Brightness.light,
+      primary: ink,
+      onPrimary: lime,
+      primaryContainer: ink,
+      onPrimaryContainer: lime,
+      secondary: ink,
+      onSecondary: lime,
+      secondaryContainer: Color(0xFFC4EC00),
+      onSecondaryContainer: ink,
+      error: Color(0xFFB91C1C),
+      onError: Colors.white,
+      surface: lime,
+      onSurface: ink,
+      onSurfaceVariant: Color(0xFF2F3800),
+      surfaceContainerHighest: Color(0xFFC4EC00),
+      outline: ink,
+      outlineVariant: Color(0x330F0F10),
+      inverseSurface: ink,
+      onInverseSurface: lime,
+    );
+    return _build(scheme, tokens, background: lime);
+  }
+
   static ThemeData _build(
     ColorScheme scheme,
     AppTokens tokens, {
