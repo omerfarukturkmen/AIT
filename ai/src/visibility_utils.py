@@ -26,21 +26,20 @@ _SQUAT_RIGHT = (
     PoseLandmark.RIGHT_KNEE,
     PoseLandmark.RIGHT_ANKLE,
 )
+# Push-up reps are counted from the arm; the body-line check has its own
+# visibility guard. Requiring knees/ankles here dropped whole videos where a foot
+# was cut off or hidden (a phone on the floor often loses the far ankle).
 _PUSHUP_LEFT = (
     PoseLandmark.LEFT_SHOULDER,
     PoseLandmark.LEFT_ELBOW,
     PoseLandmark.LEFT_WRIST,
     PoseLandmark.LEFT_HIP,
-    PoseLandmark.LEFT_KNEE,
-    PoseLandmark.LEFT_ANKLE,
 )
 _PUSHUP_RIGHT = (
     PoseLandmark.RIGHT_SHOULDER,
     PoseLandmark.RIGHT_ELBOW,
     PoseLandmark.RIGHT_WRIST,
     PoseLandmark.RIGHT_HIP,
-    PoseLandmark.RIGHT_KNEE,
-    PoseLandmark.RIGHT_ANKLE,
 )
 
 _EXERCISE_SIDE_SETS: dict[str, tuple[tuple[PoseLandmark, ...], tuple[PoseLandmark, ...]]] = {

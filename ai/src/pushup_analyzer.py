@@ -13,8 +13,10 @@ from visibility_utils import visibility_feedback_messages
 from camera_utils import camera_feedback_for_status
 
 # Hysteresis elbow-angle thresholds (degrees)
-UP_POSITION_ANGLE = 155.0
-DESCENT_START_ANGLE = 145.0
+# Labeled gym videos: some users lock out at only 146-152 deg between reps; with
+# 155 two reps merged into one. 145 still sits well above any bottom position.
+UP_POSITION_ANGLE = 145.0
+DESCENT_START_ANGLE = 135.0
 BOTTOM_POSITION_ANGLE = 95.0
 ASCENT_START_ANGLE = 105.0
 
@@ -23,6 +25,10 @@ MIN_POSE_CONFIDENCE = 0.50
 ELBOW_HISTORY_SIZE = 5
 
 # Rep lifecycle guards
+# Attempts shorter than this (frames at the ~30 fps analysis rate) are pose
+# jitter while getting into position: in the labeled videos the spurious
+# "reps" lasted 3-7 frames, real ones almost always 10+.
+MIN_REP_FRAMES = 8
 UP_CONFIRMATION_FRAMES = 3
 MIN_DESCENT_ELBOW_CHANGE = 15.0
 
@@ -495,6 +501,12 @@ class PushupAnalyzer:
             if self._rep_bottom_frame is None:
                 self._rep_bottom_frame = self.frame_count
 
+        if new_state == "up" and self._rep_too_short():
+            # Getting into position / landmark jitter: not an attempt.
+            self._reset_rep_form_flags()
+            self._reset_rep_temp()
+            return
+
         if previous_state == "descending" and new_state == "up":
             # Returned up without a confirmed bottom → incomplete.
             if not self.reached_bottom:
@@ -524,6 +536,12 @@ class PushupAnalyzer:
                 ]
             self._commit_rep_form_errors()
             self._reset_rep_temp()
+
+    def _rep_too_short(self) -> bool:
+        start = self._rep_start_frame
+        if not self.rep_in_progress or start is None:
+            return False
+        return self.frame_count - start + 1 < MIN_REP_FRAMES
 
     def _confirm_state(self, target_state: str) -> None:
         """Apply candidate-state confirmation over REQUIRED_STATE_FRAMES."""

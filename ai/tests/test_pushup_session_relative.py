@@ -75,3 +75,22 @@ def test_low_shoulder_angle_at_bottom_is_not_reported():
     result = a.get_result()
     assert all("shoulder_alignment_issue" not in r["errors"] for r in result["rep_history"])
     assert FORM_MSG_SHOULDER_ALIGN not in result["feedback"]
+
+
+def test_short_jitter_while_getting_into_position_is_not_a_rep():
+    a = PushupAnalyzer()
+    for elbow, frames in ((165, 8), (120, 4), (165, 8)):
+        for _ in range(frames):
+            a.analyze_frame(_a(elbow, offset=0.03))
+    result = a.get_result()
+    assert result["total_reps"] == 0
+
+
+def test_lockout_at_148_degrees_separates_reps():
+    # Some users only straighten to ~146-152 deg between reps.
+    a = PushupAnalyzer()
+    for _ in range(3):
+        for elbow, frames in ((148, 8), (125, 8), (80, 8), (125, 8), (148, 8)):
+            for _ in range(frames):
+                a.analyze_frame(_a(elbow, offset=0.03))
+    assert a.get_result()["total_reps"] == 3

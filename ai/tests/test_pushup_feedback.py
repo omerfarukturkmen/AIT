@@ -103,7 +103,7 @@ def test_shallow_rep_feedback_on_incomplete_only():
 def test_no_early_go_lower_during_descending():
     a = PushupAnalyzer()
     _hold(a, 165, 6)
-    _hold(a, 140, 5)
+    _hold(a, 130, 5)  # just below DESCENT_START_ANGLE (135)
     assert a.state == "descending"
     assert FORM_MSG_GO_LOWER not in a.feedback
 
