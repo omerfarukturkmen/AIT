@@ -19,7 +19,8 @@ from frontal_view import (  # noqa: E402
 from squat_analyzer import SquatAnalyzer  # noqa: E402
 
 GOOD = {"out_left": 0.35, "out_right": 0.40, "shift": -0.025}
-CAVED = {"out_left": -0.14, "out_right": 0.05, "shift": -0.095}
+# Values as measured on labeled gym videos (knee-in reps: -0.16 to -0.47).
+CAVED = {"out_left": -0.30, "out_right": 0.05, "shift": -0.095}
 SHIFTED = {"out_left": 0.38, "out_right": -0.27, "shift": 0.325}
 
 
@@ -71,6 +72,19 @@ def test_front_view_uses_calibrated_3d_angles():
     assert out is not None
     assert out["average"] >= 170
     assert out["tracking"]["out_left"] > -0.2
+
+
+def test_diagonal_view_counts_depth_but_skips_knee_tracking():
+    # ~45 deg diagonal: wide enough for frontal 3D depth, too oblique for
+    # knee tracking (knees project inside the ankles on correct reps).
+    tracker = FrontalSquatTracker()
+    out = None
+    for _ in range(VIEW_LOCK_FRAMES + 10):
+        out = tracker.update(_landmarks(0.06), _world_straight_legs(), 1000, 1000)
+    assert tracker.view == "frontal"
+    assert tracker.square_on is False
+    assert out is not None
+    assert out["tracking"] is None
 
 
 def _feed(analyzer: SquatAnalyzer, angles: list[float], tracking: dict) -> None:

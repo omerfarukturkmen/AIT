@@ -21,6 +21,10 @@ BOTTOM_EXIT = 115.0
 # reps valid while half squats (~150 deg) stay well above it.
 VALID_DEPTH_ANGLE = 110.0
 INSUFFICIENT_DEPTH_ANGLE = 110.0
+# Side / diagonal 2D knee angle: measured on 41 labeled gym videos, correct
+# reps bottom out at 57-94 deg (median 81) and deliberately shallow reps at
+# 85-119 deg (median 101). 110 let every shallow side-view rep pass.
+SIDE_VALID_DEPTH_ANGLE = 96.0
 TOO_DEEP_KNEE_ANGLE = 55.0
 
 # End-of-video completion (finished ascent without full state confirm)
@@ -39,7 +43,8 @@ STANDING_FRAMES_TO_ARM = 3
 # Form errors
 TORSO_LEAN_THRESHOLD = 38.0
 TORSO_LEAN_CONFIRM_FRAMES = 4
-FAST_DEG_PER_SEC = 220.0
+# Correct side-view reps peak at 187-279 deg/s, deliberately fast ones at 286-302.
+FAST_DEG_PER_SEC = 280.0
 FAST_CONFIRM_FRAMES = 3
 MAX_SINGLE_FRAME_JUMP = 35.0  # ignore landmark spikes
 
@@ -105,7 +110,8 @@ REP_INVALIDATING_ERRORS = frozenset({"knee_valgus", "knee_lateral_shift"})
 KNEE_TRACKING_CONFIRM_FRAMES = 3
 # Calibrated 3D angles (front camera) sweep ~1.4x the 2D side-view range for
 # the same movement, so the same tempo reads ~1.4x faster in deg/s.
-FRONTAL_SPEED_SCALE = 1.4
+# Front view: correct reps peak below ~250 side-equivalent deg/s.
+FRONTAL_SPEED_SCALE = 1.25
 FRONTAL_TOO_DEEP_KNEE_ANGLE = 45.0
 
 
@@ -116,6 +122,7 @@ class SquatAnalyzer:
         self.fps: float = fps if fps and fps > 1e-3 else 30.0
         self.frontal_tracker = FrontalSquatTracker()
         self.fast_deg_per_sec: float = FAST_DEG_PER_SEC
+        self.valid_depth_angle: float = SIDE_VALID_DEPTH_ANGLE
         self.too_deep_knee_angle: float = TOO_DEEP_KNEE_ANGLE
         self._knee_tracking_streaks: dict[str, int] = {}
 
@@ -534,7 +541,7 @@ class SquatAnalyzer:
         if not self._meaningful_descent_amplitude(None, self._smoothed_average or 0.0):
             return False
         min_angle = self.min_knee_angle_current_rep
-        if min_angle is None or float(min_angle) >= VALID_DEPTH_ANGLE:
+        if min_angle is None or float(min_angle) >= self.valid_depth_angle:
             return False
         return True
 
@@ -825,7 +832,7 @@ class SquatAnalyzer:
             if self.descent_started:
                 self._register_error("incomplete_rep")
             return
-        if min_angle >= INSUFFICIENT_DEPTH_ANGLE:
+        if min_angle >= self.valid_depth_angle:
             self._register_error("insufficient_depth")
             self._register_error("knee_angle_insufficient")
         if min_angle < self.too_deep_knee_angle:
@@ -1404,6 +1411,13 @@ class SquatAnalyzer:
         raw_average = knee_angles.get("average")
         if knee_angles.get("selected_side"):
             self._selected_side = str(knee_angles["selected_side"])
+            # 3D front-view angles read a few degrees straighter than 2D side
+            # angles, so each view keeps its own depth limit.
+            self.valid_depth_angle = (
+                VALID_DEPTH_ANGLE
+                if self._selected_side == "frontal"
+                else SIDE_VALID_DEPTH_ANGLE
+            )
 
         if raw_average is None and knee_angles.get("smoothedAverage") is not None:
             raw_average = knee_angles.get("rawAverage")
@@ -1522,7 +1536,7 @@ class SquatAnalyzer:
             )
             if float(smoothed) < STANDING_EXIT:
                 self.descent_started = True
-            if float(smoothed) < VALID_DEPTH_ANGLE:
+            if float(smoothed) < self.valid_depth_angle:
                 self._reached_valid_depth = True
                 self._rep_bottom_frame = self.frame_index
             self._check_in_rep_form(float(smoothed), torso_lean)

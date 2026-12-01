@@ -44,9 +44,17 @@ MIN_BASELINE = 140.0
 
 # Knee tracking (offsets are normalized by ankle width; + = knee outside ankle).
 TRACKING_GATE_KNEE_ANGLE = 150.0  # only judge knees while actually squatting
-VALGUS_MAX_OUTWARD = -0.05
-LATERAL_SHIFT_MIN = 0.18
+# Calibrated on 41 labeled gym videos (4 people): correct front-view reps stay
+# above -0.16, deliberate knee-in reps reach -0.16 to -0.47; correct reps drift
+# at most 0.10 sideways, deliberate side shifts 0.14-0.30.
+VALGUS_MAX_OUTWARD = -0.17
+LATERAL_SHIFT_MIN = 0.13
 MIN_ANKLE_WIDTH_PX = 8.0
+# Knee tracking is only meaningful when the camera faces the user square-on.
+# From a ~45 deg diagonal the knees naturally project inside the ankles
+# (correct reps read -0.36 to -0.82), so tracking is switched off there.
+# Measured shoulder-width / torso-height ratio: front 0.57-0.76, diagonal 0.38-0.53.
+KNEE_TRACKING_MIN_SHOULDER_RATIO = 0.55
 
 
 def _angle(a: tuple[float, ...], b: tuple[float, ...], c: tuple[float, ...]) -> float | None:
@@ -89,7 +97,9 @@ class _Baseline:
 class FrontalSquatTracker:
     def __init__(self) -> None:
         self._votes: list[bool] = []
+        self._ratios: list[float] = []
         self.view: str | None = None  # "frontal" | "side" once locked
+        self.square_on: bool = False  # True when knee tracking is reliable
         self._knee = {"left": _Baseline(DEFAULT_KNEE_BASELINE), "right": _Baseline(DEFAULT_KNEE_BASELINE)}
         self._hip = {"left": _Baseline(DEFAULT_HIP_BASELINE), "right": _Baseline(DEFAULT_HIP_BASELINE)}
 
@@ -107,9 +117,15 @@ class FrontalSquatTracker:
             sx / torso >= FRONTAL_SHOULDER_TORSO_RATIO
             and hx / torso >= FRONTAL_HIP_TORSO_RATIO
         )
+        self._ratios.append(sx / torso)
         if len(self._votes) >= VIEW_LOCK_FRAMES:
             share = sum(self._votes) / len(self._votes)
             self.view = "frontal" if share >= VIEW_FRONTAL_SHARE else "side"
+            ordered = sorted(self._ratios)
+            self.square_on = (
+                self.view == "frontal"
+                and ordered[len(ordered) // 2] >= KNEE_TRACKING_MIN_SHOULDER_RATIO
+            )
 
     def update(
         self,
@@ -156,7 +172,7 @@ class FrontalSquatTracker:
         lax, rax = lm[L_ANKLE].x * w, lm[R_ANKLE].x * w
         ankle_width = abs(lax - rax)
         tracking: dict[str, float] | None = None
-        if ankle_width >= MIN_ANKLE_WIDTH_PX:
+        if self.square_on and ankle_width >= MIN_ANKLE_WIDTH_PX:
             sign = 1.0 if lax > rax else -1.0  # direction "outward" for the left leg
             out_left = (lm[L_KNEE].x * w - lax) * sign / ankle_width
             out_right = (rax - lm[R_KNEE].x * w) * sign / ankle_width
