@@ -360,6 +360,11 @@ def analyze_frame(
             draw_pose_landmarks(frame, plm, POSE_CONNECTIONS)
 
         visibility_dict = visibility_result.as_dict()
+        # Whole-video analyzers (plank, curl, lunge) keep frame times so
+        # dropped detections do not stretch or shrink durations.
+        mark_timestamp = getattr(session.analyzer, "mark_timestamp", None)
+        if callable(mark_timestamp):
+            mark_timestamp(timestamp_ms)
         frame_out = session.exercise_spec.process_frame(
             session.analyzer,
             plm,

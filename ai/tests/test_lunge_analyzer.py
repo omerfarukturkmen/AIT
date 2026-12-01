@@ -172,4 +172,4 @@ def test_squat_and_pushup_registry_unchanged():
     assert normalize_exercise_type("squat") == "squat"
     assert normalize_exercise_type("pushup") == "pushup"
     assert normalize_exercise_type("push-up") == "pushup"
-    assert set(registered_exercise_keys()) == {"pushup", "squat"}
+    assert {"pushup", "squat"} <= set(registered_exercise_keys())

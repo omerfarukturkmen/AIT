@@ -410,6 +410,10 @@ def analyze_video(video_path: str, exercise_type: str) -> dict[str, Any]:
             "angles": ai_result.get("angles"),
             "quality": ai_result.get("quality") or metrics.get("quality"),
             "rep_history": rep_history,
+            # Plank: seconds held and the timed form issues inside the hold.
+            "hold_seconds": ai_result.get("hold_seconds"),
+            "good_form_seconds": ai_result.get("good_form_seconds"),
+            "plank_events": ai_result.get("plank_events"),
             "min_knee_angle": ai_result.get("min_knee_angle"),
             "average_min_knee_angle": ai_result.get("average_min_knee_angle"),
             "knee_range_of_motion": ai_result.get("knee_range_of_motion"),

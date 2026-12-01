@@ -42,9 +42,23 @@ _PUSHUP_RIGHT = (
     PoseLandmark.RIGHT_HIP,
 )
 
+# Plank: feet are often cut off by a phone near the floor; the analyzer falls
+# back to the knee for the body line, so ankles are not required here.
+_PLANK_LEFT = (
+    PoseLandmark.LEFT_SHOULDER,
+    PoseLandmark.LEFT_HIP,
+    PoseLandmark.LEFT_KNEE,
+)
+_PLANK_RIGHT = (
+    PoseLandmark.RIGHT_SHOULDER,
+    PoseLandmark.RIGHT_HIP,
+    PoseLandmark.RIGHT_KNEE,
+)
+
 _EXERCISE_SIDE_SETS: dict[str, tuple[tuple[PoseLandmark, ...], tuple[PoseLandmark, ...]]] = {
     "squat": (_SQUAT_LEFT, _SQUAT_RIGHT),
     "pushup": (_PUSHUP_LEFT, _PUSHUP_RIGHT),
+    "plank": (_PLANK_LEFT, _PLANK_RIGHT),
 }
 
 

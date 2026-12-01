@@ -23,6 +23,7 @@ from pushup_analyzer import (
     FORM_MSG_LOW_CONFIDENCE,
     FORM_MSG_NO_COMPLETE,
 )
+from plank_analyzer import PLANK_ISSUE_MESSAGES, PLANK_NO_HOLD_MESSAGE
 from squat_analyzer import ERROR_MESSAGES
 from visibility_utils import VISIBILITY_WARNING, VISIBILITY_WARNING_HINT
 
@@ -98,6 +99,12 @@ class FeedbackCode:
     PUSHUP_NO_COMPLETE = "PUSHUP_NO_COMPLETE"
     PUSHUP_GOOD_FORM = "PUSHUP_GOOD_FORM"
 
+    # Plank
+    PLANK_HIPS_SAGGING = "PLANK_HIPS_SAGGING"
+    PLANK_HIPS_TOO_HIGH = "PLANK_HIPS_TOO_HIGH"
+    PLANK_HEAD_DROPPED = "PLANK_HEAD_DROPPED"
+    PLANK_NO_HOLD = "PLANK_NO_HOLD"
+
 
 # Analyzer-native error/issue keys → stable FeedbackCode
 ANALYZER_KEY_TO_CODE: dict[str, str] = {
@@ -121,6 +128,10 @@ ANALYZER_KEY_TO_CODE: dict[str, str] = {
     "incomplete_up": FeedbackCode.PUSHUP_INCOMPLETE_UP,
     "elbows_flared": FeedbackCode.PUSHUP_ELBOWS_FLARED,
     "shoulder_alignment_issue": FeedbackCode.PUSHUP_SHOULDER_ALIGNMENT,
+    # Plank issue keys
+    "plank_hips_sagging": FeedbackCode.PLANK_HIPS_SAGGING,
+    "plank_hips_too_high": FeedbackCode.PLANK_HIPS_TOO_HIGH,
+    "plank_head_dropped": FeedbackCode.PLANK_HEAD_DROPPED,
     # Camera status keys
     "too_close": FeedbackCode.CAMERA_TOO_CLOSE,
     "too_far": FeedbackCode.CAMERA_TOO_FAR,
@@ -157,6 +168,10 @@ FEEDBACK_IMPORTANCE: dict[str, int] = {
     FeedbackCode.SQUAT_TOO_FAST: 65,
     FeedbackCode.PUSHUP_ELBOWS_FLARED: 62,
     FeedbackCode.PUSHUP_SHOULDER_ALIGNMENT: 60,
+    FeedbackCode.PLANK_NO_HOLD: 83,
+    FeedbackCode.PLANK_HIPS_SAGGING: 78,
+    FeedbackCode.PLANK_HIPS_TOO_HIGH: 74,
+    FeedbackCode.PLANK_HEAD_DROPPED: 60,
     # Positive / ready (low priority)
     FeedbackCode.SQUAT_GOOD_DEPTH: 20,
     FeedbackCode.PUSHUP_GOOD_FORM: 20,
@@ -178,12 +193,15 @@ def _build_code_messages() -> dict[str, str]:
         FeedbackCode.PUSHUP_NO_COMPLETE: FORM_MSG_NO_COMPLETE,
         FeedbackCode.PUSHUP_LOW_CONFIDENCE: FORM_MSG_LOW_CONFIDENCE,
         FeedbackCode.PUSHUP_ANGLE_NOT_DETECTED: FORM_MSG_ANGLE_NOT_DETECTED,
+        FeedbackCode.PLANK_NO_HOLD: PLANK_NO_HOLD_MESSAGE,
     }
     for analyzer_key, code in ANALYZER_KEY_TO_CODE.items():
         if analyzer_key in ERROR_MESSAGES:
             messages[code] = ERROR_MESSAGES[analyzer_key]
         elif analyzer_key in FORM_FEEDBACK_MESSAGES:
             messages[code] = FORM_FEEDBACK_MESSAGES[analyzer_key]
+        elif analyzer_key in PLANK_ISSUE_MESSAGES:
+            messages[code] = PLANK_ISSUE_MESSAGES[analyzer_key]
         elif analyzer_key in CAMERA_FEEDBACK_MESSAGES:
             messages[code] = CAMERA_FEEDBACK_MESSAGES[analyzer_key]
     return messages

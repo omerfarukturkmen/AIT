@@ -35,7 +35,7 @@ def test_analyze_video_rejects_unsupported_exercise(tmp_path: Path):
     fake_video = tmp_path / "clip.mp4"
     fake_video.write_bytes(b"not-a-real-video")
     with pytest.raises(AnalysisError) as exc_info:
-        analyze_video(str(fake_video), "plank")
+        analyze_video(str(fake_video), "deadlift")
     assert exc_info.value.status_code == 400
     assert "unsupported" in exc_info.value.message.lower() or "desteklenen" in exc_info.value.message.lower()
 

@@ -25,6 +25,12 @@ from squat_analyzer import (
     squat_pose_landmark_indices,
 )
 from squat_scoring import SQUAT_SCORE_COMPONENT_KEYS
+from plank_analyzer import (
+    PLANK_SCORE_COMPONENT_KEYS,
+    create_plank_analyzer,
+    plank_pose_landmark_indices,
+    process_plank_frame,
+)
 
 CreateAnalyzerFn = Callable[..., Any]
 LandmarkIndicesFn = Callable[[Any], tuple[Any, ...]]
@@ -200,7 +206,7 @@ def _process_pushup_frame(
 
 
 def _register_builtin_exercises() -> None:
-    """Register squat and push-up (existing production analyzers)."""
+    """Register the production analyzers."""
     if _REGISTRY:
         return
     register_exercise(
@@ -223,6 +229,17 @@ def _register_builtin_exercises() -> None:
             get_landmark_indices=pushup_pose_landmark_indices,
             process_frame=_process_pushup_frame,
             score_component_keys=tuple(PUSHUP_SCORE_COMPONENT_KEYS),
+        )
+    )
+    register_exercise(
+        ExerciseSpec(
+            key="plank",
+            display_name="plank",
+            aliases=frozenset({"plank", "forearm-plank"}),
+            create_analyzer=create_plank_analyzer,
+            get_landmark_indices=plank_pose_landmark_indices,
+            process_frame=process_plank_frame,
+            score_component_keys=PLANK_SCORE_COMPONENT_KEYS,
         )
     )
 
