@@ -41,7 +41,9 @@ CONFIRM_FRAMES = 2
 STANDING_FRAMES_TO_ARM = 3
 
 # Form errors
-TORSO_LEAN_THRESHOLD = 38.0
+# Side view, labeled gym videos: correct reps lean 23-40 deg, deliberate
+# forward-lean reps 48-56 deg.
+TORSO_LEAN_THRESHOLD = 45.0
 TORSO_LEAN_CONFIRM_FRAMES = 4
 # Correct side-view reps peak at 187-279 deg/s, deliberately fast ones at 286-302.
 FAST_DEG_PER_SEC = 280.0

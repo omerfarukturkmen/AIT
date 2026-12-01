@@ -38,6 +38,26 @@ FORM_CONFIRMATION_FRAMES = 3
 # Larger angle ≈ elbows flared away from the body.
 SHOULDER_ALIGNMENT_MIN = 35.0
 SHOULDER_ALIGNMENT_MAX = 95.0
+# The upper arm naturally lies along the torso at the bottom of every push-up
+# (angle 0-35 deg on all 50 correct reps in the labeled gym videos), so a low
+# shoulder angle is not reported as a form issue.
+REPORT_LOW_SHOULDER_ANGLE = False
+
+# Session-relative body line and depth (applied once the video is finished).
+# A phone on the floor and each body's shape shift the measured hip line by up
+# to +-0.11 on correct reps, so each rep is compared with the user's own
+# typical rep in the same video. Calibrated on 22 labeled push-up videos:
+# correct reps stay within -0.13..+0.04 of the session median, sagging reps
+# reach +0.05..+0.12, piked reps -0.10..-0.12; correct reps bottom out within
+# +-19 deg of the session median elbow angle, half reps 15-26 deg above it.
+SESSION_REFERENCE_MIN_REPS = 3
+REL_HIP_SAG_OFFSET = 0.048
+REL_HIP_HIGH_OFFSET = -0.10
+ABS_HIP_SAG_OFFSET = 0.12
+ABS_HIP_HIGH_OFFSET = -0.12
+REL_SHALLOW_ELBOW_DEG = 15.0
+ABS_SHALLOW_ELBOW_DEG = 125.0
+_BODY_LINE_ISSUES = frozenset({"hips_sagging", "hips_too_high", "back_bent"})
 
 FORM_MSG_HIPS_SAGGING = "Raise your hips and keep your body in a straight line"
 FORM_MSG_HIPS_TOO_HIGH = "Lower your hips and keep your body in a straight line"
@@ -228,6 +248,7 @@ class PushupAnalyzer:
         self._rep_bottom_frame: int | None = None
         self._rep_max_abs_body_line_offset: float | None = None
         self._rep_min_body_alignment_angle: float | None = None
+        self._rep_offsets: list[float] = []
 
         # Legacy single-state debounce aliases (kept for tests that inspect them)
         self.candidate_form_state: str | None = None
@@ -276,12 +297,14 @@ class PushupAnalyzer:
         self._rep_bottom_frame = None
         self._rep_max_abs_body_line_offset = None
         self._rep_min_body_alignment_angle = None
+        self._rep_offsets = []
 
     def _reset_rep_metric_tracking(self) -> None:
         self._rep_start_frame = self.frame_count
         self._rep_bottom_frame = None
         self._rep_max_abs_body_line_offset = None
         self._rep_min_body_alignment_angle = None
+        self._rep_offsets = []
 
     def _update_rep_alignment_tracking(
         self,
@@ -291,6 +314,7 @@ class PushupAnalyzer:
         if not self.rep_in_progress:
             return
         if offset is not None:
+            self._rep_offsets.append(float(offset))
             abs_offset = abs(float(offset))
             if (
                 self._rep_max_abs_body_line_offset is None
@@ -344,6 +368,11 @@ class PushupAnalyzer:
                 "max_abs_body_line_offset": (
                     round(float(self._rep_max_abs_body_line_offset), 4)
                     if self._rep_max_abs_body_line_offset is not None
+                    else None
+                ),
+                "median_body_line_offset": (
+                    round(float(statistics.median(self._rep_offsets)), 4)
+                    if len(self._rep_offsets) >= 3
                     else None
                 ),
                 "min_body_alignment_angle": (
@@ -545,7 +574,7 @@ class PushupAnalyzer:
             return set()
         if shoulder > SHOULDER_ALIGNMENT_MAX:
             return {"elbows_flared"}
-        if shoulder < SHOULDER_ALIGNMENT_MIN:
+        if REPORT_LOW_SHOULDER_ANGLE and shoulder < SHOULDER_ALIGNMENT_MIN:
             return {"shoulder_alignment_issue"}
         return set()
 
@@ -912,10 +941,106 @@ class PushupAnalyzer:
                 self._commit_rep_form_errors()
                 self._reset_rep_temp()
 
+        self._apply_session_relative_form()
+
         if self.rep_count == 0:
             self._record_session_feedback([FORM_MSG_NO_COMPLETE])
 
         self.feedback = self._build_session_feedback_summary()
+
+    def _apply_session_relative_form(self) -> None:
+        """Re-judge body line and depth per rep against the user's own reps.
+
+        Runs once at the end of a video. Per-frame checks stay for live
+        feedback, but the stored result uses these session-relative rules, which
+        cancel out camera height/tilt and individual body shape.
+        """
+        reps = self.rep_history
+        if not reps:
+            return
+        offsets = [
+            float(r["median_body_line_offset"])
+            for r in reps
+            if r.get("median_body_line_offset") is not None
+        ]
+        elbows = [
+            float(r["min_elbow_angle"]) for r in reps if r.get("min_elbow_angle") is not None
+        ]
+        ref_offset = (
+            statistics.median(offsets) if len(offsets) >= SESSION_REFERENCE_MIN_REPS else None
+        )
+        ref_elbow = (
+            statistics.median(elbows) if len(elbows) >= SESSION_REFERENCE_MIN_REPS else None
+        )
+
+        for rep in reps:
+            errors = [e for e in rep.get("errors") or [] if e not in _BODY_LINE_ISSUES]
+            issues = [i for i in rep.get("form_issues") or [] if i not in _BODY_LINE_ISSUES]
+            issues = [i for i in issues if i != "shoulder_alignment_issue" or REPORT_LOW_SHOULDER_ANGLE]
+            errors = [e for e in errors if e != "shoulder_alignment_issue" or REPORT_LOW_SHOULDER_ANGLE]
+
+            m = rep.get("median_body_line_offset")
+            body: str | None = None
+            if m is not None:
+                m = float(m)
+                dev = m - ref_offset if ref_offset is not None else None
+                if m >= ABS_HIP_SAG_OFFSET or (dev is not None and dev >= REL_HIP_SAG_OFFSET):
+                    body = "hips_sagging"
+                elif m <= ABS_HIP_HIGH_OFFSET or (dev is not None and dev <= REL_HIP_HIGH_OFFSET):
+                    body = "hips_too_high"
+            if body:
+                errors.insert(0, body)
+                issues.append(body)
+
+            min_el = rep.get("min_elbow_angle")
+            if ref_elbow is not None and min_el is not None and "incomplete_up" not in errors:
+                min_el = float(min_el)
+                shallow = (
+                    min_el >= ABS_SHALLOW_ELBOW_DEG
+                    or min_el - ref_elbow >= REL_SHALLOW_ELBOW_DEG
+                )
+                if shallow:
+                    if "not_low_enough" not in errors:
+                        errors.append("not_low_enough")
+                    rep["valid"] = False
+                elif "not_low_enough" in errors:
+                    # As deep as this user's other reps: a full rep for them.
+                    errors.remove("not_low_enough")
+                    rep["valid"] = True
+                rep["completed_full_cycle"] = rep["valid"]
+
+            rep["errors"] = errors
+            rep["form_issues"] = sorted(set(issues))
+
+        self.valid_reps = sum(1 for r in reps if r.get("valid"))
+        self.invalid_reps = len(reps) - self.valid_reps
+        self.rep_count = self.valid_reps
+
+        counts = {
+            "hips_not_aligned": sum("hips_sagging" in r["errors"] for r in reps),
+            "hips_too_high": sum("hips_too_high" in r["errors"] for r in reps),
+            "back_bending": 0,
+            "not_low_enough": sum("not_low_enough" in r["errors"] for r in reps),
+        }
+        for key, value in counts.items():
+            if key in self.form_errors:
+                self.form_errors[key] = value
+        if not REPORT_LOW_SHOULDER_ANGLE and "shoulder_position" in self.form_errors:
+            self.form_errors["shoulder_position"] = 0
+
+        rejudged = {
+            FORM_MSG_HIPS_SAGGING,
+            FORM_MSG_HIPS_TOO_HIGH,
+            FORM_MSG_BACK_BENT,
+            FORM_MSG_GO_LOWER,
+            FORM_MSG_SHOULDER_ALIGN,
+        }
+        self._session_feedback = [m for m in self._session_feedback if m not in rejudged]
+        self._sticky_feedback = [m for m in self._sticky_feedback if m not in rejudged]
+        for rep in reps:
+            self._record_session_feedback(_issues_to_feedback(rep["errors"]))
+            if "not_low_enough" in rep["errors"]:
+                self._record_session_feedback([FORM_MSG_GO_LOWER])
 
     def get_score_breakdown(self) -> dict[str, Any]:
         """Internal push-up score from rep_history (does not alter result JSON)."""
