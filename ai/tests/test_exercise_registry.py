@@ -42,7 +42,7 @@ def _restore_registry():
 
 
 def test_builtin_exercises_registered():
-    assert registered_exercise_keys() == ("plank", "pushup", "squat")
+    assert registered_exercise_keys() == ("curl", "plank", "pushup", "squat")
 
 
 def test_normalize_aliases_via_registry():

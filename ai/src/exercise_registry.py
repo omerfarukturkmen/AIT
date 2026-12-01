@@ -25,6 +25,12 @@ from squat_analyzer import (
     squat_pose_landmark_indices,
 )
 from squat_scoring import SQUAT_SCORE_COMPONENT_KEYS
+from curl_analyzer import (
+    CURL_SCORE_COMPONENT_KEYS,
+    create_curl_analyzer,
+    curl_pose_landmark_indices,
+    process_curl_frame,
+)
 from plank_analyzer import (
     PLANK_SCORE_COMPONENT_KEYS,
     create_plank_analyzer,
@@ -240,6 +246,17 @@ def _register_builtin_exercises() -> None:
             get_landmark_indices=plank_pose_landmark_indices,
             process_frame=process_plank_frame,
             score_component_keys=PLANK_SCORE_COMPONENT_KEYS,
+        )
+    )
+    register_exercise(
+        ExerciseSpec(
+            key="curl",
+            display_name="biceps curl",
+            aliases=frozenset({"biceps-curl", "bicep-curl", "biceps curl", "dumbbell-curl"}),
+            create_analyzer=create_curl_analyzer,
+            get_landmark_indices=curl_pose_landmark_indices,
+            process_frame=process_curl_frame,
+            score_component_keys=CURL_SCORE_COMPONENT_KEYS,
         )
     )
 

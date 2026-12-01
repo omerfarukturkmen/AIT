@@ -23,6 +23,7 @@ from pushup_analyzer import (
     FORM_MSG_LOW_CONFIDENCE,
     FORM_MSG_NO_COMPLETE,
 )
+from curl_analyzer import CURL_ISSUE_MESSAGES, CURL_NO_REP_MESSAGE
 from plank_analyzer import PLANK_ISSUE_MESSAGES, PLANK_NO_HOLD_MESSAGE
 from squat_analyzer import ERROR_MESSAGES
 from visibility_utils import VISIBILITY_WARNING, VISIBILITY_WARNING_HINT
@@ -105,6 +106,13 @@ class FeedbackCode:
     PLANK_HEAD_DROPPED = "PLANK_HEAD_DROPPED"
     PLANK_NO_HOLD = "PLANK_NO_HOLD"
 
+    # Biceps curl
+    CURL_PARTIAL_RANGE = "CURL_PARTIAL_RANGE"
+    CURL_TOO_FAST = "CURL_TOO_FAST"
+    CURL_BODY_SWING = "CURL_BODY_SWING"
+    CURL_ELBOW_DRIFT = "CURL_ELBOW_DRIFT"
+    CURL_NO_REP = "CURL_NO_REP"
+
 
 # Analyzer-native error/issue keys → stable FeedbackCode
 ANALYZER_KEY_TO_CODE: dict[str, str] = {
@@ -132,6 +140,11 @@ ANALYZER_KEY_TO_CODE: dict[str, str] = {
     "plank_hips_sagging": FeedbackCode.PLANK_HIPS_SAGGING,
     "plank_hips_too_high": FeedbackCode.PLANK_HIPS_TOO_HIGH,
     "plank_head_dropped": FeedbackCode.PLANK_HEAD_DROPPED,
+    # Biceps curl issue keys
+    "curl_partial_range": FeedbackCode.CURL_PARTIAL_RANGE,
+    "curl_too_fast": FeedbackCode.CURL_TOO_FAST,
+    "curl_body_swing": FeedbackCode.CURL_BODY_SWING,
+    "curl_elbow_drift": FeedbackCode.CURL_ELBOW_DRIFT,
     # Camera status keys
     "too_close": FeedbackCode.CAMERA_TOO_CLOSE,
     "too_far": FeedbackCode.CAMERA_TOO_FAR,
@@ -172,6 +185,11 @@ FEEDBACK_IMPORTANCE: dict[str, int] = {
     FeedbackCode.PLANK_HIPS_SAGGING: 78,
     FeedbackCode.PLANK_HIPS_TOO_HIGH: 74,
     FeedbackCode.PLANK_HEAD_DROPPED: 60,
+    FeedbackCode.CURL_NO_REP: 83,
+    FeedbackCode.CURL_PARTIAL_RANGE: 82,
+    FeedbackCode.CURL_BODY_SWING: 76,
+    FeedbackCode.CURL_ELBOW_DRIFT: 70,
+    FeedbackCode.CURL_TOO_FAST: 65,
     # Positive / ready (low priority)
     FeedbackCode.SQUAT_GOOD_DEPTH: 20,
     FeedbackCode.PUSHUP_GOOD_FORM: 20,
@@ -194,12 +212,15 @@ def _build_code_messages() -> dict[str, str]:
         FeedbackCode.PUSHUP_LOW_CONFIDENCE: FORM_MSG_LOW_CONFIDENCE,
         FeedbackCode.PUSHUP_ANGLE_NOT_DETECTED: FORM_MSG_ANGLE_NOT_DETECTED,
         FeedbackCode.PLANK_NO_HOLD: PLANK_NO_HOLD_MESSAGE,
+        FeedbackCode.CURL_NO_REP: CURL_NO_REP_MESSAGE,
     }
     for analyzer_key, code in ANALYZER_KEY_TO_CODE.items():
         if analyzer_key in ERROR_MESSAGES:
             messages[code] = ERROR_MESSAGES[analyzer_key]
         elif analyzer_key in FORM_FEEDBACK_MESSAGES:
             messages[code] = FORM_FEEDBACK_MESSAGES[analyzer_key]
+        elif analyzer_key in CURL_ISSUE_MESSAGES:
+            messages[code] = CURL_ISSUE_MESSAGES[analyzer_key]
         elif analyzer_key in PLANK_ISSUE_MESSAGES:
             messages[code] = PLANK_ISSUE_MESSAGES[analyzer_key]
         elif analyzer_key in CAMERA_FEEDBACK_MESSAGES:

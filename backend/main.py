@@ -202,7 +202,7 @@ def _looks_like_video(header: bytes, extension: str) -> bool:
 
 
 # Identifiers the app sends; the AI registry accepts the same names.
-SUPPORTED_EXERCISES = ("squat", "push-up", "plank")
+SUPPORTED_EXERCISES = ("squat", "push-up", "plank", "biceps-curl")
 
 
 def _normalize_incoming_exercise(exercise_type: str) -> str:

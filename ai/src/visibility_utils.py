@@ -55,10 +55,25 @@ _PLANK_RIGHT = (
     PoseLandmark.RIGHT_KNEE,
 )
 
+# Curl: one arm (shoulder, elbow, wrist) plus the hip for the torso line.
+_CURL_LEFT = (
+    PoseLandmark.LEFT_SHOULDER,
+    PoseLandmark.LEFT_ELBOW,
+    PoseLandmark.LEFT_WRIST,
+    PoseLandmark.LEFT_HIP,
+)
+_CURL_RIGHT = (
+    PoseLandmark.RIGHT_SHOULDER,
+    PoseLandmark.RIGHT_ELBOW,
+    PoseLandmark.RIGHT_WRIST,
+    PoseLandmark.RIGHT_HIP,
+)
+
 _EXERCISE_SIDE_SETS: dict[str, tuple[tuple[PoseLandmark, ...], tuple[PoseLandmark, ...]]] = {
     "squat": (_SQUAT_LEFT, _SQUAT_RIGHT),
     "pushup": (_PUSHUP_LEFT, _PUSHUP_RIGHT),
     "plank": (_PLANK_LEFT, _PLANK_RIGHT),
+    "curl": (_CURL_LEFT, _CURL_RIGHT),
 }
 
 
