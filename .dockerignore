@@ -1,0 +1,23 @@
+# The backend image (deploy/Dockerfile) only needs ai/ and backend/.
+# Everything else, and all local data, stays out of the image.
+*
+!ai/
+!backend/
+
+# Local data that must never ship: users, videos, e-mails, secrets.
+backend/*.db
+backend/uploaded_videos/
+backend/dev_outbox/
+**/.env
+
+# The image downloads the pose model itself.
+ai/models/*.task
+ai/data/
+
+# Tests, caches and virtual environments.
+ai/tests/
+backend/tests/
+**/__pycache__/
+**/.pytest_cache/
+**/.venv/
+**/venv*/

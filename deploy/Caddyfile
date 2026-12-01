@@ -1,4 +1,6 @@
-# Caddy obtains and renews the TLS certificate for API_DOMAIN automatically.
+# Caddy obtains and renews the TLS certificates automatically.
+
+# Backend API.
 {$API_DOMAIN} {
 	encode gzip
 	# Videos up to MAX_UPLOAD_MB (200 MB) plus form overhead.
@@ -6,4 +8,12 @@
 		max_size 210MB
 	}
 	reverse_proxy api:8000
+}
+
+# Flutter web app (static files in deploy/web/).
+{$WEB_DOMAIN} {
+	encode gzip
+	root * /srv/web
+	try_files {path} /index.html
+	file_server
 }

@@ -76,3 +76,6 @@ backend/uploaded_videos/*
 
 # Development e-mail outbox (contains one-time codes)
 backend/dev_outbox/
+
+# Flutter web build copied for the server (see docs/DAGITIM.md)
+deploy/web/
