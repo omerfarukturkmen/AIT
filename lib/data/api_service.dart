@@ -9,6 +9,7 @@ import '../core/app_exception.dart';
 import '../core/state/auth_store.dart';
 import '../models/analysis_result_model.dart';
 import 'exercise_catalog.dart';
+import 'upload/progress_upload.dart';
 
 enum AnalysisStage { uploading, queued, processing, completed, failed }
 
@@ -68,31 +69,26 @@ class ApiService {
   }
 
   /// Uploads a video and returns the id of the queued analysis.
+  /// [onProgress] receives the sent fraction (0.0 – 1.0) during the upload.
   static Future<int> uploadVideo({
     required Uint8List videoBytes,
     required String fileName,
     required ExerciseId exercise,
+    void Function(double fraction)? onProgress,
   }) async {
     final apiKey = exercise.apiKey;
     if (apiKey == null) throw const AppException(ErrorKind.invalidInput);
 
-    final request =
-        http.MultipartRequest(
-            'POST',
-            Uri.parse('${ApiConfig.baseUrl}/upload-video'),
-          )
-          ..headers.addAll(authHeaders())
-          ..fields['exercise_type'] = apiKey
-          ..files.add(
-            http.MultipartFile.fromBytes(
-              'file',
-              videoBytes,
-              filename: fileName,
-            ),
-          );
-
     final response = await _send(
-      request.send().then(http.Response.fromStream),
+      postMultipartWithProgress(
+        uri: Uri.parse('${ApiConfig.baseUrl}/upload-video'),
+        headers: authHeaders(),
+        fields: {'exercise_type': apiKey},
+        fileField: 'file',
+        bytes: videoBytes,
+        fileName: fileName,
+        onProgress: onProgress,
+      ),
       _uploadTimeout,
     );
     final data = _json(response)['data'] as Map<String, dynamic>;
