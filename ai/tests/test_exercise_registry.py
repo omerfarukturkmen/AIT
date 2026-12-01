@@ -42,7 +42,7 @@ def _restore_registry():
 
 
 def test_builtin_exercises_registered():
-    assert registered_exercise_keys() == ("curl", "plank", "pushup", "squat")
+    assert registered_exercise_keys() == ("curl", "lunge", "plank", "pushup", "squat")
 
 
 def test_normalize_aliases_via_registry():
@@ -54,7 +54,7 @@ def test_normalize_aliases_via_registry():
 
 def test_unsupported_exercise_raises_registry_error():
     with pytest.raises(UnsupportedExerciseError):
-        normalize_exercise_type("lunge")
+        normalize_exercise_type("deadlift")
     with pytest.raises(VPUnsupported):
         normalize_exercise_type("bench_press")
 

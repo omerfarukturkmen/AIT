@@ -91,7 +91,9 @@ def curl_pose_landmark_indices(pose_landmark_enum: object) -> tuple[Any, ...]:
     )
 
 
-def calculate_curl_metrics(landmarks: Any, width: int, height: int) -> dict[str, Any]:
+def calculate_curl_metrics(
+    landmarks: Any, width: int, height: int, *, world_landmarks: Any = None
+) -> dict[str, Any]:
     elbows: dict[str, float] = {}
     upper_arms: list[float] = []
     for side, (sh_i, el_i, wr_i, hp_i) in _ARMS.items():

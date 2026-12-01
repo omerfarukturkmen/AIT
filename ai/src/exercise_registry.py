@@ -4,8 +4,7 @@ Register new exercises here (or via ``register_exercise``) so
 ``video_processor`` does not grow per-exercise ``if/elif`` blocks.
 
 This is intentionally lightweight: no ABC hierarchy, no plugin discovery.
-Lunge frame-level angle scaffold lives in ``lunge_analyzer`` and is intentionally
-**not** registered here until rep/score/feedback exist (avoids fake contract data).
+Plank, biceps curl and lunge use ``recorded_analyzer`` (whole-video analysis).
 """
 
 from __future__ import annotations
@@ -30,6 +29,12 @@ from curl_analyzer import (
     create_curl_analyzer,
     curl_pose_landmark_indices,
     process_curl_frame,
+)
+from lunge_analyzer import (
+    LUNGE_SCORE_COMPONENT_KEYS,
+    create_lunge_analyzer,
+    lunge_pose_landmark_indices,
+    process_lunge_frame,
 )
 from plank_analyzer import (
     PLANK_SCORE_COMPONENT_KEYS,
@@ -257,6 +262,17 @@ def _register_builtin_exercises() -> None:
             get_landmark_indices=curl_pose_landmark_indices,
             process_frame=process_curl_frame,
             score_component_keys=CURL_SCORE_COMPONENT_KEYS,
+        )
+    )
+    register_exercise(
+        ExerciseSpec(
+            key="lunge",
+            display_name="lunge",
+            aliases=frozenset({"lunge", "forward-lunge"}),
+            create_analyzer=create_lunge_analyzer,
+            get_landmark_indices=lunge_pose_landmark_indices,
+            process_frame=process_lunge_frame,
+            score_component_keys=LUNGE_SCORE_COMPONENT_KEYS,
         )
     )
 

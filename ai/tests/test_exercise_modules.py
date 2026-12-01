@@ -61,7 +61,7 @@ def test_routing_selects_pushup_analyzer():
 
 def test_unsupported_exercise_still_deterministic():
     with pytest.raises(UnsupportedExerciseError):
-        _create_analyzer("lunge")
+        _create_analyzer("deadlift")
     with pytest.raises(UnsupportedExerciseError):
         analyze_video("x.mp4", "bench_press")
 

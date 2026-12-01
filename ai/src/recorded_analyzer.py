@@ -266,10 +266,13 @@ def make_process_frame(compute_metrics):
         low_confidence: bool = False,
         visibility_dict: dict[str, Any] | None = None,
         camera_info: dict[str, Any] | None = None,
+        world_landmarks: Any = None,
         **_: Any,
     ) -> dict[str, Any]:
         _ = pose_landmarks_enum
-        metrics = compute_metrics(landmarks, image_width, image_height)
+        metrics = compute_metrics(
+            landmarks, image_width, image_height, world_landmarks=world_landmarks
+        )
         analysis = analyzer.analyze_frame(
             metrics,
             pose_confidence=pose_confidence,

@@ -74,6 +74,7 @@ _EXERCISE_SIDE_SETS: dict[str, tuple[tuple[PoseLandmark, ...], tuple[PoseLandmar
     "pushup": (_PUSHUP_LEFT, _PUSHUP_RIGHT),
     "plank": (_PLANK_LEFT, _PLANK_RIGHT),
     "curl": (_CURL_LEFT, _CURL_RIGHT),
+    "lunge": (_SQUAT_LEFT, _SQUAT_RIGHT),
 }
 
 

@@ -98,7 +98,9 @@ def plank_pose_landmark_indices(pose_landmark_enum: object) -> tuple[Any, ...]:
     )
 
 
-def calculate_plank_metrics(landmarks: Any, width: int, height: int) -> dict[str, Any]:
+def calculate_plank_metrics(
+    landmarks: Any, width: int, height: int, *, world_landmarks: Any = None
+) -> dict[str, Any]:
     """Side-view plank measurements for one frame (pixel space)."""
     best: tuple[float, str, dict[str, Any]] | None = None
     for side, idx in _SIDES.items():
