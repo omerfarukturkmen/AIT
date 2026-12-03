@@ -6,9 +6,9 @@ import '../../core/state/analysis_history_store.dart';
 import '../../core/state/auth_store.dart';
 import '../../core/state/navigation_store.dart';
 import '../../core/state/selected_exercise_store.dart';
+import '../../core/state/workout_program_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/exercise_catalog.dart';
-import '../../data/weekly_workout_plan_data.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/analysis_result_model.dart';
 import '../../models/auth_session_model.dart';
@@ -576,7 +576,18 @@ class _TodayPlan extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final plan = planFor(DateTime.now().weekday);
+    return ValueListenableBuilder<ProgramState>(
+      valueListenable: WorkoutProgramStore.state,
+      builder: (context, _, _) => _build(context, l10n),
+    );
+  }
+
+  Widget _build(BuildContext context, AppLocalizations l10n) {
+    final workout = WorkoutProgramStore.workoutOn(
+      WorkoutProgramStore.now().weekday,
+    );
+    final isRest = workout == null;
+    final done = !isRest && WorkoutProgramStore.isCompleted(workout.number);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -587,22 +598,29 @@ class _TodayPlan extends StatelessWidget {
           child: Row(
             children: [
               IconBadge(
-                icon: plan.isRestDay
+                icon: isRest
                     ? Icons.spa_outlined
+                    : done
+                    ? Icons.check_circle_rounded
                     : Icons.calendar_today_rounded,
-                color: plan.isRestDay ? context.tokens.success : null,
+                color: isRest || done ? context.tokens.success : null,
               ),
               const SizedBox(width: Gap.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(plan.focus(l10n), style: context.text.titleSmall),
+                    Text(
+                      isRest
+                          ? l10n.focusRest
+                          : '${l10n.programWorkoutTitle(workout.number)} · ${workout.focus(l10n)}',
+                      style: context.text.titleSmall,
+                    ),
                     const SizedBox(height: 2),
                     Text(
-                      plan.isRestDay
+                      isRest
                           ? l10n.programRestDayBody
-                          : plan.exercises
+                          : workout.exercises
                                 .map((e) => e.exercise.title(l10n))
                                 .join(' · '),
                       style: context.text.bodySmall,

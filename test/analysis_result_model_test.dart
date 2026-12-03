@@ -157,13 +157,24 @@ void main() {
   test('one shallow squat is one issue, with the reps it happened on', () {
     final payload = resultPayload(
       reps: 5,
-      errors: ['squat_depth_reach', 'insufficient_depth', 'knee_angle_insufficient', 'too_fast'],
+      errors: [
+        'squat_depth_reach',
+        'insufficient_depth',
+        'knee_angle_insufficient',
+        'too_fast',
+      ],
     );
     final data = payload['data'] as Map<String, dynamic>;
     data['rep_history'] = [
-      {'rep_index': 1, 'errors': ['squat_depth_reach', 'knee_angle_insufficient']},
+      {
+        'rep_index': 1,
+        'errors': ['squat_depth_reach', 'knee_angle_insufficient'],
+      },
       {'rep_index': 2, 'errors': <String>[]},
-      {'rep_index': 4, 'errors': ['too_fast']},
+      {
+        'rep_index': 4,
+        'errors': ['too_fast'],
+      },
     ];
     final result = AnalysisResult.fromPayload(payload);
     expect(result.issueCodes, ['insufficient_depth', 'too_fast']);
@@ -182,7 +193,10 @@ void main() {
       },
     };
     data['rep_history'] = [
-      {'rep_index': 1, 'errors': ['too_fast']},
+      {
+        'rep_index': 1,
+        'errors': ['too_fast'],
+      },
     ];
     final result = AnalysisResult.fromPayload(payload);
     expect(result.issueReps, {

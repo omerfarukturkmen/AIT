@@ -199,6 +199,7 @@
   "noteBalance": "Dengene odaklan.",
   "noteBreathing": "Nefesini düzenli tut.",
   "noteMobility": "Hareket açıklığına odaklan.",
+  "noteElbowsStill": "Dirseklerini sabit tut.",
   "onboardingSkip": "Atla",
   "onboardingStart": "Başla",
   "onboardingCaptureTitle": "Egzersizini kaydet",
@@ -568,9 +569,9 @@
   "bmiObese": "Obez",
   "bmiNote": "VKİ kas kütlesini dikkate almaz.",
   "programTitle": "Program",
-  "programSubtitle": "Haftalık başlangıç programın. Tamamladığın günleri işaretle.",
+  "programSubtitle": "Antrenmanlarını haftanın günlerine yerleştir, tamamladıklarını işaretle.",
   "programThisWeek": "Bu hafta",
-  "programDaysDone": "{done}/{total} gün",
+  "programDaysDone": "{done}/{total} antrenman",
   "@programDaysDone": {
     "placeholders": {
       "done": {
@@ -582,15 +583,48 @@
     }
   },
   "programToday": "Bugün",
-  "programMarkDone": "Günü tamamlandı olarak işaretle",
+  "programMarkDone": "Antrenmanı tamamlandı olarak işaretle",
   "programAnalyze": "Kaydet ve analiz et",
   "programRestDayBody": "Dinlenme günü. Hafif yürüyüş veya esneme yapabilirsin.",
+  "programWorkoutTitle": "Antrenman {number}",
+  "@programWorkoutTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "programPickDay": "Gün seç",
+  "programDayHint": "Bu antrenmanı hangi gün yapacaksın?",
+  "programStars": "{count, plural, =0{Henüz yıldız yok} other{{count} hafta seri}}",
+  "@programStars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "programStarsHint": "Haftanın bütün antrenmanlarını tamamla, yıldız kazan. Bir haftayı kaçırırsan seri sıfırlanır.",
+  "programCongratsTitle": "Tebrikler!",
+  "programCongratsBody": "Bu haftanın bütün antrenmanlarını tamamladın ve bir yıldız kazandın. Serin: {stars} hafta.",
+  "@programCongratsBody": {
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "programCongratsAction": "Harika",
+  "programWeekCalendar": "Haftalık takvim",
   "profileTitle": "Profil",
   "profileAnalyses": "Analiz",
   "profileAchievements": "Başarılar",
   "profileFavorites": "Favori egzersizler",
   "profileVerified": "Doğrulandı",
   "profileNotVerified": "Doğrulanmadı",
+  "profilePhotoChoose": "Galeriden fotoğraf seç",
+  "profilePhotoRemove": "Fotoğrafı kaldır",
+  "profilePhotoEdit": "Profil fotoğrafını değiştir",
   "achievementUnlocked": "kazanıldı",
   "achievementLocked": "kilitli",
   "achievementFirstTitle": "İlk adım",
@@ -628,6 +662,24 @@
   "settingsVoice": "Ses",
   "settingsVoiceTitle": "Sesli yönlendirme",
   "settingsVoiceBody": "Kayıt geri sayımını ve analiz sonucunu sesli okur.",
+  "settingsReminders": "Bildirimler",
+  "settingsRemindersTitle": "Antrenman hatırlatıcısı",
+  "settingsRemindersBody": "Antrenman günlerinde saat 09:00'da \"Bugün antrenmanın var\" bildirimi gönderir.",
+  "settingsRemindersWebBody": "Bildirimler Android ve iOS uygulamasında çalışır; tarayıcılar bildirim zamanlayamaz.",
+  "reminderChannelName": "Antrenman hatırlatıcıları",
+  "reminderChannelDescription": "Antrenman günlerinde sabah gelen hatırlatma",
+  "reminderTitle": "Bugün antrenmanın var 💪",
+  "reminderBody": "Antrenman {number}: {focus}. Hadi başlayalım!",
+  "@reminderBody": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
   "settingsAccount": "Hesap",
   "settingsSignOut": "Çıkış yap",
   "settingsSignOutBody": "Bu cihazda oturumun kapatılacak.",

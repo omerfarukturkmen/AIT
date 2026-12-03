@@ -605,6 +605,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noteMobility => 'Hareket açıklığına odaklan.';
 
   @override
+  String get noteElbowsStill => 'Dirseklerini sabit tut.';
+
+  @override
   String get onboardingSkip => 'Atla';
 
   @override
@@ -1283,21 +1286,21 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get programSubtitle =>
-      'Haftalık başlangıç programın. Tamamladığın günleri işaretle.';
+      'Antrenmanlarını haftanın günlerine yerleştir, tamamladıklarını işaretle.';
 
   @override
   String get programThisWeek => 'Bu hafta';
 
   @override
   String programDaysDone(int done, int total) {
-    return '$done/$total gün';
+    return '$done/$total antrenman';
   }
 
   @override
   String get programToday => 'Bugün';
 
   @override
-  String get programMarkDone => 'Günü tamamlandı olarak işaretle';
+  String get programMarkDone => 'Antrenmanı tamamlandı olarak işaretle';
 
   @override
   String get programAnalyze => 'Kaydet ve analiz et';
@@ -1305,6 +1308,46 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get programRestDayBody =>
       'Dinlenme günü. Hafif yürüyüş veya esneme yapabilirsin.';
+
+  @override
+  String programWorkoutTitle(int number) {
+    return 'Antrenman $number';
+  }
+
+  @override
+  String get programPickDay => 'Gün seç';
+
+  @override
+  String get programDayHint => 'Bu antrenmanı hangi gün yapacaksın?';
+
+  @override
+  String programStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hafta seri',
+      zero: 'Henüz yıldız yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programStarsHint =>
+      'Haftanın bütün antrenmanlarını tamamla, yıldız kazan. Bir haftayı kaçırırsan seri sıfırlanır.';
+
+  @override
+  String get programCongratsTitle => 'Tebrikler!';
+
+  @override
+  String programCongratsBody(int stars) {
+    return 'Bu haftanın bütün antrenmanlarını tamamladın ve bir yıldız kazandın. Serin: $stars hafta.';
+  }
+
+  @override
+  String get programCongratsAction => 'Harika';
+
+  @override
+  String get programWeekCalendar => 'Haftalık takvim';
 
   @override
   String get profileTitle => 'Profil';
@@ -1323,6 +1366,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get profileNotVerified => 'Doğrulanmadı';
+
+  @override
+  String get profilePhotoChoose => 'Galeriden fotoğraf seç';
+
+  @override
+  String get profilePhotoRemove => 'Fotoğrafı kaldır';
+
+  @override
+  String get profilePhotoEdit => 'Profil fotoğrafını değiştir';
 
   @override
   String get achievementUnlocked => 'kazanıldı';
@@ -1397,6 +1449,35 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get settingsVoiceBody =>
       'Kayıt geri sayımını ve analiz sonucunu sesli okur.';
+
+  @override
+  String get settingsReminders => 'Bildirimler';
+
+  @override
+  String get settingsRemindersTitle => 'Antrenman hatırlatıcısı';
+
+  @override
+  String get settingsRemindersBody =>
+      'Antrenman günlerinde saat 09:00\'da \"Bugün antrenmanın var\" bildirimi gönderir.';
+
+  @override
+  String get settingsRemindersWebBody =>
+      'Bildirimler Android ve iOS uygulamasında çalışır; tarayıcılar bildirim zamanlayamaz.';
+
+  @override
+  String get reminderChannelName => 'Antrenman hatırlatıcıları';
+
+  @override
+  String get reminderChannelDescription =>
+      'Antrenman günlerinde sabah gelen hatırlatma';
+
+  @override
+  String get reminderTitle => 'Bugün antrenmanın var 💪';
+
+  @override
+  String reminderBody(int number, String focus) {
+    return 'Antrenman $number: $focus. Hadi başlayalım!';
+  }
 
   @override
   String get settingsAccount => 'Hesap';

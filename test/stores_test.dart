@@ -3,6 +3,7 @@ import 'package:flutter_application_1/core/state/body_progress_store.dart';
 import 'package:flutter_application_1/core/state/favorite_exercises_store.dart';
 import 'package:flutter_application_1/core/state/workout_program_store.dart';
 import 'package:flutter_application_1/data/exercise_catalog.dart';
+import 'package:flutter_application_1/data/workout_program_data.dart';
 import 'package:flutter_application_1/features/profile/achievements.dart';
 import 'package:flutter_application_1/models/auth_session_model.dart';
 import 'package:flutter_application_1/models/body_progress_model.dart';
@@ -106,17 +107,84 @@ void main() {
     expect(FavoriteExercisesStore.favorites.value, {ExerciseId.squat});
   });
 
-  test('program completion is stored for the current week only', () async {
-    await WorkoutProgramStore.toggle(DateTime.monday);
-    expect(WorkoutProgramStore.isCompleted(DateTime.monday), isTrue);
-    expect(WorkoutProgramStore.completedThisWeek(), 1);
+  group('weekly program', () {
+    // Wednesday 2026-10-28; its week starts on Monday 2026-10-26.
+    var clock = DateTime(2026, 10, 28, 10);
+    setUp(() {
+      clock = DateTime(2026, 10, 28, 10);
+      WorkoutProgramStore.now = () => clock;
+      WorkoutProgramStore.clear();
+    });
+    tearDown(() => WorkoutProgramStore.now = DateTime.now);
 
-    WorkoutProgramStore.clear();
-    await WorkoutProgramStore.load();
-    expect(WorkoutProgramStore.isCompleted(DateTime.monday), isTrue);
+    Future<bool> finishWeek() async {
+      var earned = false;
+      for (final w in programWorkouts) {
+        earned = await WorkoutProgramStore.toggle(w.number);
+      }
+      return earned;
+    }
 
-    await WorkoutProgramStore.toggle(DateTime.monday);
-    expect(WorkoutProgramStore.completedThisWeek(), 0);
+    test('three workouts start on Monday, Wednesday and Friday', () {
+      expect(programWorkouts.map((w) => w.number), [1, 2, 3]);
+      expect(WorkoutProgramStore.weekdayOf(1), DateTime.monday);
+      expect(WorkoutProgramStore.weekdayOf(2), DateTime.wednesday);
+      expect(WorkoutProgramStore.weekdayOf(3), DateTime.friday);
+      expect(WorkoutProgramStore.workoutOn(DateTime.tuesday), isNull);
+      expect(WorkoutProgramStore.workoutOn(DateTime.friday)?.number, 3);
+    });
+
+    test('moving a workout onto a taken day swaps the two', () async {
+      await WorkoutProgramStore.setWeekday(1, DateTime.wednesday);
+      expect(WorkoutProgramStore.weekdayOf(1), DateTime.wednesday);
+      expect(WorkoutProgramStore.weekdayOf(2), DateTime.monday);
+
+      await WorkoutProgramStore.setWeekday(3, DateTime.sunday);
+      expect(WorkoutProgramStore.workoutOn(DateTime.friday), isNull);
+
+      WorkoutProgramStore.clear();
+      await WorkoutProgramStore.load();
+      expect(WorkoutProgramStore.weekdayOf(3), DateTime.sunday);
+    });
+
+    test('finishing every workout of the week earns one star', () async {
+      expect(await WorkoutProgramStore.toggle(1), isFalse);
+      expect(await WorkoutProgramStore.toggle(2), isFalse);
+      expect(WorkoutProgramStore.stars, 0);
+      expect(await WorkoutProgramStore.toggle(3), isTrue);
+      expect(WorkoutProgramStore.weekComplete, isTrue);
+      expect(WorkoutProgramStore.stars, 1);
+
+      // Unmarking a workout takes the star back.
+      await WorkoutProgramStore.toggle(3);
+      expect(WorkoutProgramStore.stars, 0);
+
+      // Done marks and stars survive a restart.
+      await WorkoutProgramStore.toggle(3);
+      WorkoutProgramStore.clear();
+      await WorkoutProgramStore.load();
+      expect(WorkoutProgramStore.completedThisWeek(), 3);
+      expect(WorkoutProgramStore.stars, 1);
+    });
+
+    test(
+      'stars count consecutive weeks and reset after a missed week',
+      () async {
+        expect(await finishWeek(), isTrue);
+        clock = clock.add(const Duration(days: 7));
+        // A new week starts empty; last week's star still counts.
+        expect(WorkoutProgramStore.completedThisWeek(), 0);
+        expect(WorkoutProgramStore.stars, 1);
+        expect(await finishWeek(), isTrue);
+        expect(WorkoutProgramStore.stars, 2);
+
+        // The following week is missed: the streak is gone.
+        clock = clock.add(const Duration(days: 14));
+        expect(WorkoutProgramStore.stars, 0);
+        expect(await finishWeek(), isTrue);
+        expect(WorkoutProgramStore.stars, 1);
+      },
+    );
   });
 
   test('achievements come from real results', () {

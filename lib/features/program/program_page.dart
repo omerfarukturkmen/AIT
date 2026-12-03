@@ -6,7 +6,7 @@ import '../../core/state/selected_exercise_store.dart';
 import '../../core/state/workout_program_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/exercise_catalog.dart';
-import '../../data/weekly_workout_plan_data.dart';
+import '../../data/workout_program_data.dart';
 import '../../models/workout_plan_model.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/common.dart';
@@ -14,71 +14,34 @@ import '../../widgets/page_scaffold.dart';
 import '../analysis/start_analysis.dart';
 import '../exercise_detail/exercise_detail_page.dart';
 
+/// Star color for the weekly streak.
+const Color _starColor = Color(0xFFFFC23D);
+
 class ProgramPage extends StatelessWidget {
   const ProgramPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final trainingDays = weeklyWorkoutPlan.where((d) => !d.isRestDay).length;
-    final today = DateTime.now();
-    final weekStart = DateTime(
-      today.year,
-      today.month,
-      today.day,
-    ).subtract(Duration(days: today.weekday - 1));
-    final dayName = DateFormat.EEEE(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
-
-    return ValueListenableBuilder<Set<String>>(
-      valueListenable: WorkoutProgramStore.completed,
+    return ValueListenableBuilder<ProgramState>(
+      valueListenable: WorkoutProgramStore.state,
       builder: (context, _, _) {
-        final done = WorkoutProgramStore.completedThisWeek();
+        final workouts = [...programWorkouts]
+          ..sort(
+            (a, b) => WorkoutProgramStore.weekdayOf(
+              a.number,
+            ).compareTo(WorkoutProgramStore.weekdayOf(b.number)),
+          );
         return PageScaffold(
           title: l10n.programTitle,
           subtitle: l10n.programSubtitle,
           children: [
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.programThisWeek,
-                          style: context.text.titleMedium,
-                        ),
-                      ),
-                      Text(
-                        l10n.programDaysDone(done, trainingDays),
-                        style: context.text.labelLarge,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: Gap.md),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: trainingDays == 0
-                          ? 0
-                          : (done / trainingDays).clamp(0, 1),
-                      minHeight: 8,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            _WeekSummary(),
+            SectionHeader(title: l10n.programWeekCalendar),
+            _WeekStrip(),
             const SizedBox(height: Gap.lg),
-            for (final plan in weeklyWorkoutPlan) ...[
-              _DayCard(
-                plan: plan,
-                dayLabel: dayName.format(
-                  weekStart.add(Duration(days: plan.weekday - 1)),
-                ),
-                isToday: plan.weekday == today.weekday,
-              ),
+            for (final workout in workouts) ...[
+              _WorkoutCard(workout: workout),
               const SizedBox(height: Gap.md),
             ],
           ],
@@ -88,23 +51,238 @@ class ProgramPage extends StatelessWidget {
   }
 }
 
-class _DayCard extends StatelessWidget {
-  final DailyWorkoutPlan plan;
-  final String dayLabel;
+/// This week's progress and the star streak.
+class _WeekSummary extends StatelessWidget {
+  const _WeekSummary();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final done = WorkoutProgramStore.completedThisWeek();
+    final total = WorkoutProgramStore.workoutsPerWeek;
+    final stars = WorkoutProgramStore.stars;
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.programThisWeek,
+                  style: context.text.titleMedium,
+                ),
+              ),
+              Text(
+                l10n.programDaysDone(done, total),
+                style: context.text.labelLarge,
+              ),
+            ],
+          ),
+          const SizedBox(height: Gap.md),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: total == 0 ? 0 : (done / total).clamp(0, 1),
+              minHeight: 8,
+            ),
+          ),
+          const SizedBox(height: Gap.lg),
+          Row(
+            key: const Key('program_stars'),
+            children: [
+              Icon(
+                stars > 0 ? Icons.star_rounded : Icons.star_outline_rounded,
+                color: stars > 0 ? _starColor : context.tokens.textTertiary,
+                size: 28,
+              ),
+              const SizedBox(width: Gap.sm),
+              Text(l10n.programStars(stars), style: context.text.titleSmall),
+            ],
+          ),
+          const SizedBox(height: Gap.xs),
+          Text(l10n.programStarsHint, style: context.text.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
+/// Monday-Sunday strip: today outlined, workout days numbered, done days
+/// checked.
+class _WeekStrip extends StatelessWidget {
+  const _WeekStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final shortDay = DateFormat.E(locale);
+    final today = WorkoutProgramStore.now();
+    final start = WorkoutProgramStore.weekStart(today);
+
+    return Row(
+      children: [
+        for (var i = 0; i < 7; i++)
+          Expanded(
+            child: _DayCell(
+              date: DateTime(start.year, start.month, start.day + i),
+              label: shortDay.format(
+                DateTime(start.year, start.month, start.day + i),
+              ),
+              isToday: i + 1 == today.weekday,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _DayCell extends StatelessWidget {
+  final DateTime date;
+  final String label;
   final bool isToday;
 
-  const _DayCard({
-    required this.plan,
-    required this.dayLabel,
+  const _DayCell({
+    required this.date,
+    required this.label,
     required this.isToday,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final completed = WorkoutProgramStore.isCompleted(plan.weekday);
+    final workout = WorkoutProgramStore.workoutOn(date.weekday);
+    final done =
+        workout != null && WorkoutProgramStore.isCompleted(workout.number);
+    final colors = context.colors;
+
+    final Widget marker = workout == null
+        ? Icon(
+            Icons.remove_rounded,
+            size: 16,
+            color: context.tokens.textTertiary,
+          )
+        : done
+        ? Icon(
+            Icons.check_circle_rounded,
+            size: 22,
+            color: context.tokens.success,
+          )
+        : CircleAvatar(
+            radius: 11,
+            backgroundColor: colors.primary,
+            child: Text(
+              '${workout.number}',
+              style: context.text.labelSmall?.copyWith(
+                color: colors.onPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          );
+
+    return Semantics(
+      label: workout == null
+          ? '$label, ${l10n.focusRest}'
+          : '$label, ${l10n.programWorkoutTitle(workout.number)}',
+      selected: isToday,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 2),
+        padding: const EdgeInsets.symmetric(vertical: Gap.sm),
+        decoration: BoxDecoration(
+          color: isToday ? colors.primary.withValues(alpha: 0.12) : null,
+          borderRadius: BorderRadius.circular(Radii.sm),
+          border: Border.all(
+            color: isToday ? colors.primary : context.tokens.border,
+          ),
+        ),
+        child: Column(
+          children: [
+            Text(
+              label,
+              style: context.text.labelSmall,
+              maxLines: 1,
+              overflow: TextOverflow.clip,
+            ),
+            Text('${date.day}', style: context.text.titleSmall),
+            const SizedBox(height: 4),
+            SizedBox(height: 22, child: Center(child: marker)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WorkoutCard extends StatelessWidget {
+  final ProgramWorkout workout;
+
+  const _WorkoutCard({required this.workout});
+
+  Future<void> _toggle(BuildContext context) async {
+    final earned = await WorkoutProgramStore.toggle(workout.number);
+    if (earned && context.mounted) await _showCongrats(context);
+  }
+
+  Future<void> _pickDay(BuildContext context, String Function(int) dayName) {
+    final l10n = context.l10n;
+    final current = WorkoutProgramStore.weekdayOf(workout.number);
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.sm),
+              child: Text(
+                l10n.programDayHint,
+                style: sheetContext.text.titleMedium,
+              ),
+            ),
+            for (var day = 1; day <= 7; day++)
+              ListTile(
+                key: Key('pick_day_$day'),
+                title: Text(dayName(day)),
+                subtitle: switch (WorkoutProgramStore.workoutOn(day)) {
+                  final other? when other.number != workout.number => Text(
+                    l10n.programWorkoutTitle(other.number),
+                  ),
+                  _ => null,
+                },
+                trailing: day == current
+                    ? Icon(
+                        Icons.check_rounded,
+                        color: sheetContext.colors.primary,
+                      )
+                    : null,
+                onTap: () {
+                  WorkoutProgramStore.setWeekday(workout.number, day);
+                  Navigator.of(sheetContext).pop();
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final start = WorkoutProgramStore.weekStart(WorkoutProgramStore.now());
+    String dayName(int weekday) => DateFormat.EEEE(
+      locale,
+    ).format(DateTime(start.year, start.month, start.day + weekday - 1));
+
+    final weekday = WorkoutProgramStore.weekdayOf(workout.number);
+    final isToday = weekday == WorkoutProgramStore.now().weekday;
+    final completed = WorkoutProgramStore.isCompleted(workout.number);
 
     return AppCard(
+      key: Key('workout_${workout.number}'),
       borderColor: isToday ? context.colors.primary : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,49 +293,78 @@ class _DayCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: Gap.sm,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text(dayLabel, style: context.text.titleMedium),
-                        if (isToday) ...[
-                          const SizedBox(width: Gap.sm),
+                        Text(
+                          l10n.programWorkoutTitle(workout.number),
+                          style: context.text.titleMedium,
+                        ),
+                        if (isToday)
                           Pill(
                             label: l10n.programToday,
                             color: context.colors.primary,
                           ),
-                        ],
                       ],
                     ),
                     const SizedBox(height: 2),
-                    Text(plan.focus(l10n), style: context.text.bodySmall),
+                    Text(workout.focus(l10n), style: context.text.bodySmall),
                   ],
                 ),
               ),
-              if (!plan.isRestDay)
-                Semantics(
-                  label: l10n.programMarkDone,
-                  child: Checkbox(
-                    value: completed,
-                    onChanged: (_) => WorkoutProgramStore.toggle(plan.weekday),
-                  ),
+              Semantics(
+                label: l10n.programMarkDone,
+                child: Checkbox(
+                  key: Key('done_${workout.number}'),
+                  value: completed,
+                  onChanged: (_) => _toggle(context),
                 ),
+              ),
             ],
           ),
-          if (plan.isRestDay) ...[
-            const SizedBox(height: Gap.sm),
-            Text(
-              l10n.programRestDayBody,
-              style: context.text.bodyMedium?.copyWith(
-                color: context.tokens.textSecondary,
+          const SizedBox(height: Gap.sm),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              key: Key('day_${workout.number}'),
+              onPressed: () => _pickDay(context, dayName),
+              icon: const Icon(Icons.event_rounded, size: 18),
+              label: Text(dayName(weekday)),
+              style: OutlinedButton.styleFrom(
+                visualDensity: VisualDensity.compact,
               ),
             ),
-          ] else ...[
-            const SizedBox(height: Gap.sm),
-            for (final item in plan.exercises) _ExerciseRow(item: item),
-          ],
+          ),
+          const SizedBox(height: Gap.sm),
+          for (final item in workout.exercises) _ExerciseRow(item: item),
         ],
       ),
     );
   }
+}
+
+Future<void> _showCongrats(BuildContext context) {
+  final l10n = context.l10n;
+  return showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      key: const Key('program_congrats'),
+      icon: const Icon(Icons.star_rounded, color: _starColor, size: 64),
+      title: Text(l10n.programCongratsTitle, textAlign: TextAlign.center),
+      content: Text(
+        l10n.programCongratsBody(WorkoutProgramStore.stars),
+        textAlign: TextAlign.center,
+      ),
+      actionsAlignment: MainAxisAlignment.center,
+      actions: [
+        FilledButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: Text(l10n.programCongratsAction),
+        ),
+      ],
+    ),
+  );
 }
 
 class _ExerciseRow extends StatelessWidget {

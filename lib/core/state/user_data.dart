@@ -1,6 +1,8 @@
 import 'analysis_history_store.dart';
+import '../services/workout_reminders.dart';
 import 'body_progress_store.dart';
 import 'favorite_exercises_store.dart';
+import 'profile_photo_store.dart';
 import 'user_storage.dart';
 import 'workout_program_store.dart';
 
@@ -11,6 +13,7 @@ class UserData {
       FavoriteExercisesStore.load(),
       WorkoutProgramStore.load(),
       BodyProgressStore.load(),
+      ProfilePhotoStore.load(),
     ]);
     // History comes from the server; don't block app start on it.
     AnalysisHistoryStore.refresh();
@@ -22,6 +25,9 @@ class UserData {
     FavoriteExercisesStore.clear();
     WorkoutProgramStore.clear();
     BodyProgressStore.clear();
+    ProfilePhotoStore.clear();
+    // Reminders belong to the signed-in user.
+    WorkoutReminders.cancelAll();
   }
 
   /// Account deletion: also remove what is stored on this device.

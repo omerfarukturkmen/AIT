@@ -606,6 +606,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noteMobility => 'Focus on range of motion.';
 
   @override
+  String get noteElbowsStill => 'Keep your elbows still.';
+
+  @override
   String get onboardingSkip => 'Skip';
 
   @override
@@ -1283,21 +1286,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get programSubtitle =>
-      'Your weekly beginner plan. Tick off the days you complete.';
+      'Put your workouts on the days that suit you and check them off.';
 
   @override
   String get programThisWeek => 'This week';
 
   @override
   String programDaysDone(int done, int total) {
-    return '$done/$total days';
+    return '$done/$total workouts';
   }
 
   @override
   String get programToday => 'Today';
 
   @override
-  String get programMarkDone => 'Mark day as done';
+  String get programMarkDone => 'Mark the workout as done';
 
   @override
   String get programAnalyze => 'Record and analyze';
@@ -1305,6 +1308,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get programRestDayBody =>
       'Rest day. A light walk or some stretching is fine.';
+
+  @override
+  String programWorkoutTitle(int number) {
+    return 'Workout $number';
+  }
+
+  @override
+  String get programPickDay => 'Pick a day';
+
+  @override
+  String get programDayHint => 'Which day will you do this workout?';
+
+  @override
+  String programStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-week streak',
+      one: '1-week streak',
+      zero: 'No stars yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programStarsHint =>
+      'Finish every workout of the week to earn a star. Miss a week and the streak starts over.';
+
+  @override
+  String get programCongratsTitle => 'Congratulations!';
+
+  @override
+  String programCongratsBody(int stars) {
+    return 'You finished every workout this week and earned a star. Your streak: $stars weeks.';
+  }
+
+  @override
+  String get programCongratsAction => 'Great';
+
+  @override
+  String get programWeekCalendar => 'Weekly calendar';
 
   @override
   String get profileTitle => 'Profile';
@@ -1323,6 +1367,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileNotVerified => 'Not verified';
+
+  @override
+  String get profilePhotoChoose => 'Choose a photo';
+
+  @override
+  String get profilePhotoRemove => 'Remove photo';
+
+  @override
+  String get profilePhotoEdit => 'Change profile photo';
 
   @override
   String get achievementUnlocked => 'unlocked';
@@ -1397,6 +1450,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsVoiceBody =>
       'Reads the recording countdown and your result aloud.';
+
+  @override
+  String get settingsReminders => 'Notifications';
+
+  @override
+  String get settingsRemindersTitle => 'Workout reminder';
+
+  @override
+  String get settingsRemindersBody =>
+      'Sends \"You have a workout today\" at 9:00 on workout days.';
+
+  @override
+  String get settingsRemindersWebBody =>
+      'Notifications work in the Android and iOS app; browsers can\'t schedule them.';
+
+  @override
+  String get reminderChannelName => 'Workout reminders';
+
+  @override
+  String get reminderChannelDescription => 'Morning reminder on workout days';
+
+  @override
+  String get reminderTitle => 'You have a workout today 💪';
+
+  @override
+  String reminderBody(int number, String focus) {
+    return 'Workout $number: $focus. Let\'s go!';
+  }
 
   @override
   String get settingsAccount => 'Account';

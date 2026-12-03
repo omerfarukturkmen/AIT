@@ -28,6 +28,10 @@ class UserStorage {
     );
   }
 
+  static Future<void> remove(String name) async {
+    await (await SharedPreferences.getInstance()).remove(_key(name));
+  }
+
   /// Removes everything stored for the current user (account deletion).
   static Future<void> clearCurrentUser() async {
     final prefs = await SharedPreferences.getInstance();

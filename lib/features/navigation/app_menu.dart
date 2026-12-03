@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../core/state/auth_store.dart';
+import '../../core/state/profile_photo_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/auth_session_model.dart';
 import '../../widgets/app_card.dart';
@@ -148,11 +149,19 @@ class _MenuHeader extends StatelessWidget {
             ),
             child: user == null
                 ? const Icon(Icons.person_rounded, color: AppTheme.lime)
-                : Text(
-                    user.initials,
-                    style: context.text.titleMedium?.copyWith(
-                      color: AppTheme.lime,
-                    ),
+                : ValueListenableBuilder(
+                    valueListenable: ProfilePhotoStore.photo,
+                    builder: (context, photo, _) => photo == null
+                        ? Text(
+                            user.initials,
+                            style: context.text.titleMedium?.copyWith(
+                              color: AppTheme.lime,
+                            ),
+                          )
+                        : CircleAvatar(
+                            radius: 26,
+                            backgroundImage: MemoryImage(photo),
+                          ),
                   ),
           ),
           const SizedBox(height: Gap.md),

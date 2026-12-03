@@ -1,10 +1,12 @@
 import '../models/workout_plan_model.dart';
 import 'exercise_catalog.dart';
 
-/// Default beginner weekly plan.
-final List<DailyWorkoutPlan> weeklyWorkoutPlan = [
-  DailyWorkoutPlan(
-    weekday: DateTime.monday,
+/// Default beginner program: three workouts a week. The user picks the
+/// weekday of each one; they start on Monday, Wednesday and Friday.
+final List<ProgramWorkout> programWorkouts = [
+  ProgramWorkout(
+    number: 1,
+    defaultWeekday: DateTime.monday,
     focus: (l10n) => l10n.focusLowerBody,
     exercises: [
       WorkoutExercise(
@@ -27,8 +29,9 @@ final List<DailyWorkoutPlan> weeklyWorkoutPlan = [
       ),
     ],
   ),
-  DailyWorkoutPlan(
-    weekday: DateTime.tuesday,
+  ProgramWorkout(
+    number: 2,
+    defaultWeekday: DateTime.wednesday,
     focus: (l10n) => l10n.focusUpperBody,
     exercises: [
       WorkoutExercise(
@@ -38,6 +41,12 @@ final List<DailyWorkoutPlan> weeklyWorkoutPlan = [
         note: (l10n) => l10n.noteHipsShouldersLine,
       ),
       WorkoutExercise(
+        exercise: ExerciseId.bicepsCurl,
+        sets: 3,
+        reps: 12,
+        note: (l10n) => l10n.noteElbowsStill,
+      ),
+      WorkoutExercise(
         exercise: ExerciseId.shoulderPress,
         sets: 3,
         reps: 12,
@@ -45,12 +54,9 @@ final List<DailyWorkoutPlan> weeklyWorkoutPlan = [
       ),
     ],
   ),
-  DailyWorkoutPlan(
-    weekday: DateTime.wednesday,
-    focus: (l10n) => l10n.focusRecovery,
-  ),
-  DailyWorkoutPlan(
-    weekday: DateTime.thursday,
+  ProgramWorkout(
+    number: 3,
+    defaultWeekday: DateTime.friday,
     focus: (l10n) => l10n.focusFullBody,
     exercises: [
       WorkoutExercise(
@@ -66,6 +72,12 @@ final List<DailyWorkoutPlan> weeklyWorkoutPlan = [
         note: (l10n) => l10n.noteCoreStability,
       ),
       WorkoutExercise(
+        exercise: ExerciseId.deadlift,
+        sets: 3,
+        reps: 10,
+        note: (l10n) => l10n.noteNeutralBack,
+      ),
+      WorkoutExercise(
         exercise: ExerciseId.plank,
         sets: 3,
         seconds: 45,
@@ -73,44 +85,7 @@ final List<DailyWorkoutPlan> weeklyWorkoutPlan = [
       ),
     ],
   ),
-  DailyWorkoutPlan(
-    weekday: DateTime.friday,
-    focus: (l10n) => l10n.focusPosterior,
-    exercises: [
-      WorkoutExercise(
-        exercise: ExerciseId.deadlift,
-        sets: 3,
-        reps: 10,
-        note: (l10n) => l10n.noteNeutralBack,
-      ),
-      WorkoutExercise(
-        exercise: ExerciseId.lunge,
-        sets: 3,
-        reps: 10,
-        note: (l10n) => l10n.noteBalance,
-      ),
-    ],
-  ),
-  DailyWorkoutPlan(
-    weekday: DateTime.saturday,
-    focus: (l10n) => l10n.focusCoreMobility,
-    exercises: [
-      WorkoutExercise(
-        exercise: ExerciseId.plank,
-        sets: 4,
-        seconds: 35,
-        note: (l10n) => l10n.noteBreathing,
-      ),
-      WorkoutExercise(
-        exercise: ExerciseId.squat,
-        sets: 2,
-        reps: 15,
-        note: (l10n) => l10n.noteMobility,
-      ),
-    ],
-  ),
-  DailyWorkoutPlan(weekday: DateTime.sunday, focus: (l10n) => l10n.focusRest),
 ];
 
-DailyWorkoutPlan planFor(int weekday) =>
-    weeklyWorkoutPlan.firstWhere((plan) => plan.weekday == weekday);
+ProgramWorkout workoutNumber(int number) =>
+    programWorkouts.firstWhere((w) => w.number == number);
