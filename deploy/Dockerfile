@@ -19,7 +19,10 @@ RUN pip install --no-cache-dir -r backend/requirements.txt "psycopg[binary]"
 
 COPY ai ai
 COPY backend backend
+# The download is saved owner-only (0600) by root; the API runs as "ait"
+# and must be able to read it.
 RUN python ai/scripts/download_pose_model.py \
+    && chmod -R a+rX ai/models \
     && useradd --create-home --uid 10001 ait \
     && mkdir -p /data/uploads \
     && chown -R ait /data

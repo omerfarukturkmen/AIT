@@ -22,6 +22,8 @@ services:
       GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_IDS}
       APPLE_CLIENT_IDS: ${APPLE_CLIENT_IDS}
       VIDEO_RETENTION_DAYS: ${VIDEO_RETENTION_DAYS:-30}
+      # Concurrent video analyses; raise after upgrading the server's CPUs.
+      ANALYSIS_WORKERS: ${ANALYSIS_WORKERS:-2}
     volumes:
       - uploads:/data/uploads
     depends_on:
@@ -52,8 +54,11 @@ services:
       - "443:443"
     environment:
       API_DOMAIN: ${API_DOMAIN}
+      WEB_DOMAIN: ${WEB_DOMAIN}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Flutter web build (flutter build web), copied to deploy/web/.
+      - ./web:/srv/web:ro
       - caddy_data:/data
     depends_on:
       - api
