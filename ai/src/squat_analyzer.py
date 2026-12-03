@@ -109,6 +109,18 @@ ERROR_MESSAGES: dict[str, str] = {
 # Knee-tracking errors (front camera) make the rep count as faulty even when
 # depth was reached: they are injury-risk form breaks, not style issues.
 REP_INVALIDATING_ERRORS = frozenset({"knee_valgus", "knee_lateral_shift"})
+
+# Session tempo: a rep that takes clearly less time than the user's own full
+# reps is "too fast" even when its peak speed stays under FAST_DEG_PER_SEC.
+# The absolute speed limit has to stay high because some people's normal reps
+# take ~1 s; relative to the user's own tempo a rushed rep stands out. Shallow
+# or unfinished reps are naturally short and are not judged or used as the
+# reference. Labeled videos: no correct rep flagged at 0.70 (0/106).
+SESSION_TEMPO_MIN_REPS = 3
+SESSION_FAST_DURATION_RATIO = 0.70
+_DEPTH_ERROR_CODES = frozenset(
+    {"insufficient_depth", "squat_depth_reach", "knee_angle_insufficient", "incomplete_rep"}
+)
 KNEE_TRACKING_CONFIRM_FRAMES = 3
 # Calibrated 3D angles (front camera) sweep ~1.4x the 2D side-view range for
 # the same movement, so the same tempo reads ~1.4x faster in deg/s.
@@ -1208,9 +1220,41 @@ class SquatAnalyzer:
             self.current_state = "standing"
             self._confirmed_state = "standing"
 
+        self._apply_session_tempo()
         self._sanitize_session_errors()
         self._sync_form_fields()
         self._sync_rep_counters()
+
+    def _apply_session_tempo(self) -> None:
+        """Flag reps that are much quicker than the user's own full reps."""
+        full = [
+            r for r in self.rep_history
+            if r.get("duration_seconds")
+            and not _DEPTH_ERROR_CODES.intersection(r.get("errors") or ())
+        ]
+        if len(full) < SESSION_TEMPO_MIN_REPS:
+            return
+        durations = sorted(float(r["duration_seconds"]) for r in full)
+        n = len(durations)
+        reference = (
+            durations[n // 2] if n % 2 else 0.5 * (durations[n // 2 - 1] + durations[n // 2])
+        )
+        flagged = False
+        for rep in full:
+            errors = rep.setdefault("errors", [])
+            if "too_fast" in errors:
+                continue
+            if float(rep["duration_seconds"]) <= SESSION_FAST_DURATION_RATIO * reference:
+                errors.append("too_fast")
+                msg = ERROR_MESSAGES["too_fast"]
+                if msg not in rep.setdefault("feedback", []):
+                    rep["feedback"].append(msg)
+                flagged = True
+        if flagged:
+            self._unique_append(self._session_errors, "too_fast")
+            msg = ERROR_MESSAGES["too_fast"]
+            if msg not in self._session_feedback:
+                self._session_feedback.append(msg)
 
     def _session_knee_stats(self) -> dict[str, float | None]:
         mins = [

@@ -8,17 +8,29 @@ class FormIssue {
   const FormIssue(this.title, this.fix);
 }
 
+/// Codes that name the same problem. The analyzer reports a shallow squat
+/// under three codes; without merging, one shallow rep showed as three cards.
+const Map<String, String> _issueAliases = {
+  'squat_depth_reach': 'insufficient_depth',
+  'knee_angle_insufficient': 'insufficient_depth',
+  'excessive_forward_lean': 'torso_lean',
+  'hips_not_aligned': 'hips_sagging',
+  'back_bending': 'back_bent',
+  'shoulder_position': 'shoulder_alignment_issue',
+};
+
+/// The code used for display and counting when several codes mean the same.
+String canonicalIssueCode(String code) => _issueAliases[code] ?? code;
+
 /// Maps analyzer codes (every analyzed exercise) to localized text. Several codes
 /// are aliases produced by different analyzer versions.
 FormIssue formIssue(AppLocalizations l10n, String code) {
   return switch (code) {
-    'insufficient_depth' || 'squat_depth_reach' => FormIssue(
+    'insufficient_depth' ||
+    'squat_depth_reach' ||
+    'knee_angle_insufficient' => FormIssue(
       l10n.issueInsufficientDepth,
       l10n.issueInsufficientDepthFix,
-    ),
-    'knee_angle_insufficient' => FormIssue(
-      l10n.issueKneeAngle,
-      l10n.issueKneeAngleFix,
     ),
     'too_deep_or_unstable' => FormIssue(
       l10n.issueTooDeep,

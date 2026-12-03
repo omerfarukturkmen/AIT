@@ -120,6 +120,7 @@ def build_payload(
             "knee_range_of_motion": details.get("knee_range_of_motion"),
             "selected_side": details.get("selected_side", "unavailable"),
             "rep_history": details.get("rep_history", []),
+            "issue_reps": details.get("issue_reps", {}),
             "details": details,
             "response_time_seconds": round(elapsed, 3),
             "created_at": analysis.created_at.isoformat() if analysis.created_at else None,

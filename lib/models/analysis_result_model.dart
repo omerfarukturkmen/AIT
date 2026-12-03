@@ -1,4 +1,5 @@
 import '../data/exercise_catalog.dart';
+import '../l10n/form_issues.dart';
 import 'backend_analysis_response.dart';
 
 /// Result of one video analysis. Holds raw values and form-issue codes;
@@ -28,6 +29,10 @@ class AnalysisResult {
   /// Recording-quality warnings such as `low_frame_rate`.
   final List<String> warningCodes;
 
+  /// Which reps (1-based) had each issue code, e.g. `{'too_fast': [4]}`.
+  /// Empty for older results and for a plank (one hold, not reps).
+  final Map<String, List<int>> issueReps;
+
   const AnalysisResult({
     required this.id,
     required this.createdAt,
@@ -44,6 +49,7 @@ class AnalysisResult {
     this.holdSeconds,
     required this.issueCodes,
     this.warningCodes = const [],
+    this.issueReps = const {},
   });
 
   /// False when no repetition was finished (for a plank: no hold was found):
@@ -57,13 +63,14 @@ class AnalysisResult {
   int get holdSecondsRounded => (holdSeconds ?? 0).round();
 
   factory AnalysisResult.fromBackend(BackendAnalysisResponse response) {
+    final exercise =
+        exerciseFromApiKey(response.exerciseType) ??
+        exerciseFromApiKey(response.exercise) ??
+        ExerciseId.squat;
     return AnalysisResult(
       id: response.analysisId,
       createdAt: response.createdAt ?? DateTime.now(),
-      exercise:
-          exerciseFromApiKey(response.exerciseType) ??
-          exerciseFromApiKey(response.exercise) ??
-          ExerciseId.squat,
+      exercise: exercise,
       score: response.score.clamp(0, 100),
       repetitionCount: response.repetitionCount,
       validReps: response.validReps,
@@ -74,9 +81,43 @@ class AnalysisResult {
       averageMinKneeAngle: response.averageMinKneeAngle,
       kneeRangeOfMotion: response.kneeRangeOfMotion,
       holdSeconds: response.holdSeconds,
-      issueCodes: response.errors.toSet().toList(),
+      issueCodes: response.errors.map(canonicalIssueCode).toSet().toList(),
       warningCodes: response.warningCodes.toSet().toList(),
+      issueReps: exercise.isTimedHold ? const {} : _issueReps(response),
     );
+  }
+
+  /// Rep numbers per issue: the server's `issue_reps` when present,
+  /// otherwise read from the per-rep history.
+  static Map<String, List<int>> _issueReps(BackendAnalysisResponse response) {
+    final out = <String, List<int>>{};
+    void add(String code, int rep) {
+      final reps = out.putIfAbsent(canonicalIssueCode(code), () => <int>[]);
+      if (!reps.contains(rep)) reps.add(rep);
+    }
+
+    final fromServer = response.details['issue_reps'];
+    if (fromServer is Map) {
+      for (final MapEntry(key: code, value: reps) in fromServer.entries) {
+        if (reps is! List) continue;
+        for (final rep in reps) {
+          if (rep is num) add(code.toString(), rep.toInt());
+        }
+      }
+      return out;
+    }
+    for (final (i, rep) in response.repHistory.indexed) {
+      final number = rep['rep_index'] ?? rep['rep'];
+      final errors = rep['errors'];
+      if (errors is! List) continue;
+      for (final code in errors) {
+        add(code.toString(), number is num ? number.toInt() : i + 1);
+      }
+    }
+    for (final reps in out.values) {
+      reps.sort();
+    }
+    return out;
   }
 
   factory AnalysisResult.fromPayload(Map<String, dynamic> json) =>
