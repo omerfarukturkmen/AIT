@@ -28,7 +28,9 @@ def _hip_for_knee(angle: float) -> float:
     return min(angle + 12.0, 160.0)
 
 
-def _feed(analyzer: SquatAnalyzer, angles: list[float], fps: float = 30.0) -> None:
+def _feed(
+    analyzer: SquatAnalyzer, angles: list[float], fps: float = 30.0, side: str = "right"
+) -> None:
     for angle in angles:
         hip = _hip_for_knee(angle)
         analyzer.analyze_frame(
@@ -41,7 +43,7 @@ def _feed(analyzer: SquatAnalyzer, angles: list[float], fps: float = 30.0) -> No
                 "right_hip": hip,
                 "avg_hip": hip,
                 "selected_hip": hip,
-                "selected_side": "right",
+                "selected_side": side,
             },
             pose_confidence=0.9,
             torso_lean=10.0,
@@ -217,10 +219,20 @@ def _one_squat(bottom: float) -> list[float]:
 def test_front_view_full_squat_near_parallel_counts_as_valid():
     # A full squat filmed from the front measured 103 deg (squat_5_test.MOV).
     a = SquatAnalyzer(fps=30)
-    _feed(a, _one_squat(103))
+    _feed(a, _one_squat(103), side="frontal")
     result = a.get_result()
     assert result["valid_reps"] == 1
     assert result["invalid_reps"] == 0
+
+
+def test_side_view_shallow_squat_at_103_is_a_failed_rep():
+    # From the side, correct reps bottom out at 57-94 deg; ~100 deg is a
+    # deliberately shallow rep in the labeled gym videos.
+    a = SquatAnalyzer(fps=30)
+    _feed(a, _one_squat(103))
+    result = a.get_result()
+    assert result["valid_reps"] == 0
+    assert result["invalid_reps"] == 1
 
 
 def test_acceptable_but_shallow_squat_is_a_failed_rep_not_dropped():

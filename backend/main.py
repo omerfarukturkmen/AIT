@@ -201,14 +201,18 @@ def _looks_like_video(header: bytes, extension: str) -> bool:
     return len(header) >= 8 and header[4:8] in _ISO_BMFF_BOXES
 
 
+# Identifiers the app sends; the AI registry accepts the same names.
+SUPPORTED_EXERCISES = ("squat", "push-up", "plank", "biceps-curl", "lunge")
+
+
 def _normalize_incoming_exercise(exercise_type: str) -> str:
     value = (exercise_type or "").strip().lower().replace("_", "-")
     if value == "pushup":
         value = "push-up"
-    if value not in {"squat", "push-up"}:
+    if value not in SUPPORTED_EXERCISES:
         raise HTTPException(
             status_code=400,
-            detail="Desteklenen hareketler: squat, push-up",
+            detail="Desteklenen hareketler: " + ", ".join(SUPPORTED_EXERCISES),
         )
     return value
 

@@ -4,8 +4,7 @@ Register new exercises here (or via ``register_exercise``) so
 ``video_processor`` does not grow per-exercise ``if/elif`` blocks.
 
 This is intentionally lightweight: no ABC hierarchy, no plugin discovery.
-Lunge frame-level angle scaffold lives in ``lunge_analyzer`` and is intentionally
-**not** registered here until rep/score/feedback exist (avoids fake contract data).
+Plank, biceps curl and lunge use ``recorded_analyzer`` (whole-video analysis).
 """
 
 from __future__ import annotations
@@ -25,6 +24,24 @@ from squat_analyzer import (
     squat_pose_landmark_indices,
 )
 from squat_scoring import SQUAT_SCORE_COMPONENT_KEYS
+from curl_analyzer import (
+    CURL_SCORE_COMPONENT_KEYS,
+    create_curl_analyzer,
+    curl_pose_landmark_indices,
+    process_curl_frame,
+)
+from lunge_analyzer import (
+    LUNGE_SCORE_COMPONENT_KEYS,
+    create_lunge_analyzer,
+    lunge_pose_landmark_indices,
+    process_lunge_frame,
+)
+from plank_analyzer import (
+    PLANK_SCORE_COMPONENT_KEYS,
+    create_plank_analyzer,
+    plank_pose_landmark_indices,
+    process_plank_frame,
+)
 
 CreateAnalyzerFn = Callable[..., Any]
 LandmarkIndicesFn = Callable[[Any], tuple[Any, ...]]
@@ -185,6 +202,7 @@ def _process_pushup_frame(
     _ = pose_landmarks_enum
     # last_analysis / effective_fps are squat-oriented; ignore if present.
     kwargs.pop("last_analysis", None)
+    kwargs.pop("world_landmarks", None)
     kwargs.pop("effective_fps", None)
     out = process_pushup_frame(
         analyzer,
@@ -199,7 +217,7 @@ def _process_pushup_frame(
 
 
 def _register_builtin_exercises() -> None:
-    """Register squat and push-up (existing production analyzers)."""
+    """Register the production analyzers."""
     if _REGISTRY:
         return
     register_exercise(
@@ -222,6 +240,39 @@ def _register_builtin_exercises() -> None:
             get_landmark_indices=pushup_pose_landmark_indices,
             process_frame=_process_pushup_frame,
             score_component_keys=tuple(PUSHUP_SCORE_COMPONENT_KEYS),
+        )
+    )
+    register_exercise(
+        ExerciseSpec(
+            key="plank",
+            display_name="plank",
+            aliases=frozenset({"plank", "forearm-plank"}),
+            create_analyzer=create_plank_analyzer,
+            get_landmark_indices=plank_pose_landmark_indices,
+            process_frame=process_plank_frame,
+            score_component_keys=PLANK_SCORE_COMPONENT_KEYS,
+        )
+    )
+    register_exercise(
+        ExerciseSpec(
+            key="curl",
+            display_name="biceps curl",
+            aliases=frozenset({"biceps-curl", "bicep-curl", "biceps curl", "dumbbell-curl"}),
+            create_analyzer=create_curl_analyzer,
+            get_landmark_indices=curl_pose_landmark_indices,
+            process_frame=process_curl_frame,
+            score_component_keys=CURL_SCORE_COMPONENT_KEYS,
+        )
+    )
+    register_exercise(
+        ExerciseSpec(
+            key="lunge",
+            display_name="lunge",
+            aliases=frozenset({"lunge", "forward-lunge"}),
+            create_analyzer=create_lunge_analyzer,
+            get_landmark_indices=lunge_pose_landmark_indices,
+            process_frame=process_lunge_frame,
+            score_component_keys=LUNGE_SCORE_COMPONENT_KEYS,
         )
     )
 

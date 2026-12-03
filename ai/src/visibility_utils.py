@@ -26,26 +26,55 @@ _SQUAT_RIGHT = (
     PoseLandmark.RIGHT_KNEE,
     PoseLandmark.RIGHT_ANKLE,
 )
+# Push-up reps are counted from the arm; the body-line check has its own
+# visibility guard. Requiring knees/ankles here dropped whole videos where a foot
+# was cut off or hidden (a phone on the floor often loses the far ankle).
 _PUSHUP_LEFT = (
     PoseLandmark.LEFT_SHOULDER,
     PoseLandmark.LEFT_ELBOW,
     PoseLandmark.LEFT_WRIST,
     PoseLandmark.LEFT_HIP,
-    PoseLandmark.LEFT_KNEE,
-    PoseLandmark.LEFT_ANKLE,
 )
 _PUSHUP_RIGHT = (
     PoseLandmark.RIGHT_SHOULDER,
     PoseLandmark.RIGHT_ELBOW,
     PoseLandmark.RIGHT_WRIST,
     PoseLandmark.RIGHT_HIP,
+)
+
+# Plank: feet are often cut off by a phone near the floor; the analyzer falls
+# back to the knee for the body line, so ankles are not required here.
+_PLANK_LEFT = (
+    PoseLandmark.LEFT_SHOULDER,
+    PoseLandmark.LEFT_HIP,
+    PoseLandmark.LEFT_KNEE,
+)
+_PLANK_RIGHT = (
+    PoseLandmark.RIGHT_SHOULDER,
+    PoseLandmark.RIGHT_HIP,
     PoseLandmark.RIGHT_KNEE,
-    PoseLandmark.RIGHT_ANKLE,
+)
+
+# Curl: one arm (shoulder, elbow, wrist) plus the hip for the torso line.
+_CURL_LEFT = (
+    PoseLandmark.LEFT_SHOULDER,
+    PoseLandmark.LEFT_ELBOW,
+    PoseLandmark.LEFT_WRIST,
+    PoseLandmark.LEFT_HIP,
+)
+_CURL_RIGHT = (
+    PoseLandmark.RIGHT_SHOULDER,
+    PoseLandmark.RIGHT_ELBOW,
+    PoseLandmark.RIGHT_WRIST,
+    PoseLandmark.RIGHT_HIP,
 )
 
 _EXERCISE_SIDE_SETS: dict[str, tuple[tuple[PoseLandmark, ...], tuple[PoseLandmark, ...]]] = {
     "squat": (_SQUAT_LEFT, _SQUAT_RIGHT),
     "pushup": (_PUSHUP_LEFT, _PUSHUP_RIGHT),
+    "plank": (_PLANK_LEFT, _PLANK_RIGHT),
+    "curl": (_CURL_LEFT, _CURL_RIGHT),
+    "lunge": (_SQUAT_LEFT, _SQUAT_RIGHT),
 }
 
 
