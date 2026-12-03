@@ -140,8 +140,15 @@ class _NewAnalysisCard extends StatelessWidget {
                     for (final exercise in supported)
                       ButtonSegment(
                         value: exercise,
-                        label: Text(exercise.title(l10n)),
-                        icon: Icon(exercise.icon, size: 18),
+                        label: Text(
+                          exercise.title(l10n),
+                          textAlign: TextAlign.center,
+                        ),
+                        // With three or more exercises the icons would leave
+                        // too little room for the names on a phone.
+                        icon: supported.length > 2
+                            ? null
+                            : Icon(exercise.icon, size: 18),
                       ),
                   ],
                   selected: {selected},

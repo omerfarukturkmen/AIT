@@ -172,6 +172,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exercisePushUp => 'Push-up';
 
   @override
+  String get exerciseBicepsCurl => 'Biceps curl';
+
+  @override
   String get exercisePlank => 'Plank';
 
   @override
@@ -190,6 +193,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get exercisePushUpDescription =>
       'A functional movement that builds chest, shoulder and arm strength while training trunk stability.';
+
+  @override
+  String get exerciseBicepsCurlDescription =>
+      'A dumbbell isolation exercise for the front of the upper arm. Keeping the elbows still and the tempo controlled is what makes the form right.';
 
   @override
   String get exercisePlankDescription =>
@@ -212,6 +219,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get muscleCalves => 'Calves';
+
+  @override
+  String get muscleForearms => 'Forearms';
 
   @override
   String get squatMistake1 => 'Knees caving inward';
@@ -255,6 +265,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pushUpTip3 =>
       'Lower your chest close to the floor and press until your arms are straight.';
+
+  @override
+  String get bicepsCurlMistake1 => 'Swinging the body for momentum';
+
+  @override
+  String get bicepsCurlMistake2 => 'Elbows drifting forward';
+
+  @override
+  String get bicepsCurlMistake3 =>
+      'Not fully extending or fully bending the arm';
+
+  @override
+  String get bicepsCurlTip1 => 'Keep your elbows fixed at your sides.';
+
+  @override
+  String get bicepsCurlTip2 =>
+      'Lift the dumbbell to your shoulder and fully straighten your arm on the way down.';
+
+  @override
+  String get bicepsCurlTip3 => 'Keep the tempo controlled both up and down.';
 
   @override
   String get plankMistake1 => 'Lower back sagging';
@@ -381,13 +411,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get issueKneeValgus => 'Your knees caved inward.';
 
   @override
-  String get issueKneeValgusFix => 'Push your knees out so they track over your toes.';
+  String get issueKneeValgusFix =>
+      'Push your knees out so they track over your toes.';
 
   @override
   String get issueKneeShift => 'Your knees drifted to one side.';
 
   @override
-  String get issueKneeShiftFix => 'Keep your weight even on both feet and your knees centered.';
+  String get issueKneeShiftFix =>
+      'Keep your weight even on both feet and your knees centered.';
 
   @override
   String get issueHipsSagging => 'Your hips sagged.';
@@ -429,6 +461,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get issueElbowsFlaredFix =>
       'Keep your elbows at about 45° to your body.';
+
+  @override
+  String get issueCurlPartialRange => 'You did partial reps.';
+
+  @override
+  String get issueCurlPartialRangeFix =>
+      'Lift the dumbbell to your shoulder and fully straighten your arm on the way down.';
+
+  @override
+  String get issueCurlTooFast => 'Your reps were too fast.';
+
+  @override
+  String get issueCurlTooFastFix => 'Lift and lower slowly and with control.';
+
+  @override
+  String get issueCurlBodySwing => 'You swung your body for momentum.';
+
+  @override
+  String get issueCurlBodySwingFix =>
+      'Keep your torso still; if the weight forces you to swing, pick a lighter dumbbell.';
+
+  @override
+  String get issueCurlElbowDrift => 'Your elbows moved away from your body.';
+
+  @override
+  String get issueCurlElbowDriftFix =>
+      'Keep your elbows at your sides; only your forearms should move.';
 
   @override
   String get issueShoulders => 'Your shoulder alignment slipped.';

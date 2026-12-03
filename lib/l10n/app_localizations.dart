@@ -380,6 +380,12 @@ abstract class AppLocalizations {
   /// **'Şınav'**
   String get exercisePushUp;
 
+  /// No description provided for @exerciseBicepsCurl.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biceps curl'**
+  String get exerciseBicepsCurl;
+
   /// No description provided for @exercisePlank.
   ///
   /// In tr, this message translates to:
@@ -416,6 +422,12 @@ abstract class AppLocalizations {
   /// **'Göğüs, omuz ve kol kuvvetini geliştirirken gövde stabilitesini çalıştıran fonksiyonel bir hareket.'**
   String get exercisePushUpDescription;
 
+  /// No description provided for @exerciseBicepsCurlDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ön kol kaslarını çalıştıran, dambılla yapılan bir izolasyon hareketi. Dirseklerin sabit kalması ve kontrollü tempo doğru form için belirleyicidir.'**
+  String get exerciseBicepsCurlDescription;
+
   /// No description provided for @exercisePlankDescription.
   ///
   /// In tr, this message translates to:
@@ -451,6 +463,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Baldır kasları'**
   String get muscleCalves;
+
+  /// No description provided for @muscleForearms.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ön kol kasları'**
+  String get muscleForearms;
 
   /// No description provided for @squatMistake1.
   ///
@@ -535,6 +553,42 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Göğsünü yere yakın indir, kolların tam açılana kadar it.'**
   String get pushUpTip3;
+
+  /// No description provided for @bicepsCurlMistake1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gövdeyi sallayarak güç almak'**
+  String get bicepsCurlMistake1;
+
+  /// No description provided for @bicepsCurlMistake2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dirseklerin öne kayması'**
+  String get bicepsCurlMistake2;
+
+  /// No description provided for @bicepsCurlMistake3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kolu tam açmadan ya da tam bükmeden yarım bırakmak'**
+  String get bicepsCurlMistake3;
+
+  /// No description provided for @bicepsCurlTip1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dirseklerini gövdenin yanında sabit tut.'**
+  String get bicepsCurlTip1;
+
+  /// No description provided for @bicepsCurlTip2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dambılı omzuna kadar kaldır, inerken kolunu tam aç.'**
+  String get bicepsCurlTip2;
+
+  /// No description provided for @bicepsCurlTip3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaldırırken ve indirirken tempoyu kontrollü tut.'**
+  String get bicepsCurlTip3;
 
   /// No description provided for @plankMistake1.
   ///
@@ -859,6 +913,54 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Dirseklerini gövdene yaklaşık 45° açıyla tut.'**
   String get issueElbowsFlaredFix;
+
+  /// No description provided for @issueCurlPartialRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hareketi yarım yaptın.'**
+  String get issueCurlPartialRange;
+
+  /// No description provided for @issueCurlPartialRangeFix.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dambılı omzuna kadar kaldır, inerken kolunu tam aç.'**
+  String get issueCurlPartialRangeFix;
+
+  /// No description provided for @issueCurlTooFast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrarları çok hızlı yaptın.'**
+  String get issueCurlTooFast;
+
+  /// No description provided for @issueCurlTooFastFix.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaldırırken ve indirirken yavaş ve kontrollü ol.'**
+  String get issueCurlTooFastFix;
+
+  /// No description provided for @issueCurlBodySwing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gövdeni sallayarak güç aldın.'**
+  String get issueCurlBodySwing;
+
+  /// No description provided for @issueCurlBodySwingFix.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gövdeni sabit tut; ağırlık seni zorluyorsa daha hafif dambıl seç.'**
+  String get issueCurlBodySwingFix;
+
+  /// No description provided for @issueCurlElbowDrift.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dirseklerin gövdenden uzaklaştı.'**
+  String get issueCurlElbowDrift;
+
+  /// No description provided for @issueCurlElbowDriftFix.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dirseklerini gövdenin yanında sabit tut, sadece ön kolun hareket etsin.'**
+  String get issueCurlElbowDriftFix;
 
   /// No description provided for @issueShoulders.
   ///

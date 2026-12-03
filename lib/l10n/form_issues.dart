@@ -72,6 +72,22 @@ FormIssue formIssue(AppLocalizations l10n, String code) {
       l10n.issueShoulders,
       l10n.issueShouldersFix,
     ),
+    'curl_partial_range' => FormIssue(
+      l10n.issueCurlPartialRange,
+      l10n.issueCurlPartialRangeFix,
+    ),
+    'curl_too_fast' => FormIssue(
+      l10n.issueCurlTooFast,
+      l10n.issueCurlTooFastFix,
+    ),
+    'curl_body_swing' => FormIssue(
+      l10n.issueCurlBodySwing,
+      l10n.issueCurlBodySwingFix,
+    ),
+    'curl_elbow_drift' => FormIssue(
+      l10n.issueCurlElbowDrift,
+      l10n.issueCurlElbowDriftFix,
+    ),
     _ => FormIssue(l10n.issueGeneric, l10n.issueGenericFix),
   };
 }

@@ -62,6 +62,10 @@ void main() {
       'elbows_flared',
       'shoulder_alignment_issue',
       'shoulder_position',
+      'curl_partial_range',
+      'curl_too_fast',
+      'curl_body_swing',
+      'curl_elbow_drift',
     ];
     final generic = formIssue(trL10n, 'unknown_code');
     for (final code in codes) {
@@ -74,11 +78,15 @@ void main() {
     }
   });
 
-  test('only squat and push-up can be analyzed', () {
+  test('squat, push-up and biceps curl can be analyzed', () {
     expect(ExerciseId.values.where((e) => e.analysisSupported), [
       ExerciseId.squat,
       ExerciseId.pushUp,
+      ExerciseId.bicepsCurl,
     ]);
+    expect(ExerciseId.bicepsCurl.apiKey, 'biceps-curl');
+    expect(exerciseFromApiKey('biceps-curl'), ExerciseId.bicepsCurl);
+    expect(exerciseFromApiKey('curl'), ExerciseId.bicepsCurl);
   });
 
   test('warning codes are read and localized; unknown ones are skipped', () {
