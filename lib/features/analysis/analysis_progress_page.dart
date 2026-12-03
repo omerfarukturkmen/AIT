@@ -1,7 +1,7 @@
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:intl/intl.dart';
 
 import '../../app.dart';
 import '../../core/app_exception.dart';
@@ -37,6 +37,15 @@ class _AnalysisProgressPageState extends State<AnalysisProgressPage> {
   AnalysisStage _stage = AnalysisStage.uploading;
   AppException? _error;
 
+  /// Sent fraction of the video, shown while uploading.
+  final ValueNotifier<double> _uploadProgress = ValueNotifier(0);
+
+  @override
+  void dispose() {
+    _uploadProgress.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -48,11 +57,15 @@ class _AnalysisProgressPageState extends State<AnalysisProgressPage> {
       _stage = AnalysisStage.uploading;
       _error = null;
     });
+    _uploadProgress.value = 0;
     try {
       final id = await ApiService.uploadVideo(
         videoBytes: widget.videoBytes,
         fileName: widget.fileName,
         exercise: widget.exercise,
+        onProgress: (fraction) {
+          if (mounted) _uploadProgress.value = fraction.clamp(0.0, 1.0);
+        },
       );
       if (!mounted) return;
       setState(() => _stage = AnalysisStage.queued);
@@ -169,6 +182,11 @@ class _AnalysisProgressPageState extends State<AnalysisProgressPage> {
                             : i == currentIndex
                             ? _StepState.active
                             : _StepState.pending,
+                        progress:
+                            steps[i].$1 == AnalysisStage.uploading &&
+                                i == currentIndex
+                            ? _uploadProgress
+                            : null,
                       ),
                     const SizedBox(height: Gap.xl),
                     Text(
@@ -193,7 +211,10 @@ class _StepRow extends StatelessWidget {
   final String label;
   final _StepState state;
 
-  const _StepRow({required this.label, required this.state});
+  /// When set, a percentage and a bar follow the label (the upload step).
+  final ValueListenable<double>? progress;
+
+  const _StepRow({required this.label, required this.state, this.progress});
 
   @override
   Widget build(BuildContext context) {
@@ -222,16 +243,61 @@ class _StepRow extends StatelessWidget {
             SizedBox(width: 28, child: Center(child: leading)),
             const SizedBox(width: Gap.md),
             Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    label,
+                    style: context.text.bodyLarge?.copyWith(
+                      color: state == _StepState.pending
+                          ? tokens.textTertiary
+                          : null,
+                      fontWeight: state == _StepState.active
+                          ? FontWeight.w600
+                          : null,
+                    ),
+                  ),
+                  if (progress != null) _UploadProgress(progress: progress!),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Percentage ("%45" / "45%") and a thin bar for the upload step.
+class _UploadProgress extends StatelessWidget {
+  final ValueListenable<double> progress;
+
+  const _UploadProgress({required this.progress});
+
+  @override
+  Widget build(BuildContext context) {
+    final percent = NumberFormat.percentPattern(
+      Localizations.localeOf(context).toLanguageTag(),
+    );
+    return ValueListenableBuilder<double>(
+      valueListenable: progress,
+      builder: (context, value, _) => Padding(
+        padding: const EdgeInsets.only(top: Gap.sm),
+        child: Row(
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(value: value, minHeight: 6),
+              ),
+            ),
+            const SizedBox(width: Gap.md),
+            SizedBox(
+              width: 48,
               child: Text(
-                label,
-                style: context.text.bodyLarge?.copyWith(
-                  color: state == _StepState.pending
-                      ? tokens.textTertiary
-                      : null,
-                  fontWeight: state == _StepState.active
-                      ? FontWeight.w600
-                      : null,
-                ),
+                percent.format(value),
+                textAlign: TextAlign.end,
+                style: context.text.bodySmall,
               ),
             ),
           ],
