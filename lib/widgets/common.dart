@@ -102,11 +102,17 @@ class Pill extends StatelessWidget {
             Icon(icon, size: 14, color: tint),
             const SizedBox(width: 4),
           ],
-          Text(
-            label,
-            style: context.text.labelMedium?.copyWith(
-              color: tint,
-              fontWeight: FontWeight.w600,
+          // Long labels shrink with an ellipsis instead of overflowing
+          // narrow rows.
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.text.labelMedium?.copyWith(
+                color: tint,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

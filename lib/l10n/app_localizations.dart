@@ -1172,6 +1172,12 @@ abstract class AppLocalizations {
   /// **'Hareket açıklığına odaklan.'**
   String get noteMobility;
 
+  /// No description provided for @noteElbowsStill.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dirseklerini sabit tut.'**
+  String get noteElbowsStill;
+
   /// No description provided for @onboardingSkip.
   ///
   /// In tr, this message translates to:
@@ -2339,7 +2345,7 @@ abstract class AppLocalizations {
   /// No description provided for @programSubtitle.
   ///
   /// In tr, this message translates to:
-  /// **'Haftalık başlangıç programın. Tamamladığın günleri işaretle.'**
+  /// **'Antrenmanlarını haftanın günlerine yerleştir, tamamladıklarını işaretle.'**
   String get programSubtitle;
 
   /// No description provided for @programThisWeek.
@@ -2351,7 +2357,7 @@ abstract class AppLocalizations {
   /// No description provided for @programDaysDone.
   ///
   /// In tr, this message translates to:
-  /// **'{done}/{total} gün'**
+  /// **'{done}/{total} antrenman'**
   String programDaysDone(int done, int total);
 
   /// No description provided for @programToday.
@@ -2363,7 +2369,7 @@ abstract class AppLocalizations {
   /// No description provided for @programMarkDone.
   ///
   /// In tr, this message translates to:
-  /// **'Günü tamamlandı olarak işaretle'**
+  /// **'Antrenmanı tamamlandı olarak işaretle'**
   String get programMarkDone;
 
   /// No description provided for @programAnalyze.
@@ -2377,6 +2383,60 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Dinlenme günü. Hafif yürüyüş veya esneme yapabilirsin.'**
   String get programRestDayBody;
+
+  /// No description provided for @programWorkoutTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Antrenman {number}'**
+  String programWorkoutTitle(int number);
+
+  /// No description provided for @programPickDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gün seç'**
+  String get programPickDay;
+
+  /// No description provided for @programDayHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu antrenmanı hangi gün yapacaksın?'**
+  String get programDayHint;
+
+  /// No description provided for @programStars.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{Henüz yıldız yok} other{{count} hafta seri}}'**
+  String programStars(int count);
+
+  /// No description provided for @programStarsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftanın bütün antrenmanlarını tamamla, yıldız kazan. Bir haftayı kaçırırsan seri sıfırlanır.'**
+  String get programStarsHint;
+
+  /// No description provided for @programCongratsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tebrikler!'**
+  String get programCongratsTitle;
+
+  /// No description provided for @programCongratsBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu haftanın bütün antrenmanlarını tamamladın ve bir yıldız kazandın. Serin: {stars} hafta.'**
+  String programCongratsBody(int stars);
+
+  /// No description provided for @programCongratsAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Harika'**
+  String get programCongratsAction;
+
+  /// No description provided for @programWeekCalendar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık takvim'**
+  String get programWeekCalendar;
 
   /// No description provided for @profileTitle.
   ///
@@ -2413,6 +2473,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Doğrulanmadı'**
   String get profileNotVerified;
+
+  /// No description provided for @profilePhotoChoose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriden fotoğraf seç'**
+  String get profilePhotoChoose;
+
+  /// No description provided for @profilePhotoRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafı kaldır'**
+  String get profilePhotoRemove;
+
+  /// No description provided for @profilePhotoEdit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil fotoğrafını değiştir'**
+  String get profilePhotoEdit;
 
   /// No description provided for @achievementUnlocked.
   ///
@@ -2551,6 +2629,54 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kayıt geri sayımını ve analiz sonucunu sesli okur.'**
   String get settingsVoiceBody;
+
+  /// No description provided for @settingsReminders.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get settingsReminders;
+
+  /// No description provided for @settingsRemindersTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Antrenman hatırlatıcısı'**
+  String get settingsRemindersTitle;
+
+  /// No description provided for @settingsRemindersBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Antrenman günlerinde saat 09:00\'da \"Bugün antrenmanın var\" bildirimi gönderir.'**
+  String get settingsRemindersBody;
+
+  /// No description provided for @settingsRemindersWebBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler Android ve iOS uygulamasında çalışır; tarayıcılar bildirim zamanlayamaz.'**
+  String get settingsRemindersWebBody;
+
+  /// No description provided for @reminderChannelName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Antrenman hatırlatıcıları'**
+  String get reminderChannelName;
+
+  /// No description provided for @reminderChannelDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Antrenman günlerinde sabah gelen hatırlatma'**
+  String get reminderChannelDescription;
+
+  /// No description provided for @reminderTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün antrenmanın var 💪'**
+  String get reminderTitle;
+
+  /// No description provided for @reminderBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Antrenman {number}: {focus}. Hadi başlayalım!'**
+  String reminderBody(int number, String focus);
 
   /// No description provided for @settingsAccount.
   ///

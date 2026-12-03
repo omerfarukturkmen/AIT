@@ -91,7 +91,7 @@ void main() {
         () => ApiService.uploadVideo(
           videoBytes: Uint8List(1),
           fileName: 'v.mp4',
-          exercise: ExerciseId.plank,
+          exercise: ExerciseId.deadlift,
         ),
         throwsA(isA<AppException>()),
       );

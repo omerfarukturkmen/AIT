@@ -26,12 +26,8 @@ String canonicalIssueCode(String code) => _issueAliases[code] ?? code;
 /// are aliases produced by different analyzer versions.
 FormIssue formIssue(AppLocalizations l10n, String code) {
   return switch (code) {
-    'insufficient_depth' ||
-    'squat_depth_reach' ||
-    'knee_angle_insufficient' => FormIssue(
-      l10n.issueInsufficientDepth,
-      l10n.issueInsufficientDepthFix,
-    ),
+    'insufficient_depth' || 'squat_depth_reach' || 'knee_angle_insufficient' =>
+      FormIssue(l10n.issueInsufficientDepth, l10n.issueInsufficientDepthFix),
     'too_deep_or_unstable' => FormIssue(
       l10n.issueTooDeep,
       l10n.issueTooDeepFix,

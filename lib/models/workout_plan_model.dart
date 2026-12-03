@@ -25,17 +25,21 @@ class WorkoutExercise {
       : l10n.programSetsReps(sets, reps ?? 0);
 }
 
-class DailyWorkoutPlan {
-  /// ISO weekday: 1 = Monday ... 7 = Sunday.
-  final int weekday;
+/// One workout of the program ("Workout 1", "Workout 2" ...). The user puts
+/// each workout on a weekday; [defaultWeekday] is where it starts.
+class ProgramWorkout {
+  /// 1-based number shown as "Workout 1".
+  final int number;
   final LocalizedText focus;
   final List<WorkoutExercise> exercises;
 
-  const DailyWorkoutPlan({
-    required this.weekday,
-    required this.focus,
-    this.exercises = const [],
-  });
+  /// ISO weekday: 1 = Monday ... 7 = Sunday.
+  final int defaultWeekday;
 
-  bool get isRestDay => exercises.isEmpty;
+  const ProgramWorkout({
+    required this.number,
+    required this.focus,
+    required this.exercises,
+    required this.defaultWeekday,
+  });
 }

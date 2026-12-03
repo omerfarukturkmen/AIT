@@ -5,6 +5,9 @@ import 'package:flutter_application_1/core/state/auth_store.dart';
 import 'package:flutter_application_1/core/state/body_progress_store.dart';
 import 'package:flutter_application_1/core/state/navigation_store.dart';
 import 'package:flutter_application_1/core/state/selected_exercise_store.dart';
+import 'package:flutter_application_1/core/state/workout_program_store.dart';
+import 'package:flutter_application_1/features/profile/profile_page.dart';
+import 'package:flutter_application_1/features/program/program_page.dart';
 import 'package:flutter_application_1/data/exercise_catalog.dart';
 import 'package:flutter_application_1/features/exercise_detail/exercise_detail_page.dart';
 import 'package:flutter_application_1/features/home/home_page.dart';
@@ -353,6 +356,89 @@ void main() {
       SelectedExerciseStore.select(ExerciseId.squat);
     });
   }
+
+  group('program page', () {
+    setUp(() {
+      // Wednesday: workout 2 is today with the default days.
+      WorkoutProgramStore.now = () => DateTime(2026, 10, 28, 10);
+      WorkoutProgramStore.clear();
+    });
+    tearDown(() => WorkoutProgramStore.now = DateTime.now);
+
+    testWidgets('shows workouts 1-3, a week strip and no stars yet', (
+      tester,
+    ) async {
+      setScreenSize(tester, _sizes['phone']!);
+      await tester.pumpWidget(wrapApp(const ProgramPage()));
+      await tester.pumpAndSettle();
+      for (final n in [1, 2, 3]) {
+        expect(find.byKey(Key('workout_$n')), findsOneWidget);
+      }
+      expect(find.text(trL10n.programWorkoutTitle(1)), findsWidgets);
+      expect(find.text(trL10n.programStars(0)), findsOneWidget);
+      expect(find.text(trL10n.programDaysDone(0, 3)), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('finishing the week congratulates and shows a star', (
+      tester,
+    ) async {
+      setScreenSize(tester, _sizes['phone']!);
+      await tester.pumpWidget(wrapApp(const ProgramPage()));
+      await tester.pumpAndSettle();
+      for (final n in [1, 2, 3]) {
+        final box = find.byKey(Key('done_$n'));
+        await tester.ensureVisible(box);
+        await tester.pumpAndSettle();
+        await tester.tap(box);
+        await tester.pumpAndSettle();
+      }
+      expect(find.byKey(const Key('program_congrats')), findsOneWidget);
+      expect(find.text(trL10n.programCongratsBody(1)), findsOneWidget);
+      await tester.tap(find.text(trL10n.programCongratsAction));
+      await tester.pumpAndSettle();
+      expect(find.text(trL10n.programStars(1)), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a workout can be moved to another day', (tester) async {
+      setScreenSize(tester, _sizes['phone']!);
+      await tester.pumpWidget(wrapApp(const ProgramPage()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('day_1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('pick_day_2')));
+      await tester.pumpAndSettle();
+      expect(WorkoutProgramStore.weekdayOf(1), DateTime.tuesday);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  testWidgets('profile shows the star streak and an optional photo button', (
+    tester,
+  ) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(wrapApp(const ProfilePage()));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('profile_stars')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('profile_photo')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('photo_choose')), findsOneWidget);
+    // No photo yet, so there is nothing to remove.
+    expect(find.byKey(const Key('photo_remove')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('settings offer only light and dark themes', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(wrapApp(const SettingsPage()));
+    await tester.pumpAndSettle();
+    expect(find.text(trL10n.settingsThemeSystem), findsNothing);
+    expect(find.text(trL10n.settingsThemeLight), findsOneWidget);
+    expect(find.text(trL10n.settingsThemeDark), findsOneWidget);
+    // Widget tests run as Android, so the reminder switch is offered.
+    expect(find.byKey(const Key('reminders_switch')), findsOneWidget);
+  });
 
   testWidgets('settings change language and theme', (tester) async {
     setScreenSize(tester, _sizes['phone']!);

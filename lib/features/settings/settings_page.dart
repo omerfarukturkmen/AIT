@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import '../../app.dart';
 import '../../core/app_exception.dart';
 import '../../core/services/auth_service.dart';
+import '../../core/services/workout_reminders.dart';
 import '../../core/state/app_settings_store.dart';
 import '../../core/state/auth_store.dart';
 import '../../core/state/navigation_store.dart';
 import '../../core/state/user_data.dart';
+import '../../core/state/workout_program_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/auth_session_model.dart';
 import '../../widgets/app_card.dart';
@@ -20,6 +22,14 @@ const String appVersion = '1.0.0';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
+
+  /// Turning reminders on asks for the notification permission (a user
+  /// action, as Android 13+ and iOS expect) and schedules them.
+  static Future<void> _setReminders(bool enabled) async {
+    if (enabled) await WorkoutReminders.requestPermission();
+    await AppSettingsStore.setWorkoutReminders(enabled);
+    await WorkoutReminders.sync(WorkoutProgramStore.state.value.schedule);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,11 +55,6 @@ class SettingsPage extends StatelessWidget {
                         showSelectedIcon: false,
                         segments: [
                           ButtonSegment(
-                            value: ThemeMode.system,
-                            label: Text(l10n.settingsThemeSystem),
-                            icon: const Icon(Icons.brightness_auto_outlined),
-                          ),
-                          ButtonSegment(
                             value: ThemeMode.light,
                             label: Text(l10n.settingsThemeLight),
                             icon: const Icon(Icons.light_mode_outlined),
@@ -72,8 +77,11 @@ class SettingsPage extends StatelessWidget {
                           ButtonSegment(value: 'en', label: Text('English')),
                         ],
                         selected: {settings.languageCode},
-                        onSelectionChanged: (value) =>
-                            AppSettingsStore.setLanguage(value.first),
+                        onSelectionChanged: (value) async {
+                          await AppSettingsStore.setLanguage(value.first);
+                          // Reminder texts follow the app language.
+                          await WorkoutReminders.sync();
+                        },
                       ),
                       SectionHeader(title: l10n.settingsVoice),
                       AppCard(
@@ -84,6 +92,25 @@ class SettingsPage extends StatelessWidget {
                           title: Text(l10n.settingsVoiceTitle),
                           subtitle: Text(l10n.settingsVoiceBody),
                         ),
+                      ),
+                      SectionHeader(title: l10n.settingsReminders),
+                      AppCard(
+                        padding: EdgeInsets.zero,
+                        child: WorkoutReminders.supported
+                            ? SwitchListTile(
+                                key: const Key('reminders_switch'),
+                                value: settings.workoutRemindersEnabled,
+                                onChanged: _setReminders,
+                                title: Text(l10n.settingsRemindersTitle),
+                                subtitle: Text(l10n.settingsRemindersBody),
+                              )
+                            : ListTile(
+                                leading: const Icon(
+                                  Icons.notifications_off_outlined,
+                                ),
+                                title: Text(l10n.settingsRemindersTitle),
+                                subtitle: Text(l10n.settingsRemindersWebBody),
+                              ),
                       ),
                       const _AccountSection(),
                       SectionHeader(title: l10n.settingsLegal),
