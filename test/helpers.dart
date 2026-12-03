@@ -85,6 +85,7 @@ Map<String, dynamic> resultPayload({
   List<String> errors = const [],
   List<String> warningCodes = const [],
   String exerciseType = 'squat',
+  double? holdSeconds,
 }) {
   return {
     'status': 'success',
@@ -108,7 +109,10 @@ Map<String, dynamic> resultPayload({
       'errors': errors,
       'warning_codes': warningCodes,
       'created_at': '2026-10-26T08:15:00',
-      'details': {'total_frames': 332},
+      'details': {
+        'total_frames': 332,
+        'hold_seconds': ?holdSeconds,
+      },
     },
   };
 }

@@ -8,7 +8,7 @@ class FormIssue {
   const FormIssue(this.title, this.fix);
 }
 
-/// Maps analyzer codes (squat and push-up) to localized text. Several codes
+/// Maps analyzer codes (every analyzed exercise) to localized text. Several codes
 /// are aliases produced by different analyzer versions.
 FormIssue formIssue(AppLocalizations l10n, String code) {
   return switch (code) {
@@ -30,11 +30,11 @@ FormIssue formIssue(AppLocalizations l10n, String code) {
       l10n.issueIncompleteRepFix,
     ),
     'no_completed_reps' => FormIssue(l10n.issueNoReps, l10n.issueNoRepsFix),
-    'torso_lean' || 'excessive_forward_lean' => FormIssue(
+    'torso_lean' || 'excessive_forward_lean' || 'lunge_torso_lean' => FormIssue(
       l10n.issueTorsoLean,
       l10n.issueTorsoLeanFix,
     ),
-    'knee_valgus' => FormIssue(
+    'knee_valgus' || 'lunge_knee_valgus' => FormIssue(
       l10n.issueKneeValgus,
       l10n.issueKneeValgusFix,
     ),
@@ -46,11 +46,11 @@ FormIssue formIssue(AppLocalizations l10n, String code) {
       l10n.issueHipHinge,
       l10n.issueHipHingeFix,
     ),
-    'hips_sagging' || 'hips_not_aligned' => FormIssue(
+    'hips_sagging' || 'hips_not_aligned' || 'plank_hips_sagging' => FormIssue(
       l10n.issueHipsSagging,
       l10n.issueHipsSaggingFix,
     ),
-    'hips_too_high' => FormIssue(
+    'hips_too_high' || 'plank_hips_too_high' => FormIssue(
       l10n.issueHipsTooHigh,
       l10n.issueHipsTooHighFix,
     ),
@@ -87,6 +87,18 @@ FormIssue formIssue(AppLocalizations l10n, String code) {
     'curl_elbow_drift' => FormIssue(
       l10n.issueCurlElbowDrift,
       l10n.issueCurlElbowDriftFix,
+    ),
+    'lunge_shallow' => FormIssue(
+      l10n.issueLungeShallow,
+      l10n.issueLungeShallowFix,
+    ),
+    'lunge_knee_past_toes' => FormIssue(
+      l10n.issueLungeKneePastToes,
+      l10n.issueLungeKneePastToesFix,
+    ),
+    'plank_head_dropped' => FormIssue(
+      l10n.issuePlankHeadDropped,
+      l10n.issuePlankHeadDroppedFix,
     ),
     _ => FormIssue(l10n.issueGeneric, l10n.issueGenericFix),
   };

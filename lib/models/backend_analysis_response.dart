@@ -21,6 +21,9 @@ class BackendAnalysisResponse {
   final double? minKneeAngle;
   final double? averageMinKneeAngle;
   final double? kneeRangeOfMotion;
+
+  /// Plank: seconds spent in the hold (null for repetition exercises).
+  final double? holdSeconds;
   final String selectedSide;
   final List<String> errors;
   final List<String> cameraWarnings;
@@ -55,6 +58,7 @@ class BackendAnalysisResponse {
     required this.minKneeAngle,
     required this.averageMinKneeAngle,
     required this.kneeRangeOfMotion,
+    this.holdSeconds,
     required this.selectedSide,
     required this.errors,
     required this.cameraWarnings,
@@ -186,6 +190,9 @@ class BackendAnalysisResponse {
       ),
       kneeRangeOfMotion: asNullableDouble(
         nested['knee_range_of_motion'] ?? details['knee_range_of_motion'],
+      ),
+      holdSeconds: asNullableDouble(
+        nested['hold_seconds'] ?? details['hold_seconds'],
       ),
       selectedSide:
           (nested['selected_side'] ?? details['selected_side'] ?? 'unavailable')

@@ -134,26 +134,10 @@ class _NewAnalysisCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: Gap.lg),
-                SegmentedButton<ExerciseId>(
-                  showSelectedIcon: false,
-                  segments: [
-                    for (final exercise in supported)
-                      ButtonSegment(
-                        value: exercise,
-                        label: Text(
-                          exercise.title(l10n),
-                          textAlign: TextAlign.center,
-                        ),
-                        // With three or more exercises the icons would leave
-                        // too little room for the names on a phone.
-                        icon: supported.length > 2
-                            ? null
-                            : Icon(exercise.icon, size: 18),
-                      ),
-                  ],
-                  selected: {selected},
-                  onSelectionChanged: (value) =>
-                      SelectedExerciseStore.select(value.first),
+                _ExercisePicker(
+                  exercises: supported,
+                  selected: selected,
+                  onSelected: SelectedExerciseStore.select,
                 ),
                 const SizedBox(height: Gap.lg),
                 LayoutBuilder(
@@ -402,6 +386,125 @@ class _LatestAnalysis extends StatelessWidget {
 }
 
 /// One analysis in a list: exercise, date, reps and score.
+/// Exercise choice for a new analysis: a grid of tiles, three per row on a
+/// phone and all in one row when there is room. Colors come from the
+/// surrounding theme (the lime card): ink fill when selected, outline
+/// otherwise.
+class _ExercisePicker extends StatelessWidget {
+  final List<ExerciseId> exercises;
+  final ExerciseId selected;
+  final ValueChanged<ExerciseId> onSelected;
+
+  const _ExercisePicker({
+    required this.exercises,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  static const double _spacing = Gap.sm;
+  static const double _minTileWidth = 88;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final fitAll =
+            exercises.length * _minTileWidth +
+                (exercises.length - 1) * _spacing <=
+            constraints.maxWidth;
+        final columns = fitAll ? exercises.length : 3;
+        final width =
+            (constraints.maxWidth - (columns - 1) * _spacing) / columns;
+        return Wrap(
+          spacing: _spacing,
+          runSpacing: _spacing,
+          children: [
+            for (final exercise in exercises)
+              SizedBox(
+                width: width,
+                child: _ExerciseTile(
+                  key: Key('pick_${exercise.name}'),
+                  label: exercise.title(l10n),
+                  icon: exercise.icon,
+                  selected: exercise == selected,
+                  scheme: scheme,
+                  onTap: () => onSelected(exercise),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ExerciseTile extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final ColorScheme scheme;
+  final VoidCallback onTap;
+
+  const _ExerciseTile({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.scheme,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = selected ? scheme.onPrimaryContainer : scheme.onSurface;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(Radii.md),
+      side: BorderSide(color: scheme.outline, width: selected ? 0 : 1.2),
+    );
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? scheme.primaryContainer : Colors.transparent,
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 64),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Gap.xs,
+                vertical: Gap.sm,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 20, color: foreground),
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.text.labelLarge?.copyWith(
+                      color: foreground,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class AnalysisListTile extends StatelessWidget {
   final AnalysisResult result;
 
@@ -436,7 +539,7 @@ class AnalysisListTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '$date · ${l10n.historyReps(result.repetitionCount)}',
+                  '$date · ${result.exercise.isTimedHold ? l10n.unitSeconds(result.holdSecondsRounded) : l10n.historyReps(result.repetitionCount)}',
                   style: context.text.bodySmall,
                 ),
               ],

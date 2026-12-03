@@ -490,6 +490,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keep your elbows at your sides; only your forearms should move.';
 
   @override
+  String get issueLungeShallow => 'You didn\'t go deep enough.';
+
+  @override
+  String get issueLungeShallowFix =>
+      'Lower until your back knee is close to the floor; your front knee should be at about 90°.';
+
+  @override
+  String get issueLungeKneePastToes =>
+      'Your front knee went too far past your toes.';
+
+  @override
+  String get issueLungeKneePastToesFix =>
+      'Take a slightly longer step and keep your weight on your front heel.';
+
+  @override
+  String get issuePlankHeadDropped => 'Your head dropped.';
+
+  @override
+  String get issuePlankHeadDroppedFix =>
+      'Keep your neck in line with your body and look at the floor.';
+
+  @override
   String get issueShoulders => 'Your shoulder alignment slipped.';
 
   @override
@@ -947,6 +969,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String voicePlankSummary(int score, int seconds, String issue) {
+    return 'Analysis complete. Your score is $score. $seconds second plank. $issue';
+  }
+
+  @override
   String get scoreExcellent => 'Excellent';
 
   @override
@@ -969,7 +996,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'No completed repetition was found in the video, so it wasn\'t scored. Complete the movement fully at least once and try again.';
 
   @override
+  String get resultNotScoredBodyPlank =>
+      'No plank hold of at least a few seconds was found in the video, so it wasn\'t scored. Film from the side with your whole body in the frame and hold the position for a few seconds.';
+
+  @override
   String get resultReps => 'Reps';
+
+  @override
+  String get resultHoldTime => 'Hold time';
 
   @override
   String get resultDuration => 'Duration';

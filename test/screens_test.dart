@@ -4,6 +4,7 @@ import 'package:flutter_application_1/core/state/app_settings_store.dart';
 import 'package:flutter_application_1/core/state/auth_store.dart';
 import 'package:flutter_application_1/core/state/body_progress_store.dart';
 import 'package:flutter_application_1/core/state/navigation_store.dart';
+import 'package:flutter_application_1/core/state/selected_exercise_store.dart';
 import 'package:flutter_application_1/data/exercise_catalog.dart';
 import 'package:flutter_application_1/features/exercise_detail/exercise_detail_page.dart';
 import 'package:flutter_application_1/features/home/home_page.dart';
@@ -281,12 +282,48 @@ void main() {
   ) async {
     setScreenSize(tester, _sizes['phone']!);
     await tester.pumpWidget(
-      wrapApp(const ExerciseDetailPage(exercise: ExerciseId.plank)),
+      wrapApp(const ExerciseDetailPage(exercise: ExerciseId.deadlift)),
     );
     await tester.pumpAndSettle();
     expect(find.text(trL10n.detailComingSoonBody), findsOneWidget);
     expect(find.text(trL10n.homeRecordVideo), findsNothing);
   });
+
+  testWidgets('a plank result shows the hold time instead of reps', (
+    tester,
+  ) async {
+    setScreenSize(tester, _sizes['phone']!);
+    final result = AnalysisResult.fromPayload(
+      resultPayload(exerciseType: 'plank', reps: 1, holdSeconds: 32.4),
+    );
+    await tester.pumpWidget(wrapApp(ResultPage(result: result)));
+    await tester.pumpAndSettle();
+    expect(find.text(trL10n.resultHoldTime), findsOneWidget);
+    expect(find.text(trL10n.unitSeconds(32)), findsOneWidget);
+    expect(find.text(trL10n.resultReps), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final width in [320.0, 360.0, 430.0]) {
+    testWidgets('the exercise picker fits and selects at ${width}px', (
+      tester,
+    ) async {
+      setScreenSize(tester, Size(width, 900));
+      await tester.pumpWidget(wrapApp(const MainNavigationPage()));
+      await tester.pumpAndSettle();
+      for (final exercise in ExerciseId.values) {
+        expect(
+          find.byKey(Key('pick_${exercise.name}')),
+          exercise.analysisSupported ? findsOneWidget : findsNothing,
+        );
+      }
+      await tester.tap(find.byKey(const Key('pick_lunge')));
+      await tester.pumpAndSettle();
+      expect(SelectedExerciseStore.selectedExercise.value, ExerciseId.lunge);
+      expect(tester.takeException(), isNull);
+      SelectedExerciseStore.select(ExerciseId.squat);
+    });
+  }
 
   testWidgets('settings change language and theme', (tester) async {
     setScreenSize(tester, _sizes['phone']!);
