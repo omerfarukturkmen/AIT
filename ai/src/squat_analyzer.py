@@ -118,6 +118,11 @@ REP_INVALIDATING_ERRORS = frozenset({"knee_valgus", "knee_lateral_shift"})
 # reference. Labeled videos: no correct rep flagged at 0.70 (0/106).
 SESSION_TEMPO_MIN_REPS = 3
 SESSION_FAST_DURATION_RATIO = 0.70
+# A short rep that also stops well above the user's usual depth is short
+# because it is shallow, not rushed: it is reported as not deep enough.
+# Labeled videos: rushed reps were 0-12 deg shallower than the user's median,
+# shallow reps the depth limit missed were 27-47 deg shallower.
+SESSION_SHALLOW_EXTRA_DEG = 20.0
 _DEPTH_ERROR_CODES = frozenset(
     {"insufficient_depth", "squat_depth_reach", "knee_angle_insufficient", "incomplete_rep"}
 )
@@ -1239,22 +1244,39 @@ class SquatAnalyzer:
         reference = (
             durations[n // 2] if n % 2 else 0.5 * (durations[n // 2 - 1] + durations[n // 2])
         )
-        flagged = False
+        knees = sorted(
+            float(r["min_knee_angle"]) for r in full if r.get("min_knee_angle") is not None
+        )
+        typical_knee = knees[len(knees) // 2] if knees else None
+        added: set[str] = set()
         for rep in full:
             errors = rep.setdefault("errors", [])
             if "too_fast" in errors:
                 continue
-            if float(rep["duration_seconds"]) <= SESSION_FAST_DURATION_RATIO * reference:
-                errors.append("too_fast")
-                msg = ERROR_MESSAGES["too_fast"]
-                if msg not in rep.setdefault("feedback", []):
-                    rep["feedback"].append(msg)
-                flagged = True
-        if flagged:
-            self._unique_append(self._session_errors, "too_fast")
-            msg = ERROR_MESSAGES["too_fast"]
-            if msg not in self._session_feedback:
-                self._session_feedback.append(msg)
+            if float(rep["duration_seconds"]) > SESSION_FAST_DURATION_RATIO * reference:
+                continue
+            knee = rep.get("min_knee_angle")
+            if (
+                typical_knee is not None
+                and knee is not None
+                and float(knee) - typical_knee >= SESSION_SHALLOW_EXTRA_DEG
+            ):
+                code = "insufficient_depth"
+                rep["valid"] = False
+                rep["completed_full_cycle"] = False
+            else:
+                code = "too_fast"
+            errors.append(code)
+            msg = ERROR_MESSAGES[code]
+            if msg not in rep.setdefault("feedback", []):
+                rep["feedback"].append(msg)
+            added.add(code)
+        for code in ("insufficient_depth", "too_fast"):
+            if code in added:
+                self._unique_append(self._session_errors, code)
+                msg = ERROR_MESSAGES[code]
+                if msg not in self._session_feedback:
+                    self._session_feedback.append(msg)
 
     def _session_knee_stats(self) -> dict[str, float | None]:
         mins = [
