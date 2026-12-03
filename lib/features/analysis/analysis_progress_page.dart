@@ -103,14 +103,21 @@ class _AnalysisProgressPageState extends State<AnalysisProgressPage> {
     try {
       final tts = FlutterTts();
       await tts.setLanguage(settings.ttsLanguage);
+      final hold = result.exercise.isTimedHold;
       await tts.speak(
-        result.isScored
-            ? l10n.voiceResultSummary(
+        !result.isScored
+            ? (hold ? l10n.resultNotScoredBodyPlank : l10n.resultNotScoredBody)
+            : hold
+            ? l10n.voicePlankSummary(
+                result.score,
+                result.holdSecondsRounded,
+                topIssue,
+              )
+            : l10n.voiceResultSummary(
                 result.score,
                 result.repetitionCount,
                 topIssue,
-              )
-            : l10n.resultNotScoredBody,
+              ),
       );
     } catch (_) {
       // Voice is optional.

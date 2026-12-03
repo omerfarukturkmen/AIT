@@ -962,6 +962,42 @@ abstract class AppLocalizations {
   /// **'Dirseklerini gövdenin yanında sabit tut, sadece ön kolun hareket etsin.'**
   String get issueCurlElbowDriftFix;
 
+  /// No description provided for @issueLungeShallow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeterince derine inmedin.'**
+  String get issueLungeShallow;
+
+  /// No description provided for @issueLungeShallowFix.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arka dizini yere yaklaşana kadar indir; ön dizin yaklaşık 90° olsun.'**
+  String get issueLungeShallowFix;
+
+  /// No description provided for @issueLungeKneePastToes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ön dizin ayak ucunu fazla geçti.'**
+  String get issueLungeKneePastToes;
+
+  /// No description provided for @issueLungeKneePastToesFix.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adımını biraz uzat ve ağırlığını ön ayağının topuğuna ver.'**
+  String get issueLungeKneePastToesFix;
+
+  /// No description provided for @issuePlankHeadDropped.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başın aşağı düştü.'**
+  String get issuePlankHeadDropped;
+
+  /// No description provided for @issuePlankHeadDroppedFix.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boynunu gövdenle aynı hizada tut, yere bak.'**
+  String get issuePlankHeadDroppedFix;
+
   /// No description provided for @issueShoulders.
   ///
   /// In tr, this message translates to:
@@ -1778,6 +1814,12 @@ abstract class AppLocalizations {
   /// **'Analiz tamamlandı. Puanın {score}. {reps} tekrar. {issue}'**
   String voiceResultSummary(int score, int reps, String issue);
 
+  /// No description provided for @voicePlankSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'Analiz tamamlandı. Puanın {score}. {seconds} saniye plank. {issue}'**
+  String voicePlankSummary(int score, int seconds, String issue);
+
   /// No description provided for @scoreExcellent.
   ///
   /// In tr, this message translates to:
@@ -1820,11 +1862,23 @@ abstract class AppLocalizations {
   /// **'Videoda tamamlanmış bir tekrar bulunamadı, bu yüzden puan verilmedi. Hareketi en az bir kez baştan sona tamamlayıp tekrar dene.'**
   String get resultNotScoredBody;
 
+  /// No description provided for @resultNotScoredBodyPlank.
+  ///
+  /// In tr, this message translates to:
+  /// **'Videoda en az birkaç saniye süren bir plank duruşu bulunamadı, bu yüzden puan verilmedi. Telefonu yana koy, tüm vücudun kadrajda olsun ve pozisyonu birkaç saniye koru.'**
+  String get resultNotScoredBodyPlank;
+
   /// No description provided for @resultReps.
   ///
   /// In tr, this message translates to:
   /// **'Tekrar'**
   String get resultReps;
+
+  /// No description provided for @resultHoldTime.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tutma süresi'**
+  String get resultHoldTime;
 
   /// No description provided for @resultDuration.
   ///

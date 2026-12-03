@@ -19,6 +19,9 @@ class AnalysisResult {
   final double? averageMinKneeAngle;
   final double? kneeRangeOfMotion;
 
+  /// Plank: seconds spent in the hold (null for repetition exercises).
+  final double? holdSeconds;
+
   /// Analyzer codes such as `insufficient_depth` or `elbows_flared`.
   final List<String> issueCodes;
 
@@ -38,13 +41,20 @@ class AnalysisResult {
     required this.minKneeAngle,
     required this.averageMinKneeAngle,
     required this.kneeRangeOfMotion,
+    this.holdSeconds,
     required this.issueCodes,
     this.warningCodes = const [],
   });
 
-  /// False when no repetition was finished: there was nothing to score, so
-  /// [score] is meaningless and is left out of averages.
-  bool get isScored => validReps + invalidReps > 0 || repetitionCount > 0;
+  /// False when no repetition was finished (for a plank: no hold was found):
+  /// there was nothing to score, so [score] is meaningless and is left out of
+  /// averages.
+  bool get isScored => exercise.isTimedHold
+      ? (holdSeconds ?? 0) > 0
+      : validReps + invalidReps > 0 || repetitionCount > 0;
+
+  /// Whole seconds held, for a plank.
+  int get holdSecondsRounded => (holdSeconds ?? 0).round();
 
   factory AnalysisResult.fromBackend(BackendAnalysisResponse response) {
     return AnalysisResult(
@@ -63,6 +73,7 @@ class AnalysisResult {
       minKneeAngle: response.minKneeAngle,
       averageMinKneeAngle: response.averageMinKneeAngle,
       kneeRangeOfMotion: response.kneeRangeOfMotion,
+      holdSeconds: response.holdSeconds,
       issueCodes: response.errors.toSet().toList(),
       warningCodes: response.warningCodes.toSet().toList(),
     );

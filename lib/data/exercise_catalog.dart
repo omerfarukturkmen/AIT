@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 
 /// Exercises shown in the app. Only those with an [apiKey] can be analyzed;
-/// the AI module currently supports squat, push-up and biceps curl.
+/// deadlift and shoulder press cannot be analyzed yet.
 enum ExerciseId {
   squat,
   pushUp,
@@ -20,10 +20,15 @@ extension ExerciseInfo on ExerciseId {
     ExerciseId.squat => 'squat',
     ExerciseId.pushUp => 'push-up',
     ExerciseId.bicepsCurl => 'biceps-curl',
+    ExerciseId.lunge => 'lunge',
+    ExerciseId.plank => 'plank',
     _ => null,
   };
 
   bool get analysisSupported => apiKey != null;
+
+  /// Held, not repeated: results report seconds held instead of reps.
+  bool get isTimedHold => this == ExerciseId.plank;
 
   IconData get icon => switch (this) {
     ExerciseId.squat => Icons.accessibility_new_rounded,
@@ -170,6 +175,8 @@ ExerciseId? exerciseFromApiKey(String? key) {
     'squat' => ExerciseId.squat,
     'push-up' || 'pushup' || 'push up' => ExerciseId.pushUp,
     'biceps-curl' || 'bicep-curl' || 'curl' => ExerciseId.bicepsCurl,
+    'lunge' || 'forward-lunge' => ExerciseId.lunge,
+    'plank' || 'forearm-plank' => ExerciseId.plank,
     _ => null,
   };
 }

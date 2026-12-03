@@ -67,13 +67,21 @@ class ResultPage extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: StatTile(
-                            label: l10n.resultReps,
-                            value: result.invalidReps > 0
-                                ? '${result.validReps}/${result.repetitionCount}'
-                                : '${result.repetitionCount}',
-                            icon: Icons.repeat_rounded,
-                          ),
+                          child: result.exercise.isTimedHold
+                              ? StatTile(
+                                  label: l10n.resultHoldTime,
+                                  value: l10n.unitSeconds(
+                                    result.holdSecondsRounded,
+                                  ),
+                                  icon: Icons.hourglass_bottom_rounded,
+                                )
+                              : StatTile(
+                                  label: l10n.resultReps,
+                                  value: result.invalidReps > 0
+                                      ? '${result.validReps}/${result.repetitionCount}'
+                                      : '${result.repetitionCount}',
+                                  icon: Icons.repeat_rounded,
+                                ),
                         ),
                         const SizedBox(width: Gap.md),
                         Expanded(
@@ -97,7 +105,8 @@ class ResultPage extends StatelessWidget {
                         ),
                       ],
                     ),
-                    if (result.invalidReps > 0) ...[
+                    if (result.invalidReps > 0 &&
+                        !result.exercise.isTimedHold) ...[
                       const SizedBox(height: Gap.sm),
                       Text(
                         l10n.resultValidRepsNote(
@@ -259,7 +268,9 @@ class _ScoreCard extends StatelessWidget {
                   Text(l10n.resultNotScored, style: context.text.titleLarge),
                   const SizedBox(height: Gap.sm),
                   Text(
-                    l10n.resultNotScoredBody,
+                    result.exercise.isTimedHold
+                        ? l10n.resultNotScoredBodyPlank
+                        : l10n.resultNotScoredBody,
                     style: context.text.bodyMedium?.copyWith(
                       color: context.tokens.textSecondary,
                     ),

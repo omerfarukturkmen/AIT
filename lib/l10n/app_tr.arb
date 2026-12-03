@@ -144,6 +144,12 @@
   "issueCurlBodySwingFix": "Gövdeni sabit tut; ağırlık seni zorluyorsa daha hafif dambıl seç.",
   "issueCurlElbowDrift": "Dirseklerin gövdenden uzaklaştı.",
   "issueCurlElbowDriftFix": "Dirseklerini gövdenin yanında sabit tut, sadece ön kolun hareket etsin.",
+  "issueLungeShallow": "Yeterince derine inmedin.",
+  "issueLungeShallowFix": "Arka dizini yere yaklaşana kadar indir; ön dizin yaklaşık 90° olsun.",
+  "issueLungeKneePastToes": "Ön dizin ayak ucunu fazla geçti.",
+  "issueLungeKneePastToesFix": "Adımını biraz uzat ve ağırlığını ön ayağının topuğuna ver.",
+  "issuePlankHeadDropped": "Başın aşağı düştü.",
+  "issuePlankHeadDroppedFix": "Boynunu gövdenle aynı hizada tut, yere bak.",
   "issueShoulders": "Omuz hizan bozuldu.",
   "issueShouldersFix": "Ellerini omuzlarının hemen altına yerleştir.",
   "issueGeneric": "Formunda düzeltilmesi gereken bir nokta var.",
@@ -384,6 +390,20 @@
   "progressLeaveHint": "Bu ekrandan ayrılabilirsin; analiz bitince sonucu Geçmiş'te görürsün.",
   "progressFailedTitle": "Analiz tamamlanamadı",
   "voiceResultSummary": "Analiz tamamlandı. Puanın {score}. {reps} tekrar. {issue}",
+  "voicePlankSummary": "Analiz tamamlandı. Puanın {score}. {seconds} saniye plank. {issue}",
+  "@voicePlankSummary": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      },
+      "issue": {
+        "type": "String"
+      }
+    }
+  },
   "@voiceResultSummary": {
     "placeholders": {
       "score": {
@@ -404,7 +424,9 @@
   "resultScoreCaption": "form puanı",
   "resultNotScored": "Puanlanamadı",
   "resultNotScoredBody": "Videoda tamamlanmış bir tekrar bulunamadı, bu yüzden puan verilmedi. Hareketi en az bir kez baştan sona tamamlayıp tekrar dene.",
+  "resultNotScoredBodyPlank": "Videoda en az birkaç saniye süren bir plank duruşu bulunamadı, bu yüzden puan verilmedi. Telefonu yana koy, tüm vücudun kadrajda olsun ve pozisyonu birkaç saniye koru.",
   "resultReps": "Tekrar",
+  "resultHoldTime": "Tutma süresi",
   "resultDuration": "Süre",
   "resultConfidence": "Algılama",
   "resultValidRepsNote": "{total} tekrarın {valid} tanesi doğru formda tamamlandı.",

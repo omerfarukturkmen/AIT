@@ -490,6 +490,27 @@ class AppLocalizationsTr extends AppLocalizations {
       'Dirseklerini gövdenin yanında sabit tut, sadece ön kolun hareket etsin.';
 
   @override
+  String get issueLungeShallow => 'Yeterince derine inmedin.';
+
+  @override
+  String get issueLungeShallowFix =>
+      'Arka dizini yere yaklaşana kadar indir; ön dizin yaklaşık 90° olsun.';
+
+  @override
+  String get issueLungeKneePastToes => 'Ön dizin ayak ucunu fazla geçti.';
+
+  @override
+  String get issueLungeKneePastToesFix =>
+      'Adımını biraz uzat ve ağırlığını ön ayağının topuğuna ver.';
+
+  @override
+  String get issuePlankHeadDropped => 'Başın aşağı düştü.';
+
+  @override
+  String get issuePlankHeadDroppedFix =>
+      'Boynunu gövdenle aynı hizada tut, yere bak.';
+
+  @override
   String get issueShoulders => 'Omuz hizan bozuldu.';
 
   @override
@@ -948,6 +969,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String voicePlankSummary(int score, int seconds, String issue) {
+    return 'Analiz tamamlandı. Puanın $score. $seconds saniye plank. $issue';
+  }
+
+  @override
   String get scoreExcellent => 'Mükemmel';
 
   @override
@@ -970,7 +996,14 @@ class AppLocalizationsTr extends AppLocalizations {
       'Videoda tamamlanmış bir tekrar bulunamadı, bu yüzden puan verilmedi. Hareketi en az bir kez baştan sona tamamlayıp tekrar dene.';
 
   @override
+  String get resultNotScoredBodyPlank =>
+      'Videoda en az birkaç saniye süren bir plank duruşu bulunamadı, bu yüzden puan verilmedi. Telefonu yana koy, tüm vücudun kadrajda olsun ve pozisyonu birkaç saniye koru.';
+
+  @override
   String get resultReps => 'Tekrar';
+
+  @override
+  String get resultHoldTime => 'Tutma süresi';
 
   @override
   String get resultDuration => 'Süre';

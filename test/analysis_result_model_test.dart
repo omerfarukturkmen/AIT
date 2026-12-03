@@ -66,6 +66,13 @@ void main() {
       'curl_too_fast',
       'curl_body_swing',
       'curl_elbow_drift',
+      'lunge_shallow',
+      'lunge_torso_lean',
+      'lunge_knee_valgus',
+      'lunge_knee_past_toes',
+      'plank_hips_sagging',
+      'plank_hips_too_high',
+      'plank_head_dropped',
     ];
     final generic = formIssue(trL10n, 'unknown_code');
     for (final code in codes) {
@@ -78,12 +85,20 @@ void main() {
     }
   });
 
-  test('squat, push-up and biceps curl can be analyzed', () {
+  test('squat, push-up, biceps curl, plank and lunge can be analyzed', () {
     expect(ExerciseId.values.where((e) => e.analysisSupported), [
       ExerciseId.squat,
       ExerciseId.pushUp,
       ExerciseId.bicepsCurl,
+      ExerciseId.plank,
+      ExerciseId.lunge,
     ]);
+    expect(ExerciseId.lunge.apiKey, 'lunge');
+    expect(ExerciseId.plank.apiKey, 'plank');
+    expect(exerciseFromApiKey('lunge'), ExerciseId.lunge);
+    expect(exerciseFromApiKey('plank'), ExerciseId.plank);
+    expect(ExerciseId.deadlift.analysisSupported, isFalse);
+    expect(ExerciseId.shoulderPress.analysisSupported, isFalse);
     expect(ExerciseId.bicepsCurl.apiKey, 'biceps-curl');
     expect(exerciseFromApiKey('biceps-curl'), ExerciseId.bicepsCurl);
     expect(exerciseFromApiKey('curl'), ExerciseId.bicepsCurl);
@@ -118,5 +133,24 @@ void main() {
     addTearDown(AnalysisHistoryStore.clearHistory);
     expect(AnalysisHistoryStore.averageScore, 85);
     expect(AnalysisHistoryStore.bestScore, 90);
+  });
+
+  test('a plank reports seconds held and is scored by its hold', () {
+    final held = AnalysisResult.fromPayload(
+      resultPayload(exerciseType: 'plank', reps: 1, holdSeconds: 32.4),
+    );
+    expect(held.exercise, ExerciseId.plank);
+    expect(held.holdSecondsRounded, 32);
+    expect(held.isScored, isTrue);
+
+    final noHold = AnalysisResult.fromPayload(
+      resultPayload(exerciseType: 'plank', reps: 0, holdSeconds: 0),
+    );
+    expect(noHold.isScored, isFalse);
+
+    // Repetition exercises keep ignoring the hold field.
+    final squat = AnalysisResult.fromPayload(resultPayload(reps: 2));
+    expect(squat.holdSeconds, isNull);
+    expect(squat.isScored, isTrue);
   });
 }
