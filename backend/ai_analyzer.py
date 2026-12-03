@@ -191,6 +191,40 @@ def _depth_quality_score(ai_result: dict[str, Any]) -> float:
     return sum(scores) / len(scores)
 
 
+# Codes the analyzers emit for the same problem. The app shows one card per
+# code, so a single shallow squat used to appear as three "fix this" items.
+ISSUE_CODE_ALIASES = {
+    "squat_depth_reach": "insufficient_depth",
+    "knee_angle_insufficient": "insufficient_depth",
+}
+
+
+def _display_errors(errors: list[str]) -> list[str]:
+    """Error codes for the app: aliases merged, order kept, no duplicates."""
+    out: list[str] = []
+    for code in errors:
+        code = ISSUE_CODE_ALIASES.get(str(code), str(code))
+        if code not in out:
+            out.append(code)
+    return out
+
+
+def _issue_reps(rep_history: list[dict[str, Any]], exercise: str) -> dict[str, list[int]]:
+    """Which reps (1-based) had each issue, so the app can say "rep 1"."""
+    if exercise == "plank":  # a plank is one hold; its issues are timed events
+        return {}
+    out: dict[str, list[int]] = {}
+    for n, rep in enumerate(rep_history, start=1):
+        if not isinstance(rep, dict):
+            continue
+        number = rep.get("rep_index") or rep.get("rep") or n
+        for code in _display_errors(list(rep.get("errors") or [])):
+            reps = out.setdefault(code, [])
+            if number not in reps:
+                reps.append(int(number))
+    return out
+
+
 def _error_penalty(errors: list[str]) -> float:
     total = 0.0
     for code in errors:
@@ -350,7 +384,7 @@ def analyze_video(video_path: str, exercise_type: str) -> dict[str, Any]:
         repetition_count = int(ai_result.get("rep_count") or 0)
         valid_reps = int(ai_result.get("valid_reps") or 0)
         invalid_reps = int(ai_result.get("invalid_reps") or 0)
-        errors = list(ai_result.get("errors") or [])
+        errors = _display_errors(list(ai_result.get("errors") or []))
         if valid_reps + invalid_reps == 0 and NO_REPS_CODE not in errors:
             errors.insert(0, NO_REPS_CODE)
         camera_warnings = list(metrics.get("camera_warnings") or [])
@@ -363,6 +397,7 @@ def analyze_video(video_path: str, exercise_type: str) -> dict[str, Any]:
         warning_codes += [c for c in quality_warnings if c not in warning_codes]
         feedback = _feedback_text(ai_result, score)
         rep_history = list(ai_result.get("rep_history") or [])
+        issue_reps = _issue_reps(rep_history, normalized)
 
         total_frames = int(metrics.get("total_frames") or 0)
         processed_frames = int(metrics.get("processed_frames") or 0)
@@ -410,6 +445,7 @@ def analyze_video(video_path: str, exercise_type: str) -> dict[str, Any]:
             "angles": ai_result.get("angles"),
             "quality": ai_result.get("quality") or metrics.get("quality"),
             "rep_history": rep_history,
+            "issue_reps": issue_reps,
             # Plank: seconds held and the timed form issues inside the hold.
             "hold_seconds": ai_result.get("hold_seconds"),
             "good_form_seconds": ai_result.get("good_form_seconds"),
@@ -453,6 +489,7 @@ def analyze_video(video_path: str, exercise_type: str) -> dict[str, Any]:
             "knee_range_of_motion": ai_result.get("knee_range_of_motion"),
             "selected_side": selected_side,
             "rep_history": rep_history,
+            "issue_reps": issue_reps,
         }
 
     except AnalysisError:

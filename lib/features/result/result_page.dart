@@ -30,9 +30,13 @@ class ResultPage extends StatelessWidget {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final date = DateFormat.yMMMd(locale).add_Hm().format(result.createdAt);
-    final issues = result.issueCodes
-        .map((code) => formIssue(l10n, code))
-        .toList();
+    final issues = [
+      for (final code in result.issueCodes)
+        (
+          issue: formIssue(l10n, code),
+          reps: result.issueReps[code] ?? const <int>[],
+        ),
+    ];
     final warnings = [
       for (final code in result.warningCodes) ?analysisWarningText(l10n, code),
     ];
@@ -175,8 +179,8 @@ class ResultPage extends StatelessWidget {
                         ),
                       )
                     else
-                      for (final issue in issues) ...[
-                        _IssueCard(issue: issue),
+                      for (final item in issues) ...[
+                        _IssueCard(issue: item.issue, reps: item.reps),
                         const SizedBox(height: Gap.sm),
                       ],
                     SectionHeader(title: l10n.resultTipsTitle),
@@ -352,7 +356,10 @@ class _WarningsCard extends StatelessWidget {
 class _IssueCard extends StatelessWidget {
   final FormIssue issue;
 
-  const _IssueCard({required this.issue});
+  /// Reps (1-based) where the issue was seen; empty when unknown.
+  final List<int> reps;
+
+  const _IssueCard({required this.issue, this.reps = const []});
 
   @override
   Widget build(BuildContext context) {
@@ -370,6 +377,16 @@ class _IssueCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(issue.title, style: context.text.titleSmall),
+                if (reps.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    '${context.l10n.resultReps}: ${reps.join(', ')}',
+                    key: const Key('issue_reps'),
+                    style: context.text.bodySmall?.copyWith(
+                      color: context.tokens.warning,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: Gap.xs),
                 Text(
                   issue.fix,

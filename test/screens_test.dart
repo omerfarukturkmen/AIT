@@ -229,6 +229,35 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('result page names the reps an issue happened on', (
+    tester,
+  ) async {
+    setScreenSize(tester, _sizes['phone']!);
+    final base = sampleResult(issues: const ['too_fast']);
+    final result = AnalysisResult(
+      id: base.id,
+      createdAt: base.createdAt,
+      exercise: base.exercise,
+      score: base.score,
+      repetitionCount: 5,
+      validReps: 5,
+      invalidReps: 0,
+      confidencePercent: base.confidencePercent,
+      durationSeconds: base.durationSeconds,
+      minKneeAngle: base.minKneeAngle,
+      averageMinKneeAngle: base.averageMinKneeAngle,
+      kneeRangeOfMotion: base.kneeRangeOfMotion,
+      issueCodes: const ['too_fast'],
+      issueReps: const {
+        'too_fast': [4],
+      },
+    );
+    await tester.pumpWidget(wrapApp(ResultPage(result: result)));
+    await tester.pumpAndSettle();
+    expect(find.text('${trL10n.resultReps}: 4'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a clean result says there were no issues', (tester) async {
     setScreenSize(tester, _sizes['phone']!);
     await tester.pumpWidget(

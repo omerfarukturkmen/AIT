@@ -153,4 +153,40 @@ void main() {
     expect(squat.holdSeconds, isNull);
     expect(squat.isScored, isTrue);
   });
+
+  test('one shallow squat is one issue, with the reps it happened on', () {
+    final payload = resultPayload(
+      reps: 5,
+      errors: ['squat_depth_reach', 'insufficient_depth', 'knee_angle_insufficient', 'too_fast'],
+    );
+    final data = payload['data'] as Map<String, dynamic>;
+    data['rep_history'] = [
+      {'rep_index': 1, 'errors': ['squat_depth_reach', 'knee_angle_insufficient']},
+      {'rep_index': 2, 'errors': <String>[]},
+      {'rep_index': 4, 'errors': ['too_fast']},
+    ];
+    final result = AnalysisResult.fromPayload(payload);
+    expect(result.issueCodes, ['insufficient_depth', 'too_fast']);
+    expect(result.issueReps, {
+      'insufficient_depth': [1],
+      'too_fast': [4],
+    });
+  });
+
+  test('server issue_reps wins over the rep history', () {
+    final payload = resultPayload(errors: ['too_fast']);
+    final data = payload['data'] as Map<String, dynamic>;
+    data['details'] = {
+      'issue_reps': {
+        'too_fast': [2, 4],
+      },
+    };
+    data['rep_history'] = [
+      {'rep_index': 1, 'errors': ['too_fast']},
+    ];
+    final result = AnalysisResult.fromPayload(payload);
+    expect(result.issueReps, {
+      'too_fast': [2, 4],
+    });
+  });
 }
