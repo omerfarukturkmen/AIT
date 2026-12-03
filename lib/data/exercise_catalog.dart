@@ -3,14 +3,23 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 
 /// Exercises shown in the app. Only those with an [apiKey] can be analyzed;
-/// the AI module currently supports squat and push-up.
-enum ExerciseId { squat, pushUp, plank, lunge, deadlift, shoulderPress }
+/// the AI module currently supports squat, push-up and biceps curl.
+enum ExerciseId {
+  squat,
+  pushUp,
+  bicepsCurl,
+  plank,
+  lunge,
+  deadlift,
+  shoulderPress,
+}
 
 extension ExerciseInfo on ExerciseId {
   /// Identifier sent to the backend, or null if it cannot be analyzed yet.
   String? get apiKey => switch (this) {
     ExerciseId.squat => 'squat',
     ExerciseId.pushUp => 'push-up',
+    ExerciseId.bicepsCurl => 'biceps-curl',
     _ => null,
   };
 
@@ -19,6 +28,7 @@ extension ExerciseInfo on ExerciseId {
   IconData get icon => switch (this) {
     ExerciseId.squat => Icons.accessibility_new_rounded,
     ExerciseId.pushUp => Icons.sports_gymnastics_rounded,
+    ExerciseId.bicepsCurl => Icons.fitness_center_rounded,
     ExerciseId.plank => Icons.self_improvement_rounded,
     ExerciseId.lunge => Icons.directions_walk_rounded,
     ExerciseId.deadlift => Icons.fitness_center_rounded,
@@ -28,6 +38,7 @@ extension ExerciseInfo on ExerciseId {
   String title(AppLocalizations l10n) => switch (this) {
     ExerciseId.squat => l10n.exerciseSquat,
     ExerciseId.pushUp => l10n.exercisePushUp,
+    ExerciseId.bicepsCurl => l10n.exerciseBicepsCurl,
     ExerciseId.plank => l10n.exercisePlank,
     ExerciseId.lunge => l10n.exerciseLunge,
     ExerciseId.deadlift => l10n.exerciseDeadlift,
@@ -37,6 +48,7 @@ extension ExerciseInfo on ExerciseId {
   String description(AppLocalizations l10n) => switch (this) {
     ExerciseId.squat => l10n.exerciseSquatDescription,
     ExerciseId.pushUp => l10n.exercisePushUpDescription,
+    ExerciseId.bicepsCurl => l10n.exerciseBicepsCurlDescription,
     ExerciseId.plank => l10n.exercisePlankDescription,
     ExerciseId.lunge => l10n.exerciseLungeDescription,
     ExerciseId.deadlift => l10n.exerciseDeadliftDescription,
@@ -56,6 +68,12 @@ extension ExerciseInfo on ExerciseId {
       'Triceps brachii',
       'Anterior deltoid',
       l10n.muscleCore,
+    ],
+    ExerciseId.bicepsCurl => [
+      'Biceps brachii',
+      'Brachialis',
+      'Brachioradialis',
+      l10n.muscleForearms,
     ],
     ExerciseId.plank => [
       'Rectus abdominis',
@@ -96,6 +114,11 @@ extension ExerciseInfo on ExerciseId {
       l10n.pushUpMistake3,
       l10n.pushUpMistake4,
     ],
+    ExerciseId.bicepsCurl => [
+      l10n.bicepsCurlMistake1,
+      l10n.bicepsCurlMistake2,
+      l10n.bicepsCurlMistake3,
+    ],
     ExerciseId.plank => [
       l10n.plankMistake1,
       l10n.plankMistake2,
@@ -121,6 +144,11 @@ extension ExerciseInfo on ExerciseId {
   List<String> tips(AppLocalizations l10n) => switch (this) {
     ExerciseId.squat => [l10n.squatTip1, l10n.squatTip2, l10n.squatTip3],
     ExerciseId.pushUp => [l10n.pushUpTip1, l10n.pushUpTip2, l10n.pushUpTip3],
+    ExerciseId.bicepsCurl => [
+      l10n.bicepsCurlTip1,
+      l10n.bicepsCurlTip2,
+      l10n.bicepsCurlTip3,
+    ],
     ExerciseId.plank => [l10n.plankTip1, l10n.plankTip2, l10n.plankTip3],
     ExerciseId.lunge => [l10n.lungeTip1, l10n.lungeTip2, l10n.lungeTip3],
     ExerciseId.deadlift => [
@@ -141,6 +169,7 @@ ExerciseId? exerciseFromApiKey(String? key) {
   return switch (value) {
     'squat' => ExerciseId.squat,
     'push-up' || 'pushup' || 'push up' => ExerciseId.pushUp,
+    'biceps-curl' || 'bicep-curl' || 'curl' => ExerciseId.bicepsCurl,
     _ => null,
   };
 }

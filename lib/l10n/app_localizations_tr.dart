@@ -171,6 +171,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get exercisePushUp => 'Şınav';
 
   @override
+  String get exerciseBicepsCurl => 'Biceps curl';
+
+  @override
   String get exercisePlank => 'Plank';
 
   @override
@@ -189,6 +192,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get exercisePushUpDescription =>
       'Göğüs, omuz ve kol kuvvetini geliştirirken gövde stabilitesini çalıştıran fonksiyonel bir hareket.';
+
+  @override
+  String get exerciseBicepsCurlDescription =>
+      'Ön kol kaslarını çalıştıran, dambılla yapılan bir izolasyon hareketi. Dirseklerin sabit kalması ve kontrollü tempo doğru form için belirleyicidir.';
 
   @override
   String get exercisePlankDescription =>
@@ -211,6 +218,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get muscleCalves => 'Baldır kasları';
+
+  @override
+  String get muscleForearms => 'Ön kol kasları';
 
   @override
   String get squatMistake1 => 'Dizlerin içe çökmesi';
@@ -254,6 +264,27 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get pushUpTip3 =>
       'Göğsünü yere yakın indir, kolların tam açılana kadar it.';
+
+  @override
+  String get bicepsCurlMistake1 => 'Gövdeyi sallayarak güç almak';
+
+  @override
+  String get bicepsCurlMistake2 => 'Dirseklerin öne kayması';
+
+  @override
+  String get bicepsCurlMistake3 =>
+      'Kolu tam açmadan ya da tam bükmeden yarım bırakmak';
+
+  @override
+  String get bicepsCurlTip1 => 'Dirseklerini gövdenin yanında sabit tut.';
+
+  @override
+  String get bicepsCurlTip2 =>
+      'Dambılı omzuna kadar kaldır, inerken kolunu tam aç.';
+
+  @override
+  String get bicepsCurlTip3 =>
+      'Kaldırırken ve indirirken tempoyu kontrollü tut.';
 
   @override
   String get plankMistake1 => 'Belin aşağı çökmesi';
@@ -429,6 +460,34 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get issueElbowsFlaredFix =>
       'Dirseklerini gövdene yaklaşık 45° açıyla tut.';
+
+  @override
+  String get issueCurlPartialRange => 'Hareketi yarım yaptın.';
+
+  @override
+  String get issueCurlPartialRangeFix =>
+      'Dambılı omzuna kadar kaldır, inerken kolunu tam aç.';
+
+  @override
+  String get issueCurlTooFast => 'Tekrarları çok hızlı yaptın.';
+
+  @override
+  String get issueCurlTooFastFix =>
+      'Kaldırırken ve indirirken yavaş ve kontrollü ol.';
+
+  @override
+  String get issueCurlBodySwing => 'Gövdeni sallayarak güç aldın.';
+
+  @override
+  String get issueCurlBodySwingFix =>
+      'Gövdeni sabit tut; ağırlık seni zorluyorsa daha hafif dambıl seç.';
+
+  @override
+  String get issueCurlElbowDrift => 'Dirseklerin gövdenden uzaklaştı.';
+
+  @override
+  String get issueCurlElbowDriftFix =>
+      'Dirseklerini gövdenin yanında sabit tut, sadece ön kolun hareket etsin.';
 
   @override
   String get issueShoulders => 'Omuz hizan bozuldu.';
