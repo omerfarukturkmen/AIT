@@ -459,9 +459,11 @@ def test_form_error_half_rep_keeps_invalid_logic():
 
 
 def test_finalize_commits_form_error_once():
+    # Finished-video result: with fewer than 3 reps there is no session
+    # reference, so only a clearly sagging line (>= 0.12) is reported.
     analyzer = PushupAnalyzer()
     _hold(analyzer, 165, 6)
-    _hold(analyzer, 125, 8, body_line_offset=0.09, body_alignment_angle=150)
+    _hold(analyzer, 125, 8, body_line_offset=0.15, body_alignment_angle=150)
     assert analyzer.current_rep_hips_sagging is True
     analyzer.finalize_session()
     assert analyzer.form_errors["hips_not_aligned"] == 1
@@ -470,9 +472,11 @@ def test_finalize_commits_form_error_once():
 
 
 def test_get_result_form_errors_idempotent():
+    # Finished-video result: with fewer than 3 reps there is no session
+    # reference, so only a clearly sagging line (>= 0.12) is reported.
     analyzer = PushupAnalyzer()
     _hold(analyzer, 165, 6)
-    _hold(analyzer, 125, 8, body_line_offset=0.09, body_alignment_angle=150)
+    _hold(analyzer, 125, 8, body_line_offset=0.15, body_alignment_angle=150)
     r1 = analyzer.get_result()
     r2 = analyzer.get_result()
     assert r1["form_errors"] == r2["form_errors"]

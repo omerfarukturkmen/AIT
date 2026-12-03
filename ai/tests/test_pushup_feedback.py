@@ -103,7 +103,7 @@ def test_shallow_rep_feedback_on_incomplete_only():
 def test_no_early_go_lower_during_descending():
     a = PushupAnalyzer()
     _hold(a, 165, 6)
-    _hold(a, 140, 5)
+    _hold(a, 130, 5)  # just below DESCENT_START_ANGLE (135)
     assert a.state == "descending"
     assert FORM_MSG_GO_LOWER not in a.feedback
 
@@ -120,9 +120,11 @@ def test_bottom_reached_incomplete_gets_complete_up_not_go_lower():
 
 
 def test_duplicate_sagging_message_once_in_final_summary():
+    # Finished-video result: with fewer than 3 reps there is no session
+    # reference, so only a clearly sagging line (>= 0.12) is reported.
     a = PushupAnalyzer()
-    _enter_rep(a, body_line_offset=0.09, body_alignment_angle=150)
-    _hold(a, 120, 15, body_line_offset=0.09, body_alignment_angle=150)
+    _enter_rep(a, body_line_offset=0.15, body_alignment_angle=150)
+    _hold(a, 120, 15, body_line_offset=0.15, body_alignment_angle=150)
     result = a.get_result()
     assert result["feedback"].count(FORM_MSG_HIPS_SAGGING) == 1
 
@@ -156,8 +158,10 @@ def test_metrics_incomplete_no_form_feedback():
 
 
 def test_valid_rep_with_form_error_still_valid():
+    # Finished-video result: with fewer than 3 reps there is no session
+    # reference, so only a clearly sagging line (>= 0.12) is reported.
     a = PushupAnalyzer()
-    _full_rep(a, body_line_offset=0.09, body_alignment_angle=150)
+    _full_rep(a, body_line_offset=0.15, body_alignment_angle=150)
     assert a.rep_count == 1
     assert a.valid_reps == 1
     assert FORM_MSG_HIPS_SAGGING in a.get_result()["feedback"]

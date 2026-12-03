@@ -1,4 +1,4 @@
-"""Unit tests for lunge landmark / angle analysis scaffold."""
+"""Unit tests for the lunge frame-level angle helpers."""
 
 from __future__ import annotations
 
@@ -13,7 +13,6 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from exercise_registry import (  # noqa: E402
-    UnsupportedExerciseError,
     normalize_exercise_type,
     registered_exercise_keys,
 )
@@ -161,15 +160,13 @@ def test_deterministic_same_input():
     assert a == b
 
 
-def test_lunge_not_in_production_registry():
-    """Scaffold is not registered — avoids fake rep/score via analyze_video."""
-    assert "lunge" not in registered_exercise_keys()
-    with pytest.raises(UnsupportedExerciseError):
-        normalize_exercise_type("lunge")
+def test_lunge_is_in_production_registry():
+    assert "lunge" in registered_exercise_keys()
+    assert normalize_exercise_type("Lunge") == "lunge"
 
 
 def test_squat_and_pushup_registry_unchanged():
     assert normalize_exercise_type("squat") == "squat"
     assert normalize_exercise_type("pushup") == "pushup"
     assert normalize_exercise_type("push-up") == "pushup"
-    assert set(registered_exercise_keys()) == {"pushup", "squat"}
+    assert {"pushup", "squat"} <= set(registered_exercise_keys())
