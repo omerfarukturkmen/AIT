@@ -11,6 +11,8 @@ import cv2
 from angle_utils import build_squat_frame_metrics, get_landmark_point
 from frontal_view import FrontalSquatTracker, knee_tracking_errors
 from squat_side_form import frame_sample, side_form_issues
+from squat_shallow_attempts import find_shallow_attempts
+from squat_knee_width import knee_width_issues, lateral_shift_reps, spread_deltas
 
 # --- Hysteresis knee-angle thresholds (degrees) ---
 STANDING_ENTER = 155.0
@@ -111,6 +113,12 @@ ERROR_MESSAGES: dict[str, str] = {
 # Knee-tracking errors (front camera) make the rep count as faulty even when
 # depth was reached: they are injury-risk form breaks, not style issues.
 REP_INVALIDATING_ERRORS = frozenset({"knee_valgus", "knee_lateral_shift"})
+# Errors that leave a rep uncounted (form or depth).
+_REP_FAILING_ERRORS = REP_INVALIDATING_ERRORS | {
+    "insufficient_depth",
+    "knee_angle_insufficient",
+    "incomplete_rep",
+}
 
 # Session tempo: a rep that takes clearly less time than the user's own full
 # reps is "too fast" even when its peak speed stays under FAST_DEG_PER_SEC.
@@ -194,6 +202,9 @@ class SquatAnalyzer:
         self._rep_bottom_frame: int | None = None
         # Feet / hips per analyzed frame, judged at the end (squat_side_form).
         self._side_samples: dict[int, dict[str, Any]] = {}
+        # (frame, smoothed knee, frontal tracking) per analyzed frame, for
+        # shallow attempts the live counter missed (squat_shallow_attempts).
+        self._knee_trace: list[tuple[int, float, Any]] = []
         self._session_max_knee: float | None = None
         self._session_min_knee: float | None = None
         self._selected_side: str = "unavailable"
@@ -1229,8 +1240,11 @@ class SquatAnalyzer:
             self.current_state = "standing"
             self._confirmed_state = "standing"
 
+        self._recover_shallow_attempts()
         self._apply_session_tempo()
         self._apply_side_form()
+        self._review_lateral_shift()
+        self._apply_knee_width()
         self._sanitize_session_errors()
         self._sync_form_fields()
         self._sync_rep_counters()
@@ -1282,6 +1296,151 @@ class SquatAnalyzer:
                 msg = ERROR_MESSAGES[code]
                 if msg not in self._session_feedback:
                     self._session_feedback.append(msg)
+
+    def _review_lateral_shift(self) -> None:
+        """Square-on camera: knees drifting to one side is judged against the
+        user's own reps, so a drift shared by every rep (camera angle,
+        stance) is not reported, and a clear one-off drift is."""
+        try:
+            shifted = lateral_shift_reps(self.rep_history, self._side_samples, self.fps)
+        except (KeyError, TypeError, ValueError):
+            return
+        if shifted is None:
+            return
+        code = "knee_lateral_shift"
+        msg = ERROR_MESSAGES[code]
+        for pos, rep in enumerate(self.rep_history):
+            errors = rep.setdefault("errors", [])
+            feedback = rep.setdefault("feedback", [])
+            if pos in shifted and code not in errors and "knee_valgus" not in errors:
+                errors.insert(0, code)
+                if msg not in feedback:
+                    feedback.insert(0, msg)
+                rep["valid"] = False
+            elif pos not in shifted and code in errors:
+                errors.remove(code)
+                if msg in feedback:
+                    feedback.remove(msg)
+                if (
+                    not rep.get("valid")
+                    and rep.get("depth_status") == "good_depth"
+                    and not set(errors) & _REP_FAILING_ERRORS
+                ):
+                    rep["valid"] = True
+        if any(code in (r.get("errors") or ()) for r in self.rep_history):
+            self._unique_append(self._session_errors, code)
+        else:
+            if code in self._session_errors:
+                self._session_errors.remove(code)
+            if msg in self._session_feedback:
+                self._session_feedback.remove(msg)
+        self._sync_rep_counters()
+
+    def _apply_knee_width(self) -> None:
+        """Knees caving in, against the user's own reps (squat_knee_width)."""
+        try:
+            deltas = spread_deltas(self.rep_history, self._side_samples, self.fps)
+            issues = knee_width_issues(self.rep_history, self._side_samples, self.fps)
+        except (KeyError, TypeError, ValueError):
+            return
+        msg = ERROR_MESSAGES["knee_valgus"]
+        # A live "knees in" on a rep whose knees were at least as wide apart
+        # as usual is a measuring slip (seen in a hard-condition video).
+        for pos, delta in deltas.items():
+            rep = self.rep_history[pos]
+            errors = rep.get("errors") or []
+            if delta >= 0.0 and "knee_valgus" in errors and pos not in issues:
+                errors.remove("knee_valgus")
+                if msg in rep.get("feedback", []):
+                    rep["feedback"].remove(msg)
+                if (
+                    not rep.get("valid")
+                    and rep.get("depth_status") == "good_depth"
+                    and not set(errors) & _REP_FAILING_ERRORS
+                ):
+                    rep["valid"] = True
+        if not any("knee_valgus" in (r.get("errors") or ()) for r in self.rep_history):
+            if "knee_valgus" in self._session_errors:
+                self._session_errors.remove("knee_valgus")
+            if msg in self._session_feedback:
+                self._session_feedback.remove(msg)
+        if not issues:
+            self._sync_rep_counters()
+            return
+        for pos, code in issues.items():
+            rep = self.rep_history[pos]
+            errors = rep.setdefault("errors", [])
+            if code in errors:
+                continue
+            errors.insert(0, code)
+            if msg not in rep.setdefault("feedback", []):
+                rep["feedback"].insert(0, msg)
+            # Like the live check: caved-in knees do not count the rep.
+            rep["valid"] = False
+        self._unique_append(self._session_errors, "knee_valgus")
+        if msg not in self._session_feedback:
+            self._session_feedback.append(msg)
+        self._sync_rep_counters()
+
+    def _recover_shallow_attempts(self) -> None:
+        """Adds knee bends the live counter missed as invalid, shallow reps."""
+        try:
+            found = find_shallow_attempts(
+                self._knee_trace,
+                self.rep_history,
+                self.fps,
+                lambda tracking: knee_tracking_errors(tracking, 0.0),
+                KNEE_TRACKING_CONFIRM_FRAMES,
+            )
+        except (KeyError, TypeError, ValueError):
+            return
+        if not found:
+            return
+        for item in found:
+            errors = list(item["form_errors"])
+            for code in ("insufficient_depth", "knee_angle_insufficient"):
+                if code not in errors:
+                    errors.append(code)
+            feedback: list[str] = []
+            for code in errors:
+                msg = ERROR_MESSAGES.get(code)
+                if msg and msg not in feedback:
+                    feedback.append(msg)
+            start, end = item["start_frame"], item["end_frame"]
+            duration = (end - start + 1) / self.fps if self.fps > 0 else 0.0
+            self.rep_history.append(
+                {
+                    "rep_index": 0,
+                    "start_frame": start,
+                    "bottom_frame": item["bottom_frame"],
+                    "end_frame": end,
+                    "min_knee_angle": round(item["min_knee"], 2),
+                    "return_knee_angle": None,
+                    "valid": False,
+                    "errors": errors,
+                    "feedback": feedback,
+                    "too_deep_angle": self.too_deep_knee_angle,
+                    "duration_seconds": round(duration, 3),
+                    "depth_status": "too_shallow",
+                    "depth_score": None,
+                    "min_hip_angle": None,
+                    "metric_min_knee_angle": None,
+                    "max_torso_lean": None,
+                    "start_knee_angle": None,
+                    "completed_full_cycle": False,
+                    # Found after the video, not by the live counter.
+                    "recovered_shallow_attempt": True,
+                }
+            )
+            for code in errors:
+                self._unique_append(self._session_errors, code)
+            for msg in feedback:
+                if msg not in self._session_feedback:
+                    self._session_feedback.append(msg)
+        self.rep_history.sort(key=lambda r: r.get("start_frame") or 0)
+        for number, rep in enumerate(self.rep_history, start=1):
+            rep["rep_index"] = number
+        self._sync_rep_counters()
 
     def record_side_sample(
         self,
@@ -1579,6 +1738,13 @@ class SquatAnalyzer:
             self._session_max_knee = float(smoothed)
         if self._session_min_knee is None or smoothed < self._session_min_knee:
             self._session_min_knee = float(smoothed)
+        self._knee_trace.append(
+            (
+                self.frame_index,
+                float(smoothed),
+                knee_angles.get("frontal_tracking") if isinstance(knee_angles, dict) else None,
+            )
+        )
 
         conf = float(pose_confidence) if pose_confidence is not None else 1.0
         reliable = self._is_frame_reliable(pose_confidence)

@@ -1,6 +1,10 @@
 # Pinned to versions checked with `pip-audit` (no known vulnerabilities).
 # Re-run `pip-audit -r requirements.txt` before upgrading.
 fastapi==0.159.1
+# FastAPI's built-in telemetry calls the old opentelemetry._logs.get_logger;
+# 1.46.0 changed it and every request returned 500. Keep below 1.46 until
+# FastAPI supports it.
+opentelemetry-api==1.45.3
 uvicorn==0.54.0
 python-multipart==0.0.32
 sqlalchemy==2.1.6
