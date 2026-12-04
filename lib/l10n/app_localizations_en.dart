@@ -1016,8 +1016,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String resultValidRepsNote(int valid, int total) {
-    return '$valid of $total reps were completed with good form.';
+    return '$valid of $total reps counted.';
   }
+
+  @override
+  String resultFormNoteReps(int count) {
+    return '$count of them still count, but your form was off.';
+  }
+
+  @override
+  String get issueFormNote => 'The rep still counts, but your form was off.';
 
   @override
   String get resultSummaryClean => 'No clear form issues found. Great work!';

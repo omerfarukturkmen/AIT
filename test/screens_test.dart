@@ -239,6 +239,46 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('result page marks issues on counted reps as form notes', (
+    tester,
+  ) async {
+    setScreenSize(tester, _sizes['phone']!);
+    final base = sampleResult(issues: const ['insufficient_depth', 'too_fast']);
+    final result = AnalysisResult(
+      id: base.id,
+      createdAt: base.createdAt,
+      exercise: base.exercise,
+      score: base.score,
+      repetitionCount: 5,
+      validReps: 4,
+      invalidReps: 1,
+      confidencePercent: base.confidencePercent,
+      durationSeconds: base.durationSeconds,
+      minKneeAngle: base.minKneeAngle,
+      averageMinKneeAngle: base.averageMinKneeAngle,
+      kneeRangeOfMotion: base.kneeRangeOfMotion,
+      issueCodes: const ['insufficient_depth', 'too_fast'],
+      issueReps: const {
+        'insufficient_depth': [1],
+        'too_fast': [4],
+      },
+      invalidRepNumbers: const [1],
+      validRepsWithIssues: 1,
+    );
+    await tester.pumpWidget(wrapApp(ResultPage(result: result)));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        '${trL10n.resultValidRepsNote(4, 5)} ${trL10n.resultFormNoteReps(1)}',
+      ),
+      findsOneWidget,
+    );
+    // Only the too-fast card (rep 4 still counted) carries the note.
+    expect(find.byKey(const Key('issue_form_note')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('result page names the reps an issue happened on', (
     tester,
   ) async {

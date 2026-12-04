@@ -37,6 +37,13 @@ class AnalysisResult {
   /// Empty for older results and for a plank (one hold, not reps).
   final Map<String, List<int>> issueReps;
 
+  /// Reps (1-based) that did not count, e.g. a shallow squat. Issues on the
+  /// other reps are form notes: the rep counted but the form was off.
+  final List<int> invalidRepNumbers;
+
+  /// Reps that counted but still had a form issue (e.g. too fast).
+  final int validRepsWithIssues;
+
   const AnalysisResult({
     required this.id,
     required this.createdAt,
@@ -56,6 +63,8 @@ class AnalysisResult {
     required this.issueCodes,
     this.warningCodes = const [],
     this.issueReps = const {},
+    this.invalidRepNumbers = const [],
+    this.validRepsWithIssues = 0,
   });
 
   /// False when no repetition was finished (for a plank: no hold was found):
@@ -92,7 +101,28 @@ class AnalysisResult {
       issueCodes: response.errors.map(canonicalIssueCode).toSet().toList(),
       warningCodes: response.warningCodes.toSet().toList(),
       issueReps: exercise.isTimedHold ? const {} : _issueReps(response),
+      invalidRepNumbers: exercise.isTimedHold
+          ? const []
+          : [
+              for (final (i, rep) in response.repHistory.indexed)
+                if (rep['valid'] == false) _repNumber(rep, i),
+            ],
+      validRepsWithIssues: exercise.isTimedHold
+          ? 0
+          : response.repHistory
+                .where((rep) => rep['valid'] == true && _hasErrors(rep))
+                .length,
     );
+  }
+
+  static int _repNumber(Map<String, dynamic> rep, int index) {
+    final number = rep['rep_index'] ?? rep['rep'];
+    return number is num ? number.toInt() : index + 1;
+  }
+
+  static bool _hasErrors(Map<String, dynamic> rep) {
+    final errors = rep['errors'];
+    return errors is List && errors.isNotEmpty;
   }
 
   /// Rep numbers per issue: the server's `issue_reps` when present,

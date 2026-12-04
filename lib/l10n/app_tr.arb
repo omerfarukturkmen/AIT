@@ -430,7 +430,7 @@
   "resultHoldTime": "Tutma süresi",
   "resultDuration": "Süre",
   "resultConfidence": "Algılama",
-  "resultValidRepsNote": "{total} tekrarın {valid} tanesi doğru formda tamamlandı.",
+  "resultValidRepsNote": "{total} tekrarın {valid} tanesi geçerli sayıldı.",
   "@resultValidRepsNote": {
     "placeholders": {
       "valid": {
@@ -441,6 +441,15 @@
       }
     }
   },
+  "resultFormNoteReps": "Bunların {count} tanesi geçersiz değil, ancak formun hatalıydı.",
+  "@resultFormNoteReps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "issueFormNote": "Tekrar geçerli sayıldı ama formun hatalıydı.",
   "resultSummaryClean": "Belirgin bir form hatası bulunmadı. Harika iş!",
   "resultSummaryIssues": "{count, plural, =1{Düzeltmen gereken 1 nokta var.} other{Düzeltmen gereken {count} nokta var.}}",
   "@resultSummaryIssues": {

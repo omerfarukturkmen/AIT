@@ -1901,8 +1901,20 @@ abstract class AppLocalizations {
   /// No description provided for @resultValidRepsNote.
   ///
   /// In tr, this message translates to:
-  /// **'{total} tekrarın {valid} tanesi doğru formda tamamlandı.'**
+  /// **'{total} tekrarın {valid} tanesi geçerli sayıldı.'**
   String resultValidRepsNote(int valid, int total);
+
+  /// No description provided for @resultFormNoteReps.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bunların {count} tanesi geçersiz değil, ancak formun hatalıydı.'**
+  String resultFormNoteReps(int count);
+
+  /// No description provided for @issueFormNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar geçerli sayıldı ama formun hatalıydı.'**
+  String get issueFormNote;
 
   /// No description provided for @resultSummaryClean.
   ///
