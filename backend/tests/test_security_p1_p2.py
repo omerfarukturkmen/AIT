@@ -32,6 +32,7 @@ PASSWORD = "guclu1234"
 def client(monkeypatch):
     db = SessionLocal()
     for table in (
+        models.UserState,
         models.AnalysisResult,
         models.Video,
         models.AuthSession,

@@ -18,6 +18,7 @@ from account_recovery import router as account_router
 from auth import get_current_user, router as auth_router
 from rate_limit import RateLimitExceeded, RateLimiter, client_ip
 from social_auth import router as social_router
+from user_state import router as user_state_router
 import ai_analyzer
 import analysis_jobs
 import json
@@ -91,6 +92,7 @@ app = FastAPI(
 app.include_router(auth_router)
 app.include_router(account_router)
 app.include_router(social_router)
+app.include_router(user_state_router)
 
 GENERIC_ERROR = "Beklenmeyen bir hata oluştu. Lütfen tekrar dene."
 
@@ -543,6 +545,7 @@ def delete_account(current_user: models.User = Depends(get_current_user)):
             models.AuthSession,
             models.OneTimeCode,
             models.SocialIdentity,
+            models.UserState,
         ):
             db.query(table).filter(table.user_id == current_user.id).delete()
         db.query(models.User).filter(models.User.id == current_user.id).delete()
