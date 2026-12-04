@@ -227,14 +227,21 @@ class _LanguageToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final current = AppSettingsStore.settings.value.languageCode;
-    final next = current == 'tr' ? 'en' : 'tr';
-    return TextButton(
-      onPressed: () => AppSettingsStore.setLanguage(next),
-      child: Text(
-        next.toUpperCase(),
-        semanticsLabel: next == 'tr' ? 'Türkçe' : 'English',
-      ),
+    // Listens to the setting so the label flips after each tap (a const
+    // widget is not rebuilt by the language change on its own).
+    return ValueListenableBuilder<AppSettings>(
+      valueListenable: AppSettingsStore.settings,
+      builder: (context, settings, _) {
+        final next = settings.languageCode == 'tr' ? 'en' : 'tr';
+        return TextButton(
+          key: const Key('language_toggle'),
+          onPressed: () => AppSettingsStore.setLanguage(next),
+          child: Text(
+            next.toUpperCase(),
+            semanticsLabel: next == 'tr' ? 'Türkçe' : 'English',
+          ),
+        );
+      },
     );
   }
 }

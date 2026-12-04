@@ -477,4 +477,27 @@ void main() {
     expect(find.text(trL10n.onboardingCaptureTitle), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('onboarding language toggle switches back and forth', (
+    tester,
+  ) async {
+    setScreenSize(tester, _sizes['phone']!);
+    AppSettingsStore.settings.value = AppSettingsStore.settings.value
+        .copyWith(languageCode: 'tr');
+    await tester.pumpWidget(wrapApp(const OnboardingPage()));
+    await tester.pumpAndSettle();
+    final toggle = find.byKey(const Key('language_toggle'));
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(AppSettingsStore.settings.value.languageCode, 'en');
+    expect(
+      find.descendant(of: toggle, matching: find.text('TR')),
+      findsOneWidget,
+    );
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(AppSettingsStore.settings.value.languageCode, 'tr');
+  });
 }

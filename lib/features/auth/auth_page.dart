@@ -222,13 +222,20 @@ class _LanguageButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final next = AppSettingsStore.settings.value.languageCode == 'tr'
-        ? 'en'
-        : 'tr';
-    return TextButton.icon(
-      onPressed: () => AppSettingsStore.setLanguage(next),
-      icon: const Icon(Icons.language_rounded, size: 18),
-      label: Text(next.toUpperCase()),
+    // Listens to the setting: this const widget is otherwise not rebuilt
+    // when the language changes, so it kept offering the same language and
+    // a second tap could not switch back.
+    return ValueListenableBuilder<AppSettings>(
+      valueListenable: AppSettingsStore.settings,
+      builder: (context, settings, _) {
+        final next = settings.languageCode == 'tr' ? 'en' : 'tr';
+        return TextButton.icon(
+          key: const Key('language_button'),
+          onPressed: () => AppSettingsStore.setLanguage(next),
+          icon: const Icon(Icons.language_rounded, size: 18),
+          label: Text(next.toUpperCase()),
+        );
+      },
     );
   }
 }
