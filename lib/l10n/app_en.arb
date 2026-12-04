@@ -342,6 +342,7 @@
   "setsEmptySlot": "No video yet",
   "setsChooseVideo": "Choose video",
   "setsRemove": "Remove video",
+  "setsPreparing": "Preparing video {percent}%",
   "setsAnalyze": "{count, plural, =0{Add a set first} =1{Analyze 1 set} other{Analyze {count} sets}}",
   "homeCaptureTip": "For best results, keep your whole body in frame and the room well lit.",
   "homeSummary": "Summary",
