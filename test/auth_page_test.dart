@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/state/app_settings_store.dart';
 import 'package:flutter_application_1/core/state/auth_store.dart';
 import 'package:flutter_application_1/features/auth/auth_page.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -231,4 +232,21 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('language button switches back and forth', (tester) async {
+    AppSettingsStore.settings.value = AppSettingsStore.settings.value
+        .copyWith(languageCode: 'tr');
+    await _pumpAuthPage(tester);
+    final button = find.byKey(const Key('language_button'));
+
+    expect(find.descendant(of: button, matching: find.text('EN')), findsOneWidget);
+    await _tapVisible(tester, button);
+    expect(AppSettingsStore.settings.value.languageCode, 'en');
+    expect(find.descendant(of: button, matching: find.text('TR')), findsOneWidget);
+
+    // The second tap used to set English again.
+    await _tapVisible(tester, button);
+    expect(AppSettingsStore.settings.value.languageCode, 'tr');
+    expect(find.descendant(of: button, matching: find.text('EN')), findsOneWidget);
+  });
 }
