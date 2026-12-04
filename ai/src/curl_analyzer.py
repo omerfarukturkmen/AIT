@@ -45,6 +45,12 @@ SWING_WINDOW_S = 0.17
 SESSION_REFERENCE_MIN_REPS = 3
 # Relative limits (vs the user's median rep in the same video)
 REL_PARTIAL_DEG = 22.0
+# From the front the forearm points at the camera at the top of every curl,
+# so the elbow angle reads ~0-10 deg whether the dumbbell reached the
+# shoulder or stopped at elbow height. How high the wrist rose above the
+# elbow (in upper-arm lengths) still shows it. Labeled videos: half reps
+# 0.30-0.89 below the user's usual, other reps at most 0.19 below.
+REL_PARTIAL_LIFT = 0.25
 REL_FAST_RATIO = 0.65
 REL_SWING_LEAN_DEG = 15.0
 REL_SWING_SHOULDER = 0.18
@@ -96,6 +102,7 @@ def calculate_curl_metrics(
 ) -> dict[str, Any]:
     elbows: dict[str, float] = {}
     upper_arms: list[float] = []
+    lifts: list[float] = []
     for side, (sh_i, el_i, wr_i, hp_i) in _ARMS.items():
         sh = point(landmarks, sh_i, width, height)
         el = point(landmarks, el_i, width, height)
@@ -105,6 +112,9 @@ def calculate_curl_metrics(
             a = angle_deg(sh, el, wr)
             if a is not None:
                 elbows[side] = a
+            upper_arm_len = math.hypot(sh[0] - el[0], sh[1] - el[1])
+            if upper_arm_len > 1e-6:
+                lifts.append((el[1] - wr[1]) / upper_arm_len)
         if sh and el and hp and min(sh[2], el[2], hp[2]) >= MIN_VISIBILITY:
             a = angle_deg(hp, sh, el)
             if a is not None:
@@ -133,6 +143,8 @@ def calculate_curl_metrics(
         "elbow_right": elbows.get("right"),
         "elbow": sum(elbows.values()) / len(elbows),
         "upper_arm": max(upper_arms) if upper_arms else None,
+        # Wrist height above the elbow, in upper-arm lengths.
+        "wrist_lift": sum(lifts) / len(lifts) if lifts else None,
         "torso_lean": torso_lean,
         "shoulder_height": shoulder_height,
     }
@@ -198,6 +210,7 @@ class CurlAnalyzer(RecordedExerciseAnalyzer):
                 "lean_range": _value_range([finite(r.get("torso_lean")) for r in usable[ws:we]]),
                 "shoulder_range": _value_range([finite(r.get("shoulder_height")) for r in usable[ws:we]]),
                 "upper_arm": median(finite(r.get("upper_arm")) for r in usable[s:e + 1]),
+                "wrist_lift": _max_or_none(finite(r.get("wrist_lift")) for r in usable[s:e + 1]),
             })
         if not reps:
             return
@@ -207,11 +220,17 @@ class CurlAnalyzer(RecordedExerciseAnalyzer):
         ref_lean = median(r["lean_range"] for r in reps)
         ref_shoulder = median(r["shoulder_range"] for r in reps)
         ref_arm = median(r["upper_arm"] for r in reps)
+        ref_lift = median(r["wrist_lift"] for r in reps)
 
         for rep in reps:
             issues: list[str] = []
+            lift = rep["wrist_lift"]
             partial = rep["min_elbow"] >= ABS_PARTIAL_DEG or (
-                relative and rep["min_elbow"] - ref_min >= REL_PARTIAL_DEG
+                relative and (
+                    rep["min_elbow"] - ref_min >= REL_PARTIAL_DEG
+                    or (lift is not None and ref_lift is not None
+                        and ref_lift - lift >= REL_PARTIAL_LIFT)
+                )
             )
             if partial:
                 issues.append(ISSUE_PARTIAL)
@@ -258,6 +277,7 @@ class CurlAnalyzer(RecordedExerciseAnalyzer):
                 "torso_lean_range": _round(rep["lean_range"], 1),
                 "shoulder_height_range": _round(rep["shoulder_range"], 3),
                 "upper_arm_angle": _round(rep["upper_arm"], 1),
+                "wrist_lift": _round(rep["wrist_lift"], 2),
                 "valid": not any(c in REP_INVALIDATING_ISSUES for c in errors),
                 "errors": errors,
             })
@@ -279,6 +299,11 @@ class CurlAnalyzer(RecordedExerciseAnalyzer):
             stability += 100.0 - (50.0 if ISSUE_SWING in errs else 0.0) - (40.0 if ISSUE_ELBOW_DRIFT in errs else 0.0)
             tempo += 50.0 if ISSUE_FAST in errs else 100.0
         return {"range_of_motion": rom / n, "stability": stability / n, "tempo": tempo / n}
+
+
+def _max_or_none(values) -> float | None:
+    vals = [v for v in values if v is not None]
+    return max(vals) if vals else None
 
 
 def _round(value: float | None, digits: int) -> float | None:

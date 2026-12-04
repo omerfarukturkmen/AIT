@@ -27,7 +27,14 @@ from src.result_writer import build_result  # noqa: E402
 FPS = 30.0
 
 
-def _frame(elbow: float, *, lean: float = 0.0, arm: float = 15.0, shoulder: float = 2.6) -> dict:
+def _frame(
+    elbow: float,
+    *,
+    lean: float = 0.0,
+    arm: float = 15.0,
+    shoulder: float = 2.6,
+    lift: float | None = None,
+) -> dict:
     return {
         "valid": True,
         "side": "both",
@@ -35,6 +42,7 @@ def _frame(elbow: float, *, lean: float = 0.0, arm: float = 15.0, shoulder: floa
         "upper_arm": arm,
         "torso_lean": lean,
         "shoulder_height": shoulder,
+        "wrist_lift": lift,
     }
 
 
@@ -50,12 +58,18 @@ def _rep(
     seconds: float = 1.4,
     swing: float = 0.0,
     arm: float = 15.0,
+    lift: float | None = None,
 ) -> None:
     n = int(seconds * FPS)
     for i in range(n):
         phase = math.sin(math.pi * i / (n - 1))  # 0 -> 1 -> 0
         a.analyze_frame(
-            _frame(175.0 - (175.0 - bottom) * phase, lean=swing * phase, arm=15.0 + (arm - 15.0) * phase)
+            _frame(
+                175.0 - (175.0 - bottom) * phase,
+                lean=swing * phase,
+                arm=15.0 + (arm - 15.0) * phase,
+                lift=None if lift is None else -1.0 + (lift + 1.0) * phase,
+            )
         )
     _rest(a)
 
@@ -84,6 +98,28 @@ def test_partial_rep_against_own_reps_is_flagged_and_invalid():
     a = _session({}, {"bottom": 90.0}, {}, {}, {})
     assert _errors(a) == [[], [ISSUE_PARTIAL], [], [], []]
     assert a.get_result()["valid_reps"] == 4
+
+
+def test_front_camera_half_rep_is_found_from_the_wrist_height():
+    # From the front the elbow reads ~5 deg at the top of every rep, half or
+    # full; the wrist of the half rep stays near elbow height.
+    full = {"bottom": 5.0, "lift": 0.8}
+    a = _session(full, {"bottom": 5.0, "lift": 0.3}, full, full, full)
+    assert _errors(a) == [[], [ISSUE_PARTIAL], [], [], []]
+    assert a.get_result()["rep_history"][1]["wrist_lift"] == 0.3
+
+
+def test_small_wrist_height_differences_are_fine():
+    a = _session(*[{"bottom": 5.0, "lift": v} for v in (0.8, 0.65, 0.75, 0.9, 0.7)])
+    assert _errors(a) == [[]] * 5
+
+
+def test_wrist_lift_is_measured_from_landmarks():
+    # Upper arm 0.15 long; a 45 deg elbow puts the wrist ~0.71 arm above it.
+    bent = calculate_curl_metrics(_arm_pose(45.0), 1000, 1000)
+    straight = calculate_curl_metrics(_arm_pose(180.0), 1000, 1000)
+    assert abs(bent["wrist_lift"] - math.cos(math.radians(45.0))) < 1e-6
+    assert abs(straight["wrist_lift"] + 1.0) < 1e-6
 
 
 def test_side_camera_bend_shared_by_all_reps_is_a_full_rep():
