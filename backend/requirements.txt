@@ -6,6 +6,10 @@ fastapi==0.159.1
 # FastAPI supports it.
 opentelemetry-api==1.45.3
 uvicorn==0.54.0
+# FastAPI's telemetry calls OpenTelemetry; opentelemetry-api 1.46.0 changed
+# get_logger() and every error response failed in tests. Keep 1.45.3 until
+# FastAPI supports the new signature.
+opentelemetry-api==1.45.3
 python-multipart==0.0.32
 sqlalchemy==2.1.6
 alembic==1.20.1
