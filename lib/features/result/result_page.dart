@@ -4,14 +4,18 @@ import 'package:intl/intl.dart';
 import '../../app.dart';
 import '../../core/state/navigation_store.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/api_service.dart';
 import '../../data/exercise_catalog.dart';
 import '../../l10n/analysis_messages.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/form_issues.dart';
 import '../../models/analysis_result_model.dart';
+import '../../models/pose_track.dart';
+import '../../models/set_video.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/common.dart';
 import '../../widgets/page_scaffold.dart';
+import 'replay/pose_replay.dart';
 
 String scoreLabel(AppLocalizations l10n, int score) {
   if (score >= 90) return l10n.scoreExcellent;
@@ -20,23 +24,86 @@ String scoreLabel(AppLocalizations l10n, int score) {
   return l10n.scoreNeedsWork;
 }
 
-class ResultPage extends StatelessWidget {
+class ResultPage extends StatefulWidget {
   final AnalysisResult result;
 
-  const ResultPage({super.key, required this.result});
+  /// The analyzed video while it is still in memory (just analyzed): the
+  /// replay plays it under the skeleton. Without it (history) the skeleton
+  /// is shown on its own.
+  final SetVideo? video;
+
+  const ResultPage({super.key, required this.result, this.video});
+
+  @override
+  State<ResultPage> createState() => _ResultPageState();
+}
+
+class _ResultPageState extends State<ResultPage> {
+  final PoseReplayController _replay = PoseReplayController();
+  final GlobalKey _replayKey = GlobalKey();
+  PoseTrack? _track;
+  bool _trackLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final id = widget.result.id;
+    if (widget.result.hasPoseTrack && id != null) {
+      _trackLoading = true;
+      ApiService.fetchPoseTrack(id).then((track) {
+        if (!mounted) return;
+        setState(() {
+          _track = track;
+          _trackLoading = false;
+        });
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _replay.dispose();
+    super.dispose();
+  }
+
+  /// Issue codes the replay can show (a rep or plank moment has them).
+  Set<String> get _watchableCodes {
+    final track = _track;
+    if (track == null) return const {};
+    return {
+      for (final rep in track.reps) ...rep.errors,
+      for (final event in track.events) event.code,
+    };
+  }
+
+  void _watchIssue(String code) {
+    _replay.playIssue(code);
+    final target = _replayKey.currentContext;
+    if (target != null) {
+      Scrollable.ensureVisible(
+        target,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final result = widget.result;
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final date = DateFormat.yMMMd(locale).add_Hm().format(result.createdAt);
     final issues = [
       for (final code in result.issueCodes)
         (
+          code: code,
           issue: formIssue(l10n, code),
           reps: result.issueReps[code] ?? const <int>[],
         ),
     ];
+    final watchable = _watchableCodes;
+    final track = _track;
     final warnings = [
       for (final code in result.warningCodes) ?analysisWarningText(l10n, code),
     ];
@@ -129,6 +196,32 @@ class ResultPage extends StatelessWidget {
                         style: context.text.bodySmall,
                       ),
                     ],
+                    if (_trackLoading || track != null) ...[
+                      SectionHeader(title: l10n.replayTitle),
+                      if (track != null)
+                        PoseReplay(
+                          key: _replayKey,
+                          track: track,
+                          video: widget.video,
+                          controller: _replay,
+                        )
+                      else
+                        const AppCard(
+                          child: SizedBox(
+                            height: 120,
+                            child: Center(child: CircularProgressIndicator()),
+                          ),
+                        ),
+                      if (track != null) ...[
+                        const SizedBox(height: Gap.xs),
+                        Text(
+                          widget.video == null
+                              ? l10n.replayHintSkeletonOnly
+                              : l10n.replayHint,
+                          style: context.text.bodySmall,
+                        ),
+                      ],
+                    ],
                     if (warnings.isNotEmpty) ...[
                       SectionHeader(title: l10n.warningTitle),
                       _WarningsCard(warnings: warnings),
@@ -196,6 +289,9 @@ class ResultPage extends StatelessWidget {
                           formNote:
                               item.reps.isNotEmpty &&
                               !item.reps.any(result.invalidRepNumbers.contains),
+                          onWatch: watchable.contains(item.code)
+                              ? () => _watchIssue(item.code)
+                              : null,
                         ),
                         const SizedBox(height: Gap.sm),
                       ],
@@ -379,15 +475,20 @@ class _IssueCard extends StatelessWidget {
   /// was off.
   final bool formNote;
 
+  /// Plays the moment in the replay; null when it cannot be shown.
+  final VoidCallback? onWatch;
+
   const _IssueCard({
     required this.issue,
     this.reps = const [],
     this.formNote = false,
+    this.onWatch,
   });
 
   @override
   Widget build(BuildContext context) {
     return AppCard(
+      onTap: onWatch,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -432,6 +533,15 @@ class _IssueCard extends StatelessWidget {
               ],
             ),
           ),
+          if (onWatch != null) ...[
+            const SizedBox(width: Gap.sm),
+            Icon(
+              Icons.play_circle_outline_rounded,
+              key: const Key('issue_watch'),
+              color: context.colors.primary,
+              semanticLabel: context.l10n.replayWatch,
+            ),
+          ],
         ],
       ),
     );

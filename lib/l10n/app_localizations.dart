@@ -2006,6 +2006,72 @@ abstract class AppLocalizations {
   /// **'Tekrar geçerli sayıldı ama formun hatalıydı.'**
   String get issueFormNote;
 
+  /// No description provided for @replayTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Analizi izle'**
+  String get replayTitle;
+
+  /// No description provided for @replayHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'İskelet, formunun bozulduğu anlarda kırmızıya döner. Bir tekrara dokunup ağır çekimde izle.'**
+  String get replayHint;
+
+  /// No description provided for @replayHintSkeletonOnly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video bu cihazda değil; hareketini iskelet olarak izliyorsun. Bir tekrara dokunup ağır çekimde izle.'**
+  String get replayHintSkeletonOnly;
+
+  /// No description provided for @replayRepCounter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar {done}/{total}'**
+  String replayRepCounter(int done, int total);
+
+  /// No description provided for @replayRepIssue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar {rep} · {issue}'**
+  String replayRepIssue(int rep, String issue);
+
+  /// No description provided for @replayRepTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'{number}. tekrarı ağır çekimde izle'**
+  String replayRepTooltip(int number);
+
+  /// No description provided for @replayWorstMoment.
+  ///
+  /// In tr, this message translates to:
+  /// **'En kötü an'**
+  String get replayWorstMoment;
+
+  /// No description provided for @replaySkeleton.
+  ///
+  /// In tr, this message translates to:
+  /// **'İskeleti göster / gizle'**
+  String get replaySkeleton;
+
+  /// No description provided for @replayPlay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oynat'**
+  String get replayPlay;
+
+  /// No description provided for @replayPause.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duraklat'**
+  String get replayPause;
+
+  /// No description provided for @replayWatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu anı izle'**
+  String get replayWatch;
+
   /// No description provided for @resultSummaryClean.
   ///
   /// In tr, this message translates to:

@@ -515,7 +515,24 @@ def run_video_analysis(
         write_json=write_json,
     )
     result["metrics"]["motion"] = session.motion_profile.summary()
+    result["pose_track"] = _build_pose_track(session, result)
     return result
+
+
+def _build_pose_track(session: AnalysisSession, result: dict[str, Any]) -> dict[str, Any] | None:
+    """Joint samples + rep times for the app's skeleton replay (optional)."""
+    track = session.pose_track
+    if track is None:
+        return None
+    try:
+        domain = result.get("domain_result") or {}
+        return track.build(
+            domain.get("rep_history"),
+            plank_events=domain.get("plank_events"),
+        )
+    except Exception:
+        logger.exception("pose track could not be built")
+        return None
 
 
 def analyze_video(

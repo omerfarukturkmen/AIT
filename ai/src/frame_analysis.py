@@ -24,6 +24,7 @@ from exercise_registry import (
 )
 from frame_sampling import TARGET_PROCESSING_FPS, calculate_frame_step
 from pose_detector import PoseDetector, PoseDetectionResult
+from pose_track import PoseTrack
 from pose_schema import POSE_CONNECTIONS, PoseLandmark
 from visibility_utils import evaluate_exercise_landmark_visibility
 
@@ -199,6 +200,8 @@ class AnalysisSession:
     # Body axis and joint ranges, to tell whether the video shows the
     # picked exercise (see exercise_check).
     motion_profile: MotionProfile = field(default_factory=MotionProfile)
+    # Joint samples for the app's skeleton replay (None: not collected).
+    pose_track: PoseTrack | None = None
 
 
 def create_analysis_session(
@@ -240,7 +243,32 @@ def create_analysis_session(
         frame_step=step,
         show_preview=bool(show_preview),
         registry_resolve_count=1,
+        pose_track=PoseTrack(exercise_key),
     )
+
+
+def _record_pose(
+    session: AnalysisSession,
+    timestamp_ms: float,
+    landmarks: Any,
+    world_landmarks: Any,
+    width: int,
+    height: int,
+) -> None:
+    """Feeds the replay track; never disturbs the analysis."""
+    track = session.pose_track
+    if track is None:
+        return
+    try:
+        track.add(timestamp_ms, landmarks, world_landmarks, width, height)
+        # Squat / push-up store reps as analyzer frame numbers.
+        analyzer = session.analyzer
+        counter = getattr(analyzer, "frame_index", None)
+        if counter is None:
+            counter = getattr(analyzer, "frame_count", None)
+        track.note_counter(counter, timestamp_ms)
+    except Exception:  # pragma: no cover - replay data is optional
+        session.pose_track = None
 
 
 def _soft_no_pose_result(frame_index: int) -> dict[str, Any]:
@@ -387,6 +415,7 @@ def analyze_frame(
             last_analysis=session.last_analysis,
             world_landmarks=detection.world_landmarks,
         )
+        _record_pose(session, timestamp_ms, plm, detection.world_landmarks, w, h)
         side = frame_out.get("selected_side")
         if side:
             key = str(side)

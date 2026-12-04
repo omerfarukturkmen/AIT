@@ -660,3 +660,66 @@ def test_account_deletion_removes_social_links_and_codes(client, providers):
     assert db.query(models.SocialIdentity).count() == 0
     assert db.query(models.OneTimeCode).count() == 0
     db.close()
+
+
+# --- Skeleton replay --------------------------------------------------------
+
+POSE_TRACK = {
+    "v": 1, "w": 720, "h": 1280, "joints": ["nose"], "t": [0, 66], "p": [[500, 200], [501, 201]],
+    "metric": None, "hold": False,
+    "reps": [{"n": 1, "start": 0, "end": 66, "bottom": 33, "valid": False,
+              "errors": ["insufficient_depth"], "parts": ["legs"]}],
+    "events": [], "highlight": {"t": 33, "rep": 1, "code": "insufficient_depth"},
+}
+
+
+def test_pose_track_is_saved_beside_the_analysis_and_served(client, monkeypatch):
+    def with_track(path, exercise_type, **kwargs):
+        return {**_fake_analysis(path, exercise_type), "pose_track": dict(POSE_TRACK)}
+
+    queued = []
+    monkeypatch.setattr(analysis_jobs, "submit", queued.append)
+    monkeypatch.setattr(ai_analyzer, "analyze_video", with_track)
+    _, alice = _signup(client, "alice@example.com")
+    _, bob = _signup(client, "bob@example.com")
+    analysis_id = _upload(client, alice).json()["data"]["analysis_id"]
+
+    assert client.get(f"/analysis/{analysis_id}/pose", headers=alice).status_code == 404
+    analysis_jobs.run_analysis(queued.pop())
+
+    done = client.get(f"/analysis/{analysis_id}", headers=alice).json()
+    assert done["data"]["pose_track"] is True
+    assert "pose_track" not in str(done["data"].get("details", ""))
+    pose = client.get(f"/analysis/{analysis_id}/pose", headers=alice)
+    assert pose.status_code == 200
+    assert pose.json()["reps"][0]["parts"] == ["legs"]
+    # Someone else's analysis does not exist for them.
+    assert client.get(f"/analysis/{analysis_id}/pose", headers=bob).status_code == 404
+
+    video_id = done["data"]["video_id"]
+    assert client.delete(f"/videos/{video_id}", headers=alice).status_code == 200
+    assert not os.path.exists(analysis_jobs.pose_path(analysis_id))
+
+
+def test_analysis_without_track_says_so(client, monkeypatch):
+    queued = []
+    monkeypatch.setattr(analysis_jobs, "submit", queued.append)
+    _, alice = _signup(client, "alice@example.com")
+    analysis_id = _upload(client, alice).json()["data"]["analysis_id"]
+    analysis_jobs.run_analysis(queued.pop())
+
+    done = client.get(f"/analysis/{analysis_id}", headers=alice).json()
+    assert done["data"]["pose_track"] is False
+    assert client.get(f"/analysis/{analysis_id}/pose", headers=alice).status_code == 404
+
+
+def test_pose_track_codes_match_the_codes_the_app_gets():
+    track = {
+        "reps": [{"errors": ["squat_depth_reach", "knee_angle_insufficient", "too_fast"]}],
+        "events": [{"code": "squat_depth_reach"}],
+        "highlight": {"t": 1, "rep": 1, "code": "knee_angle_insufficient"},
+    }
+    out = ai_analyzer._canonical_pose_track(track)
+    assert out["reps"][0]["errors"] == ["insufficient_depth", "too_fast"]
+    assert out["events"][0]["code"] == "insufficient_depth"
+    assert out["highlight"]["code"] == "insufficient_depth"

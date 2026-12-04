@@ -8,6 +8,7 @@ import '../core/api_config.dart';
 import '../core/app_exception.dart';
 import '../core/state/auth_store.dart';
 import '../models/analysis_result_model.dart';
+import '../models/pose_track.dart';
 import 'exercise_catalog.dart';
 import 'upload/progress_upload.dart';
 
@@ -187,5 +188,23 @@ class ApiService {
         if (item['result'] is Map<String, dynamic>)
           AnalysisResult.fromPayload(item['result'] as Map<String, dynamic>),
     ];
+  }
+
+  /// Joint positions for the skeleton replay, or null when the analysis
+  /// has none (older analyses) or it cannot be loaded; the replay is
+  /// optional, so this never throws.
+  static Future<PoseTrack?> fetchPoseTrack(int analysisId) async {
+    try {
+      final response = await _send(
+        http.get(
+          Uri.parse('${ApiConfig.baseUrl}/analysis/$analysisId/pose'),
+          headers: authHeaders(),
+        ),
+        _requestTimeout,
+      );
+      return PoseTrack.fromJson(_json(response));
+    } on AppException {
+      return null;
+    }
   }
 }

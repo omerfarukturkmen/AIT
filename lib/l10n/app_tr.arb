@@ -475,6 +475,44 @@
     }
   },
   "issueFormNote": "Tekrar geçerli sayıldı ama formun hatalıydı.",
+  "replayTitle": "Analizi izle",
+  "replayHint": "İskelet, formunun bozulduğu anlarda kırmızıya döner. Bir tekrara dokunup ağır çekimde izle.",
+  "replayHintSkeletonOnly": "Video bu cihazda değil; hareketini iskelet olarak izliyorsun. Bir tekrara dokunup ağır çekimde izle.",
+  "replayRepCounter": "Tekrar {done}/{total}",
+  "@replayRepCounter": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "replayRepIssue": "Tekrar {rep} · {issue}",
+  "@replayRepIssue": {
+    "placeholders": {
+      "rep": {
+        "type": "int"
+      },
+      "issue": {
+        "type": "String"
+      }
+    }
+  },
+  "replayRepTooltip": "{number}. tekrarı ağır çekimde izle",
+  "@replayRepTooltip": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "replayWorstMoment": "En kötü an",
+  "replaySkeleton": "İskeleti göster / gizle",
+  "replayPlay": "Oynat",
+  "replayPause": "Duraklat",
+  "replayWatch": "Bu anı izle",
   "resultSummaryClean": "Belirgin bir form hatası bulunmadı. Harika iş!",
   "resultSummaryIssues": "{count, plural, =1{Düzeltmen gereken 1 nokta var.} other{Düzeltmen gereken {count} nokta var.}}",
   "@resultSummaryIssues": {
