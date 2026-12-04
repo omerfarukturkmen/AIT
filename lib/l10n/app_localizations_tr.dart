@@ -1792,6 +1792,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get legalKvkkTitle => 'KVKK Aydınlatma Metni';
 
   @override
+  String get legalConsentTitle => 'Açık Rıza Metni';
+
+  @override
   String legalLastUpdated(String date) {
     return 'Son güncelleme: $date';
   }

@@ -1793,6 +1793,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legalKvkkTitle => 'KVKK Privacy Notice';
 
   @override
+  String get legalConsentTitle => 'Explicit Consent Text';
+
+  @override
   String legalLastUpdated(String date) {
     return 'Last updated: $date';
   }

@@ -5,5 +5,7 @@
 abstract final class LegalInfo {
   static const controllerName = '[Veri sorumlusunun adı / unvanı]';
   static const contactEmail = '[iletişim e-posta adresi]';
-  static const lastUpdated = '26.10.2026';
+  static const address = '[veri sorumlusunun açık adresi]';
+  static const kepAddress = '[KEP adresi]';
+  static const lastUpdated = '04.12.2026';
 }

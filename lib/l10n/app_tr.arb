@@ -905,6 +905,7 @@
     }
   },
   "legalKvkkTitle": "KVKK Aydınlatma Metni",
+  "legalConsentTitle": "Açık Rıza Metni",
   "legalLastUpdated": "Son güncelleme: {date}",
   "@legalLastUpdated": {
     "placeholders": {

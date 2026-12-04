@@ -206,9 +206,7 @@ class _SetCard extends StatelessWidget {
 
     return AppCard(
       key: Key('set_${outcome.index}'),
-      onTap: () => Navigator.of(
-        context,
-      ).push(
+      onTap: () => Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => ResultPage(result: result, video: video),
         ),

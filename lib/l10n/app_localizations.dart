@@ -3146,6 +3146,12 @@ abstract class AppLocalizations {
   /// **'KVKK Aydınlatma Metni'**
   String get legalKvkkTitle;
 
+  /// No description provided for @legalConsentTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık Rıza Metni'**
+  String get legalConsentTitle;
+
   /// No description provided for @legalLastUpdated.
   ///
   /// In tr, this message translates to:

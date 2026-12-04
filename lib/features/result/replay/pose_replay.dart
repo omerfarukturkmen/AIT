@@ -80,8 +80,7 @@ class _PoseReplayState extends State<PoseReplay>
   Duration _reportedAt = Duration.zero;
   Duration _lastTick = Duration.zero;
 
-  VideoPlayerController? get _player =>
-      _videoReady ? _video?.controller : null;
+  VideoPlayerController? get _player => _videoReady ? _video?.controller : null;
 
   double get _durationMs {
     final player = _player;
@@ -559,8 +558,7 @@ class _Timeline extends StatelessWidget {
           key: const Key('replay_timeline'),
           behavior: HitTestBehavior.opaque,
           onTapDown: (details) => seekAt(details.localPosition.dx),
-          onHorizontalDragUpdate: (details) =>
-              seekAt(details.localPosition.dx),
+          onHorizontalDragUpdate: (details) => seekAt(details.localPosition.dx),
           child: SizedBox(
             height: 36,
             width: double.infinity,

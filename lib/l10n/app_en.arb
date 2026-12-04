@@ -508,6 +508,7 @@
   "settingsLegal": "Legal",
   "settingsVersion": "AIT version {version}",
   "legalKvkkTitle": "KVKK Privacy Notice",
+  "legalConsentTitle": "Explicit Consent Text",
   "legalLastUpdated": "Last updated: {date}",
   "homeGreetingMorning": "Good morning, {name}",
   "homeGreetingEvening": "Good evening, {name}",
