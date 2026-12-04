@@ -293,8 +293,10 @@
   "authTermsSuffix": "'nı okudum, kabul ediyorum.",
   "authTermsRequired": "Devam etmek için koşulları kabul etmelisin.",
   "authConsentText": "",
-  "authConsentSuffix": " kapsamında açık rıza veriyorum.",
+  "authConsentSuffix": "'ni okudum ve açık rıza veriyorum.",
   "authConsentRequired": "Analiz için videolarının işlenmesine onay vermelisin.",
+  "authKvkkInfoPrefix": "Kişisel verilerinin nasıl işlendiği ",
+  "authKvkkInfoSuffix": "'nde anlatılıyor.",
   "authSocialNotConfigured": "{provider} ile giriş bu cihazda henüz kullanılamıyor. Şimdilik e-posta ve şifre ile devam edebilirsin.",
   "@authSocialNotConfigured": {
     "placeholders": {

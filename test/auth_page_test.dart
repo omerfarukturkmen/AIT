@@ -299,22 +299,28 @@ void main() {
     expect(find.text('123456'), findsNothing);
   });
 
-  testWidgets('the consent line only names the KVKK notice, which opens', (
+  testWidgets('sign-up links the KVKK notice and asks consent separately', (
     tester,
   ) async {
     await _pumpAuthPage(tester);
     await _tapVisible(tester, find.text('Kayıt ol'));
-    final consent = find.byKey(const Key('register_consent'));
-    await tester.ensureVisible(consent);
+    await tester.ensureVisible(find.byKey(const Key('register_consent')));
     await tester.pumpAndSettle();
-    final line = find.textContaining(
-      'KVKK Aydınlatma Metni kapsamında açık rıza veriyorum.',
-      findRichText: true,
-    );
-    expect(line, findsOneWidget);
+    // The notice only informs: a linked sentence, not a checkbox.
     expect(
-      find.textContaining('Avrupa Birliği', findRichText: true),
-      findsNothing,
+      find.textContaining(
+        "KVKK Aydınlatma Metni'nde anlatılıyor.",
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
+    // Consent refers to the separate explicit consent text.
+    expect(
+      find.textContaining(
+        "Açık Rıza Metni'ni okudum ve açık rıza veriyorum.",
+        findRichText: true,
+      ),
+      findsOneWidget,
     );
   });
 }

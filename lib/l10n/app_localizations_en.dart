@@ -790,14 +790,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authTermsRequired => 'You need to accept the terms to continue.';
 
   @override
-  String get authConsentText => 'I give explicit consent under the ';
+  String get authConsentText => 'I have read the ';
 
   @override
-  String get authConsentSuffix => '.';
+  String get authConsentSuffix => ' and give my explicit consent.';
 
   @override
   String get authConsentRequired =>
       'You need to consent to your videos being processed for analysis.';
+
+  @override
+  String get authKvkkInfoPrefix =>
+      'How your personal data is processed is explained in the ';
+
+  @override
+  String get authKvkkInfoSuffix => '.';
 
   @override
   String authSocialNotConfigured(String provider) {
