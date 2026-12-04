@@ -96,9 +96,23 @@ PARTIAL_BODY_WARNING = "Vücudun bazı karelerde tam görünmedi; sonuçları ko
 EXERCISE_MISMATCH_MESSAGE = (
     "Video seçtiğin harekete benzemiyor. Doğru hareketi seçip tekrar yükle."
 )
+LOOKS_LIKE_SQUAT_MESSAGE = (
+    "Bu video lunge'a değil squat'a benziyor. Squat'ı seçip videoyu yeniden yükle."
+)
+LOOKS_LIKE_LUNGE_MESSAGE = (
+    "Bu video squat'a değil lunge'a benziyor. Lunge'ı seçip videoyu yeniden yükle."
+)
+# What exercise_check says the video shows -> failure code. Squat and lunge
+# are named so the user knows which one to pick.
+MISMATCH_CODES: dict[str, str] = {
+    "squat": "exercise_looks_like_squat",
+    "lunge": "exercise_looks_like_lunge",
+}
 
 FAILURE_MESSAGES: dict[str, str] = {
     "exercise_mismatch": EXERCISE_MISMATCH_MESSAGE,
+    "exercise_looks_like_squat": LOOKS_LIKE_SQUAT_MESSAGE,
+    "exercise_looks_like_lunge": LOOKS_LIKE_LUNGE_MESSAGE,
     "no_person_visible": NO_PERSON_MESSAGE,
     "video_unreadable": UNREADABLE_MESSAGE,
     "video_too_short": TOO_SHORT_MESSAGE,
@@ -413,7 +427,7 @@ def analyze_video(
             raise AnalysisError(
                 f"Video does not look like {normalized}: {shown}",
                 status_code=422,
-                code="exercise_mismatch",
+                code=MISMATCH_CODES.get(shown, "exercise_mismatch"),
             )
         schema = analysis.get("ai_result") or {}
         score, score_components = _select_score(ai_result, schema, metrics)

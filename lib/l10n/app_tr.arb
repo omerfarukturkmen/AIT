@@ -42,6 +42,8 @@
   "errorAnalysisFailed": "Video analiz edilemedi. Tüm vücudunun göründüğü net bir video dene.",
   "analysisErrorNoPerson": "Videoda vücudun net görünmedi. Telefonu sabitle, tüm vücudun kadrajda olsun ve iyi ışıkta tekrar çek.",
   "analysisErrorExerciseMismatch": "Video seçtiğin harekete benzemiyor. Ana sayfada doğru hareketi seçip videoyu yeniden yükle.",
+  "analysisErrorLooksLikeSquat": "Bu video lunge'a değil squat'a benziyor. Ana sayfada Squat'ı seçip videoyu yeniden yükle.",
+  "analysisErrorLooksLikeLunge": "Bu video squat'a değil lunge'a benziyor. Ana sayfada Lunge'ı seçip videoyu yeniden yükle.",
   "analysisErrorUnreadable": "Video açılamadı ya da eksik. Dosya bozuk olabilir; telefonunun kamerasıyla yeniden çekip tekrar yükle.",
   "analysisErrorTooShort": "Video çok kısa. En az 2 saniyelik ve en az bir tam tekrar içeren bir video yükle.",
   "analysisErrorBodyOutOfFrame": "Vücudunun bir kısmı (çoğunlukla ayaklar veya dizler) kadraj dışında kaldı. Telefonu biraz uzaklaştır, baştan ayağa görünecek şekilde çek.",

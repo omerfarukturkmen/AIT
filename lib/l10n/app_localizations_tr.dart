@@ -118,6 +118,14 @@ class AppLocalizationsTr extends AppLocalizations {
       'Video seçtiğin harekete benzemiyor. Ana sayfada doğru hareketi seçip videoyu yeniden yükle.';
 
   @override
+  String get analysisErrorLooksLikeSquat =>
+      'Bu video lunge\'a değil squat\'a benziyor. Ana sayfada Squat\'ı seçip videoyu yeniden yükle.';
+
+  @override
+  String get analysisErrorLooksLikeLunge =>
+      'Bu video squat\'a değil lunge\'a benziyor. Ana sayfada Lunge\'ı seçip videoyu yeniden yükle.';
+
+  @override
   String get analysisErrorUnreadable =>
       'Video açılamadı ya da eksik. Dosya bozuk olabilir; telefonunun kamerasıyla yeniden çekip tekrar yükle.';
 

@@ -114,3 +114,62 @@ def test_too_little_data_never_rejects():
 def test_detector_wrapped_landmarks_are_read():
     wrapped = [SimpleNamespace(landmark=f) for f in SQUATS]
     assert profile(wrapped) == profile(SQUATS)
+
+
+# --- 3D (world landmarks): squat vs lunge, front camera --------------------
+
+
+def _world(drop: float, stagger: float):
+    """World landmarks (metres, y down): hips ``drop`` below standing, the
+    ankles ``stagger`` apart front to back (feet hip-width apart sideways)."""
+    pts = [SimpleNamespace(x=0.0, y=0.0, z=0.0) for _ in range(33)]
+    for side, x in ((0, -0.1), (1, 0.1)):
+        pts[23 + side] = SimpleNamespace(x=x, y=-0.9 + drop, z=0.0)
+        z = stagger / 2 if side == 0 else -stagger / 2
+        pts[25 + side] = SimpleNamespace(x=x, y=-0.45 + drop / 2, z=z / 2)
+        pts[27 + side] = SimpleNamespace(x=x, y=0.0, z=z)
+    return pts
+
+
+def world_profile(frames):
+    """frames: (2D pose, drop, stagger at that moment)."""
+    p = MotionProfile()
+    for pose, drop, stagger in frames:
+        p.add(pose, W, H, _world(drop, stagger))
+    return p.summary()
+
+
+DEPTHS = [0.4 * math.sin(math.pi * i / 19) for i in range(20)] * 2
+# From the front the knees bend toward the camera: their image angle stays
+# straight while the hips go down and the hands move in front of the chest.
+FRONT_SQUAT = [(standing(elbow_bend=90 * d / 0.4), d, 0.05) for d in DEPTHS]
+FRONT_LUNGE = [(standing(elbow_bend=90 * d / 0.4), d, 0.05 + 1.6 * d) for d in DEPTHS]
+WORLD_CURL = [(standing(elbow_bend=b), 0.01 * (b % 2), 0.05) for b in list(range(0, 130, 6)) * 2]
+
+
+def test_front_squat_and_lunge_are_not_taken_for_arm_exercises():
+    assert mismatch("squat", world_profile(FRONT_SQUAT)) is None
+    assert mismatch("lunge", world_profile(FRONT_LUNGE)) is None
+
+
+def test_squat_and_lunge_are_told_apart_by_the_stance():
+    squat, lunge = world_profile(FRONT_SQUAT), world_profile(FRONT_LUNGE)
+    assert squat["stance_stagger"] < 0.3 < 0.4 < lunge["stance_stagger"]
+    assert mismatch("lunge", squat) == "squat"
+    assert mismatch("squat", lunge) == "lunge"
+
+
+def test_legs_from_3d_reject_a_leg_video_as_curl_and_a_curl_as_legs():
+    assert mismatch("curl", world_profile(FRONT_SQUAT)) == "legs"
+    curl = world_profile(WORLD_CURL)
+    assert mismatch("curl", curl) is None
+    assert mismatch("squat", curl) == "arms"
+    assert mismatch("lunge", curl) == "arms"
+
+
+def test_borderline_stance_rejects_nothing():
+    between = [(pose, d, 0.05 + 0.45 * d) for pose, d, _ in FRONT_SQUAT]
+    motion = world_profile(between)
+    assert 0.3 < motion["stance_stagger"] < 0.4
+    assert mismatch("squat", motion) is None
+    assert mismatch("lunge", motion) is None

@@ -368,7 +368,7 @@ def analyze_frame(
         session.landmark_frames += 1
         plm = detection.landmarks
         h, w = frame.shape[:2]
-        session.motion_profile.add(plm, w, h)
+        session.motion_profile.add(plm, w, h, detection.world_landmarks)
 
         # Single landmark pass for confidence / bbox / visibility / exercise.
         pose_confidence = calculate_pose_confidence(plm, session.landmark_indices)

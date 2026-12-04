@@ -5,6 +5,8 @@ import 'app_localizations.dart';
 String? analysisFailureText(AppLocalizations l10n, String? code) {
   return switch (code) {
     'exercise_mismatch' => l10n.analysisErrorExerciseMismatch,
+    'exercise_looks_like_squat' => l10n.analysisErrorLooksLikeSquat,
+    'exercise_looks_like_lunge' => l10n.analysisErrorLooksLikeLunge,
     'no_person_visible' => l10n.analysisErrorNoPerson,
     'video_unreadable' => l10n.analysisErrorUnreadable,
     'video_too_short' => l10n.analysisErrorTooShort,
