@@ -80,10 +80,11 @@ def frame_sample(
         sides = []
         for sh, hip, knee, heel, toe in _SIDES:
             s, h, k, he, to = (_xyv(marks, i, width, height) for i in (sh, hip, knee, heel, toe))
+            an = _xyv(marks, knee + 2, width, height)  # 27 / 28
             sides.append({
                 "vis": (he[2] + to[2]) / 2.0,
                 "shoulder": s[:2], "hip": h[:2], "knee": k[:2],
-                "heel": he[:2], "toe": to[:2],
+                "heel": he[:2], "toe": to[:2], "ankle": an[:2],
             })
         yaw = None
         if world_landmarks is not None and len(world_landmarks) > 12:
