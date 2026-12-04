@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../app.dart';
@@ -12,6 +14,14 @@ import '../../models/set_video.dart';
 import 'analysis_progress_page.dart';
 
 enum _RecordState { preparing, ready, countdown, recording, error }
+
+/// Width / height of an upright preview, whichever way the camera reports
+/// its size (phones report the sensor's landscape size, browsers the
+/// stream's real, often portrait, size).
+double portraitAspectRatio(double reported) {
+  if (!reported.isFinite || reported <= 0) return 3 / 4;
+  return reported > 1 ? 1 / reported : reported;
+}
 
 /// Records the exercise with the camera, then hands the video to
 /// [AnalysisProgressPage]. Nothing is analyzed while recording: the AI runs
@@ -46,6 +56,9 @@ class _RecordPageState extends State<RecordPage> {
   @override
   void initState() {
     super.initState();
+    // Exercises are filmed upright: keep the screen and the recording in
+    // portrait even if the phone is turned (no effect in a browser).
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     _initCameras();
   }
 
@@ -84,6 +97,13 @@ class _RecordPageState extends State<RecordPage> {
       if (!mounted) {
         await controller.dispose();
         return;
+      }
+      if (!kIsWeb) {
+        try {
+          await controller.lockCaptureOrientation(DeviceOrientation.portraitUp);
+        } catch (_) {
+          // Not every camera supports locking; the screen is portrait anyway.
+        }
       }
       setState(() {
         _controller = controller;
@@ -235,6 +255,7 @@ class _RecordPageState extends State<RecordPage> {
     _timer?.cancel();
     _tts.stop();
     _controller?.dispose();
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
@@ -280,8 +301,16 @@ class _RecordPageState extends State<RecordPage> {
                             controller.value.isInitialized)
                           Center(
                             child: AspectRatio(
-                              aspectRatio: 1 / controller.value.aspectRatio,
-                              child: CameraPreview(controller),
+                              aspectRatio: portraitAspectRatio(
+                                controller.value.aspectRatio,
+                              ),
+                              // CameraPreview turns the sensor's landscape
+                              // size around for portrait. A browser already
+                              // delivers an upright stream, so turning it
+                              // again laid it sideways: use the raw preview.
+                              child: kIsWeb
+                                  ? controller.buildPreview()
+                                  : CameraPreview(controller),
                             ),
                           )
                         else
