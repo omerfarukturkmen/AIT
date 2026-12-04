@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import logging
 from copy import deepcopy
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import cv2
 
@@ -379,6 +380,20 @@ def _assemble_pipeline_result(
     }
 
 
+logger = logging.getLogger(__name__)
+
+PROGRESS_EVERY_FRAMES = 15
+
+
+def _report_progress(callback: Callable[[float], None], fraction: float) -> None:
+    try:
+        # The frame count in the header is an estimate: never show "done"
+        # before the last frame.
+        callback(max(0.0, min(0.99, fraction)))
+    except Exception:  # a progress bar must never break the analysis
+        logger.debug("progress callback failed", exc_info=True)
+
+
 def run_video_analysis(
     video_path: str = SOURCE_VIDEO_REL,
     exercise_type: str = "squat",
@@ -387,8 +402,12 @@ def run_video_analysis(
     write_json: bool = True,
     pose_model_path: str | None = None,
     target_processing_fps: float = TARGET_PROCESSING_FPS,
+    progress_callback: Callable[[float], None] | None = None,
 ) -> dict[str, Any]:
     """Run pose-based exercise analysis and return a structured result dict.
+
+    ``progress_callback`` receives the decoded share of the video (0.0-1.0)
+    every few frames, for a progress bar; errors in it are ignored.
 
     Orchestration stages:
       1. validate exercise type
@@ -437,6 +456,14 @@ def run_video_analysis(
                     break
 
                 session.frames_read += 1
+                if (
+                    progress_callback is not None
+                    and reported_frame_count > 0
+                    and session.frames_read % PROGRESS_EVERY_FRAMES == 0
+                ):
+                    _report_progress(
+                        progress_callback, session.frames_read / reported_frame_count
+                    )
                 if should_process_frame(video_frame_index, session.frame_step):
                     analyze_frame(
                         session,

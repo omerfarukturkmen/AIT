@@ -386,7 +386,11 @@ def get_analysis_detail(
         analysis, video = _owned_analysis(db, analysis_id, current_user)
         if analysis.status == "completed" and analysis.result_json:
             return json.loads(analysis.result_json)
-        return {"status": analysis.status, "data": _analysis_summary(analysis, video)}
+        data = _analysis_summary(analysis, video)
+        if analysis.status in analysis_jobs.PENDING_STATES:
+            # queue_ahead / progress for the app's progress bars.
+            data.update(analysis_jobs.live_status(analysis.id))
+        return {"status": analysis.status, "data": data}
     finally:
         db.close()
 
