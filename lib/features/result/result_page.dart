@@ -109,14 +109,23 @@ class ResultPage extends StatelessWidget {
                         ),
                       ],
                     ),
-                    if (result.invalidReps > 0 &&
+                    if ((result.invalidReps > 0 ||
+                            result.validRepsWithIssues > 0) &&
                         !result.exercise.isTimedHold) ...[
                       const SizedBox(height: Gap.sm),
                       Text(
-                        l10n.resultValidRepsNote(
-                          result.validReps,
-                          result.repetitionCount,
-                        ),
+                        [
+                          l10n.resultValidRepsNote(
+                            result.validReps,
+                            result.repetitionCount,
+                          ),
+                          // A counted rep can still show an issue card below
+                          // (e.g. too fast); say so, or "counted" and the
+                          // card read as a contradiction.
+                          if (result.validRepsWithIssues > 0)
+                            l10n.resultFormNoteReps(result.validRepsWithIssues),
+                        ].join(' '),
+                        key: const Key('valid_reps_note'),
                         style: context.text.bodySmall,
                       ),
                     ],
@@ -180,7 +189,14 @@ class ResultPage extends StatelessWidget {
                       )
                     else
                       for (final item in issues) ...[
-                        _IssueCard(issue: item.issue, reps: item.reps),
+                        _IssueCard(
+                          issue: item.issue,
+                          reps: item.reps,
+                          // Only on reps that still counted: a form note.
+                          formNote:
+                              item.reps.isNotEmpty &&
+                              !item.reps.any(result.invalidRepNumbers.contains),
+                        ),
                         const SizedBox(height: Gap.sm),
                       ],
                     SectionHeader(title: l10n.resultTipsTitle),
@@ -359,7 +375,15 @@ class _IssueCard extends StatelessWidget {
   /// Reps (1-based) where the issue was seen; empty when unknown.
   final List<int> reps;
 
-  const _IssueCard({required this.issue, this.reps = const []});
+  /// The reps still counted; the card says the rep is valid but the form
+  /// was off.
+  final bool formNote;
+
+  const _IssueCard({
+    required this.issue,
+    this.reps = const [],
+    this.formNote = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -384,6 +408,17 @@ class _IssueCard extends StatelessWidget {
                     key: const Key('issue_reps'),
                     style: context.text.bodySmall?.copyWith(
                       color: context.tokens.warning,
+                    ),
+                  ),
+                ],
+                if (formNote) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    context.l10n.issueFormNote,
+                    key: const Key('issue_form_note'),
+                    style: context.text.bodySmall?.copyWith(
+                      color: context.tokens.textSecondary,
+                      fontStyle: FontStyle.italic,
                     ),
                   ),
                 ],

@@ -1016,8 +1016,16 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String resultValidRepsNote(int valid, int total) {
-    return '$total tekrarın $valid tanesi doğru formda tamamlandı.';
+    return '$total tekrarın $valid tanesi geçerli sayıldı.';
   }
+
+  @override
+  String resultFormNoteReps(int count) {
+    return 'Bunların $count tanesi geçersiz değil, ancak formun hatalıydı.';
+  }
+
+  @override
+  String get issueFormNote => 'Tekrar geçerli sayıldı ama formun hatalıydı.';
 
   @override
   String get resultSummaryClean =>
