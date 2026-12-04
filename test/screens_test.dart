@@ -559,6 +559,44 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('first visit: height, current and target weight give the BMI '
+      'and the distance to the goal', (tester) async {
+    BodyProgressStore.progress.value = BodyProgress.empty;
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(wrapApp(const ProgressPage()));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('body_setup')), findsOneWidget);
+
+    // Height and current weight are required; the target is optional.
+    await tester.tap(find.byKey(const Key('setup_save')));
+    await tester.pumpAndSettle();
+    expect(find.text(trL10n.progressRequired), findsNWidgets(2));
+
+    await tester.enterText(find.byKey(const Key('setup_height')), '170');
+    await tester.enterText(find.byKey(const Key('setup_current')), '80');
+    await tester.enterText(find.byKey(const Key('setup_target')), '70');
+    await tester.tap(find.byKey(const Key('setup_save')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('body_setup')), findsNothing);
+    final body = BodyProgressStore.progress.value;
+    expect(body.currentWeight, 80);
+    expect(body.targetWeightKg, 70);
+    // 80 / 1.70^2 = 27.7; the target (70 kg) would give 24.2.
+    expect(find.text('27.7'), findsOneWidget);
+    expect(find.text('24.2'), findsNothing);
+    await tester.ensureVisible(find.byKey(const Key('goal_remaining')));
+    expect(find.text(trL10n.progressToGoal('10')), findsOneWidget);
+    expect(find.text(trL10n.progressLastWeighIn(0)), findsOneWidget);
+
+    // This week's weigh-in moves the BMI and the distance to the goal.
+    await BodyProgressStore.addWeight(75);
+    await tester.pumpAndSettle();
+    expect(find.text('26.0'), findsOneWidget);
+    expect(find.text(trL10n.progressToGoal('5')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('BMI uses the current weight, not the target', (tester) async {
     BodyProgressStore.progress.value = BodyProgress(
       heightCm: 170,

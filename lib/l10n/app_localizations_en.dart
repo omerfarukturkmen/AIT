@@ -1330,6 +1330,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressCurrentWeight => 'Current weight';
 
   @override
+  String get bodySetupTitle => 'Let\'s calculate your BMI';
+
+  @override
+  String get bodySetupBody =>
+      'Enter your height and current weight; the BMI uses your current weight. Add a target too and see how close you get as you log your weight each week.';
+
+  @override
+  String get bodySetupSave => 'Save and calculate';
+
+  @override
+  String get progressTargetWeightOptional => 'Target weight (optional)';
+
+  @override
+  String get progressRequired => 'This field is required.';
+
+  @override
+  String progressToGoal(String kg) {
+    return '$kg kg to go';
+  }
+
+  @override
+  String get progressGoalReached => 'You reached your target weight! 🎉';
+
+  @override
+  String progressLastWeighIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Last weigh-in: $days days ago',
+      one: 'Last weigh-in: yesterday',
+      zero: 'Last weigh-in: today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get progressWeighInDue =>
+      'Time for your weekly weigh-in: log this week\'s weight.';
+
+  @override
+  String get progressAddWeightThisWeek => 'Log this week\'s weight';
+
+  @override
   String progressRangeError(String min, String max, String unit) {
     return 'Enter a value between $min and $max $unit.';
   }

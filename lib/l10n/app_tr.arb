@@ -629,6 +629,30 @@
   "progressHeight": "Boy",
   "progressTargetWeight": "Hedef kilo",
   "progressCurrentWeight": "Güncel kilo",
+  "bodySetupTitle": "VKİ'ni hesaplayalım",
+  "bodySetupBody": "Boyunu ve şu anki kilonu gir; VKİ şu anki kilona göre hesaplanır. Hedef kilonu da eklersen her hafta kilonu yazdıkça hedefe ne kadar yaklaştığını görürsün.",
+  "bodySetupSave": "Kaydet ve hesapla",
+  "progressTargetWeightOptional": "Hedef kilo (isteğe bağlı)",
+  "progressRequired": "Bu alan gerekli.",
+  "progressToGoal": "Hedefe {kg} kg kaldı",
+  "@progressToGoal": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "progressGoalReached": "Hedef kilona ulaştın! 🎉",
+  "progressLastWeighIn": "{days, plural, =0{Son tartı: bugün} =1{Son tartı: dün} other{Son tartı: {days} gün önce}}",
+  "@progressLastWeighIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "progressWeighInDue": "Haftalık tartı zamanı: bu haftaki kilonu yaz.",
+  "progressAddWeightThisWeek": "Bu haftaki kilonu gir",
   "progressRangeError": "{min} ile {max} {unit} arasında bir değer gir.",
   "@progressRangeError": {
     "placeholders": {

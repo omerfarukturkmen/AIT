@@ -2372,6 +2372,66 @@ abstract class AppLocalizations {
   /// **'Güncel kilo'**
   String get progressCurrentWeight;
 
+  /// No description provided for @bodySetupTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'VKİ\'ni hesaplayalım'**
+  String get bodySetupTitle;
+
+  /// No description provided for @bodySetupBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boyunu ve şu anki kilonu gir; VKİ şu anki kilona göre hesaplanır. Hedef kilonu da eklersen her hafta kilonu yazdıkça hedefe ne kadar yaklaştığını görürsün.'**
+  String get bodySetupBody;
+
+  /// No description provided for @bodySetupSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet ve hesapla'**
+  String get bodySetupSave;
+
+  /// No description provided for @progressTargetWeightOptional.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedef kilo (isteğe bağlı)'**
+  String get progressTargetWeightOptional;
+
+  /// No description provided for @progressRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu alan gerekli.'**
+  String get progressRequired;
+
+  /// No description provided for @progressToGoal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedefe {kg} kg kaldı'**
+  String progressToGoal(String kg);
+
+  /// No description provided for @progressGoalReached.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedef kilona ulaştın! 🎉'**
+  String get progressGoalReached;
+
+  /// No description provided for @progressLastWeighIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days, plural, =0{Son tartı: bugün} =1{Son tartı: dün} other{Son tartı: {days} gün önce}}'**
+  String progressLastWeighIn(int days);
+
+  /// No description provided for @progressWeighInDue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık tartı zamanı: bu haftaki kilonu yaz.'**
+  String get progressWeighInDue;
+
+  /// No description provided for @progressAddWeightThisWeek.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu haftaki kilonu gir'**
+  String get progressAddWeightThisWeek;
+
   /// No description provided for @progressRangeError.
   ///
   /// In tr, this message translates to:
