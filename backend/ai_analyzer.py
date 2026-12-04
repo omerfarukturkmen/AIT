@@ -209,6 +209,20 @@ def _display_errors(errors: list[str]) -> list[str]:
     return out
 
 
+def _canonical_pose_track(track: Any) -> dict[str, Any] | None:
+    """The replay track with the same issue codes the app is sent."""
+    if not isinstance(track, dict):
+        return None
+    for rep in track.get("reps") or []:
+        rep["errors"] = _display_errors(list(rep.get("errors") or []))
+    for event in track.get("events") or []:
+        event["code"] = ISSUE_CODE_ALIASES.get(str(event.get("code")), event.get("code"))
+    highlight = track.get("highlight")
+    if isinstance(highlight, dict) and highlight.get("code") is not None:
+        highlight["code"] = ISSUE_CODE_ALIASES.get(str(highlight["code"]), highlight["code"])
+    return track
+
+
 def _issue_reps(rep_history: list[dict[str, Any]], exercise: str) -> dict[str, list[int]]:
     """Which reps (1-based) had each issue, so the app can say "rep 1"."""
     if exercise == "plank":  # a plank is one hold; its issues are timed events
@@ -497,6 +511,8 @@ def analyze_video(
             "selected_side": selected_side,
             "rep_history": rep_history,
             "issue_reps": issue_reps,
+            # Saved beside the analysis, not in its JSON (analysis_jobs).
+            "pose_track": _canonical_pose_track(analysis.get("pose_track")),
         }
 
     except AnalysisError:

@@ -1033,6 +1033,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get issueFormNote => 'The rep still counts, but your form was off.';
 
   @override
+  String get replayTitle => 'Watch your analysis';
+
+  @override
+  String get replayHint =>
+      'The skeleton turns red where your form slipped. Tap a rep to watch it in slow motion.';
+
+  @override
+  String get replayHintSkeletonOnly =>
+      'The video isn\'t on this device, so you\'re watching your movement as a skeleton. Tap a rep to watch it in slow motion.';
+
+  @override
+  String replayRepCounter(int done, int total) {
+    return 'Rep $done/$total';
+  }
+
+  @override
+  String replayRepIssue(int rep, String issue) {
+    return 'Rep $rep · $issue';
+  }
+
+  @override
+  String replayRepTooltip(int number) {
+    return 'Watch rep $number in slow motion';
+  }
+
+  @override
+  String get replayWorstMoment => 'Worst moment';
+
+  @override
+  String get replaySkeleton => 'Show / hide skeleton';
+
+  @override
+  String get replayPlay => 'Play';
+
+  @override
+  String get replayPause => 'Pause';
+
+  @override
+  String get replayWatch => 'Watch this moment';
+
+  @override
   String get resultSummaryClean => 'No clear form issues found. Great work!';
 
   @override

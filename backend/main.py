@@ -10,7 +10,7 @@ from fastapi import (
 )
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from contextlib import asynccontextmanager
 from database import SessionLocal
@@ -454,6 +454,33 @@ def get_analysis_detail(
         db.close()
 
 
+@app.get("/analysis/{analysis_id}/pose")
+def get_analysis_pose(
+    analysis_id: int,
+    current_user: models.User = Depends(get_current_user),
+):
+    """Joint positions over time for the skeleton replay (gzip JSON)."""
+    db = SessionLocal()
+    try:
+        _owned_analysis(db, analysis_id, current_user)
+    finally:
+        db.close()
+    path = analysis_jobs.pose_path(analysis_id)
+    try:
+        with open(path, "rb") as fh:
+            body = fh.read()
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Bu analizin tekrar izleme verisi yok.")
+    return Response(
+        content=body,
+        media_type="application/json",
+        headers={
+            "Content-Encoding": "gzip",
+            "Cache-Control": "private, max-age=86400",
+        },
+    )
+
+
 @app.get("/analyses")
 def list_analyses(
     limit: int = Query(default=50, ge=1, le=100),
@@ -495,9 +522,12 @@ def _require_same_user(user_id: int, current_user: models.User) -> None:
 def _delete_videos(db, videos) -> None:
     """Removes videos, their analyses and the files on disk."""
     for video in videos:
-        db.query(models.AnalysisResult).filter(
+        analyses = db.query(models.AnalysisResult).filter(
             models.AnalysisResult.video_id == video.id
-        ).delete()
+        )
+        for analysis in analyses.all():
+            analysis_jobs.delete_pose_track(analysis.id)
+        analyses.delete()
         file_path = analysis_jobs.video_path(video)
         if video.filename and os.path.isfile(file_path):
             os.remove(file_path)

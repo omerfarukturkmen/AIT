@@ -1033,6 +1033,47 @@ class AppLocalizationsTr extends AppLocalizations {
   String get issueFormNote => 'Tekrar geçerli sayıldı ama formun hatalıydı.';
 
   @override
+  String get replayTitle => 'Analizi izle';
+
+  @override
+  String get replayHint =>
+      'İskelet, formunun bozulduğu anlarda kırmızıya döner. Bir tekrara dokunup ağır çekimde izle.';
+
+  @override
+  String get replayHintSkeletonOnly =>
+      'Video bu cihazda değil; hareketini iskelet olarak izliyorsun. Bir tekrara dokunup ağır çekimde izle.';
+
+  @override
+  String replayRepCounter(int done, int total) {
+    return 'Tekrar $done/$total';
+  }
+
+  @override
+  String replayRepIssue(int rep, String issue) {
+    return 'Tekrar $rep · $issue';
+  }
+
+  @override
+  String replayRepTooltip(int number) {
+    return '$number. tekrarı ağır çekimde izle';
+  }
+
+  @override
+  String get replayWorstMoment => 'En kötü an';
+
+  @override
+  String get replaySkeleton => 'İskeleti göster / gizle';
+
+  @override
+  String get replayPlay => 'Oynat';
+
+  @override
+  String get replayPause => 'Duraklat';
+
+  @override
+  String get replayWatch => 'Bu anı izle';
+
+  @override
   String get resultSummaryClean =>
       'Belirgin bir form hatası bulunmadı. Harika iş!';
 
