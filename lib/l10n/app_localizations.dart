@@ -2234,6 +2234,12 @@ abstract class AppLocalizations {
   /// **'Hedef kilo'**
   String get progressTargetWeight;
 
+  /// No description provided for @progressCurrentWeight.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncel kilo'**
+  String get progressCurrentWeight;
+
   /// No description provided for @progressRangeError.
   ///
   /// In tr, this message translates to:
@@ -2875,6 +2881,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'VKİ\'ni hesaplamak için boyunu ekle.'**
   String get bmiNeedHeight;
+
+  /// No description provided for @bmiNeedWeight.
+  ///
+  /// In tr, this message translates to:
+  /// **'VKİ\'ni hesaplamak için güncel kilonu ekle.'**
+  String get bmiNeedWeight;
+
+  /// No description provided for @bmiBasedOn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncel kilon ({weight} kg) ve boyunla ({height} cm) hesaplandı.'**
+  String bmiBasedOn(String weight, String height);
 
   /// No description provided for @bmiBodyFat.
   ///

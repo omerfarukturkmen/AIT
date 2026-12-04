@@ -1226,6 +1226,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get progressTargetWeight => 'Hedef kilo';
 
   @override
+  String get progressCurrentWeight => 'Güncel kilo';
+
+  @override
   String progressRangeError(String min, String max, String unit) {
     return '$min ile $max $unit arasında bir değer gir.';
   }
@@ -1599,6 +1602,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get bmiNeedHeight => 'VKİ\'ni hesaplamak için boyunu ekle.';
+
+  @override
+  String get bmiNeedWeight => 'VKİ\'ni hesaplamak için güncel kilonu ekle.';
+
+  @override
+  String bmiBasedOn(String weight, String height) {
+    return 'Güncel kilon ($weight kg) ve boyunla ($height cm) hesaplandı.';
+  }
 
   @override
   String get bmiBodyFat => 'Tahmini vücut yağı';

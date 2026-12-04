@@ -1226,6 +1226,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressTargetWeight => 'Target weight';
 
   @override
+  String get progressCurrentWeight => 'Current weight';
+
+  @override
   String progressRangeError(String min, String max, String unit) {
     return 'Enter a value between $min and $max $unit.';
   }
@@ -1599,6 +1602,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bmiNeedHeight => 'Add your height to calculate your BMI.';
+
+  @override
+  String get bmiNeedWeight => 'Add your current weight to calculate your BMI.';
+
+  @override
+  String bmiBasedOn(String weight, String height) {
+    return 'Calculated from your current weight ($weight kg) and height ($height cm).';
+  }
 
   @override
   String get bmiBodyFat => 'Estimated body fat';
