@@ -1187,6 +1187,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get setsRemove => 'Videoyu kaldır';
 
   @override
+  String setsPreparing(int percent) {
+    return 'Video hazırlanıyor %$percent';
+  }
+
+  @override
   String setsAnalyze(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

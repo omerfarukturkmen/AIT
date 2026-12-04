@@ -571,6 +571,14 @@
   "setsEmptySlot": "Henüz video eklenmedi",
   "setsChooseVideo": "Video seç",
   "setsRemove": "Videoyu kaldır",
+  "setsPreparing": "Video hazırlanıyor %{percent}",
+  "@setsPreparing": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "setsAnalyze": "{count, plural, =0{Önce bir set ekle} =1{1 seti analiz et} other{{count} seti analiz et}}",
   "@setsAnalyze": {
     "placeholders": {

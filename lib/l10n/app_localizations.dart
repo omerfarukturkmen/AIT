@@ -2150,6 +2150,12 @@ abstract class AppLocalizations {
   /// **'Videoyu kaldır'**
   String get setsRemove;
 
+  /// No description provided for @setsPreparing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video hazırlanıyor %{percent}'**
+  String setsPreparing(int percent);
+
   /// No description provided for @setsAnalyze.
   ///
   /// In tr, this message translates to:

@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../app.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/exercise_catalog.dart';
+import '../../data/video_shrink/video_shrink.dart';
 import '../../models/set_video.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/page_scaffold.dart';
@@ -36,6 +37,9 @@ class _SetCollectorPageState extends State<SetCollectorPage> {
   );
   int? _loading;
 
+  /// Done share while the phone shrinks the picked video to 720p.
+  double? _preparing;
+
   List<SetVideo> get _videos => _slots.whereType<SetVideo>().toList();
 
   Future<void> _pick(int index) async {
@@ -43,22 +47,39 @@ class _SetCollectorPageState extends State<SetCollectorPage> {
     final messenger = ScaffoldMessenger.of(context);
     final file = await ImagePicker().pickVideo(source: ImageSource.gallery);
     if (file == null || !mounted) return;
-    setState(() => _loading = index);
+    setState(() {
+      _loading = index;
+      _preparing = null;
+    });
     try {
-      final bytes = await file.readAsBytes();
+      // Android/iOS: a 1080p/4K video becomes a small 720p copy, so the
+      // upload takes seconds. Elsewhere, or if that fails, the original.
+      final shrunk = await shrinkVideo(
+        file.path,
+        onProgress: (fraction) {
+          if (mounted) setState(() => _preparing = fraction);
+        },
+      );
+      final bytes = shrunk ?? await file.readAsBytes();
       if (bytes.lengthInBytes > SetCollectorPage.maxBytes) {
         messenger.showSnackBar(SnackBar(content: Text(l10n.errorTooLarge)));
         return;
       }
       if (!mounted) return;
+      final name = file.name.isNotEmpty ? file.name : 'video.mp4';
       setState(
         () => _slots[index] = SetVideo(
           bytes: bytes,
-          fileName: file.name.isNotEmpty ? file.name : 'video.mp4',
+          fileName: shrunk == null ? name : shrunkFileName(name),
         ),
       );
     } finally {
-      if (mounted) setState(() => _loading = null);
+      if (mounted) {
+        setState(() {
+          _loading = null;
+          _preparing = null;
+        });
+      }
     }
   }
 
@@ -113,6 +134,7 @@ class _SetCollectorPageState extends State<SetCollectorPage> {
                               number: i + 1,
                               video: _slots[i],
                               loading: _loading == i,
+                              preparing: _loading == i ? _preparing : null,
                               onPick: _loading == null ? () => _pick(i) : null,
                               onRemove: () => setState(() => _slots[i] = null),
                             ),
@@ -158,6 +180,9 @@ class _SlotCard extends StatelessWidget {
   final int number;
   final SetVideo? video;
   final bool loading;
+
+  /// Done share of shrinking the video; null when not shrinking.
+  final double? preparing;
   final VoidCallback? onPick;
   final VoidCallback onRemove;
 
@@ -166,6 +191,7 @@ class _SlotCard extends StatelessWidget {
     required this.number,
     required this.video,
     required this.loading,
+    this.preparing,
     required this.onPick,
     required this.onRemove,
   });
@@ -175,6 +201,7 @@ class _SlotCard extends StatelessWidget {
     final l10n = context.l10n;
     final video = this.video;
     final filled = video != null;
+    final preparing = loading ? this.preparing : null;
 
     return AppCard(
       borderColor: filled ? context.tokens.success : null,
@@ -202,7 +229,9 @@ class _SlotCard extends StatelessWidget {
                 Text(l10n.sessionSet(number), style: context.text.titleSmall),
                 const SizedBox(height: 2),
                 Text(
-                  filled
+                  preparing != null
+                      ? l10n.setsPreparing((preparing * 100).round())
+                      : filled
                       ? '${video.fileName} · '
                             '${(video.bytes.lengthInBytes / (1024 * 1024)).toStringAsFixed(1)} MB'
                       : l10n.setsEmptySlot,
@@ -215,9 +244,12 @@ class _SlotCard extends StatelessWidget {
           ),
           const SizedBox(width: Gap.sm),
           if (loading)
-            const SizedBox.square(
+            SizedBox.square(
               dimension: 24,
-              child: CircularProgressIndicator(strokeWidth: 2.4),
+              child: CircularProgressIndicator(
+                strokeWidth: 2.4,
+                value: preparing,
+              ),
             )
           else if (filled)
             IconButton(
