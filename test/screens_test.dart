@@ -452,8 +452,6 @@ void main() {
       setScreenSize(tester, _sizes['phone']!);
       await tester.pumpWidget(wrapApp(const ProgramPage()));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(const Key('day_1')));
-      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('day_1')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('pick_day_2')));

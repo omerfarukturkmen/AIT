@@ -1555,22 +1555,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Finish every workout of the week to earn a star. Miss a week and the streak starts over.';
 
   @override
-  String get programLevelTitle => 'Your level';
-
-  @override
-  String get programLevelBeginner => 'Beginner';
-
-  @override
-  String get programLevelIntermediate => 'Intermediate';
-
-  @override
-  String get programLevelAdvanced => 'Advanced';
-
-  @override
-  String get programLevelHint =>
-      'Sets and reps follow your level. Each week you complete makes the program a little harder.';
-
-  @override
   String get programCongratsTitle => 'Congratulations!';
 
   @override

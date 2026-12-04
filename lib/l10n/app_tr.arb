@@ -769,11 +769,6 @@
     }
   },
   "programStarsHint": "Haftanın bütün antrenmanlarını tamamla, yıldız kazan. Bir haftayı kaçırırsan seri sıfırlanır.",
-  "programLevelTitle": "Seviyen",
-  "programLevelBeginner": "Başlangıç",
-  "programLevelIntermediate": "Orta",
-  "programLevelAdvanced": "İleri",
-  "programLevelHint": "Set ve tekrar sayıları seviyene göre ayarlanır. Haftayı tamamladıkça program biraz zorlaşır.",
   "programCongratsTitle": "Tebrikler!",
   "programCongratsBody": "Bu haftanın bütün antrenmanlarını tamamladın ve bir yıldız kazandın. Serin: {stars} hafta.",
   "@programCongratsBody": {

@@ -1,9 +1,9 @@
 import '../models/workout_plan_model.dart';
 import 'exercise_catalog.dart';
 
-/// Default program at beginner volume: three workouts a week, made only of
-/// exercises the app can analyze. The user picks the weekday of each one
-/// (Monday, Wednesday and Friday by default) and the level scales it.
+/// Default beginner program: three workouts a week, made only of exercises
+/// the app can analyze. The user picks the weekday of each one; they start
+/// on Monday, Wednesday and Friday.
 final List<ProgramWorkout> programWorkouts = [
   ProgramWorkout(
     number: 1,
