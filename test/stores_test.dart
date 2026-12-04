@@ -107,6 +107,18 @@ void main() {
     expect(FavoriteExercisesStore.favorites.value, {ExerciseId.squat});
   });
 
+  test('BMI is calculated from the latest weigh-in, never the target', () {
+    final body = BodyProgress(
+      heightCm: 180,
+      targetWeightKg: 70,
+      weights: [
+        WeightEntry(date: DateTime(2026, 9, 1), kg: 90),
+        WeightEntry(date: DateTime(2026, 10, 1), kg: 81),
+      ],
+    );
+    expect(body.bmi, closeTo(81 / (1.8 * 1.8), 0.001));
+  });
+
   group('weekly program', () {
     // Wednesday 2026-10-28; its week starts on Monday 2026-10-26.
     var clock = DateTime(2026, 10, 28, 10);

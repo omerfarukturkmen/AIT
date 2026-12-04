@@ -7,6 +7,7 @@ import 'package:flutter_application_1/core/state/navigation_store.dart';
 import 'package:flutter_application_1/core/state/selected_exercise_store.dart';
 import 'package:flutter_application_1/core/state/workout_program_store.dart';
 import 'package:flutter_application_1/features/profile/profile_page.dart';
+import 'package:flutter_application_1/features/progress/progress_page.dart';
 import 'package:flutter_application_1/features/program/program_page.dart';
 import 'package:flutter_application_1/data/exercise_catalog.dart';
 import 'package:flutter_application_1/features/exercise_detail/exercise_detail_page.dart';
@@ -426,6 +427,72 @@ void main() {
     expect(find.byKey(const Key('photo_choose')), findsOneWidget);
     // No photo yet, so there is nothing to remove.
     expect(find.byKey(const Key('photo_remove')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('first visit: height, current and target weight give the BMI '
+      'and the distance to the goal', (tester) async {
+    BodyProgressStore.progress.value = BodyProgress.empty;
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(wrapApp(const ProgressPage()));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('body_setup')), findsOneWidget);
+
+    // Height and current weight are required; the target is optional.
+    await tester.tap(find.byKey(const Key('setup_save')));
+    await tester.pumpAndSettle();
+    expect(find.text(trL10n.progressRequired), findsNWidgets(2));
+
+    await tester.enterText(find.byKey(const Key('setup_height')), '170');
+    await tester.enterText(find.byKey(const Key('setup_current')), '80');
+    await tester.enterText(find.byKey(const Key('setup_target')), '70');
+    await tester.tap(find.byKey(const Key('setup_save')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('body_setup')), findsNothing);
+    final body = BodyProgressStore.progress.value;
+    expect(body.currentWeight, 80);
+    expect(body.targetWeightKg, 70);
+    // 80 / 1.70^2 = 27.7; the target (70 kg) would give 24.2.
+    expect(find.text('27.7'), findsOneWidget);
+    expect(find.text('24.2'), findsNothing);
+    await tester.ensureVisible(find.byKey(const Key('goal_remaining')));
+    expect(find.text(trL10n.progressToGoal('10')), findsOneWidget);
+    expect(find.text(trL10n.progressLastWeighIn(0)), findsOneWidget);
+
+    // This week's weigh-in moves the BMI and the distance to the goal.
+    await BodyProgressStore.addWeight(75);
+    await tester.pumpAndSettle();
+    expect(find.text('26.0'), findsOneWidget);
+    expect(find.text(trL10n.progressToGoal('5')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('BMI uses the current weight, not the target', (tester) async {
+    BodyProgressStore.progress.value = BodyProgress(
+      heightCm: 170,
+      targetWeightKg: 60,
+      weights: [WeightEntry(date: DateTime(2026, 10, 1), kg: 80)],
+    );
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(wrapApp(const ProgressPage()));
+    await tester.pumpAndSettle();
+    // 80 / 1.70^2 = 27.7 (the target 60 kg would give 20.8).
+    await tester.ensureVisible(find.byKey(const Key('bmi_based_on')));
+    expect(find.text('27.7'), findsOneWidget);
+    expect(find.text(trL10n.bmiBasedOn('80', '170')), findsOneWidget);
+
+    // A new current weight entered in "My details" updates the BMI.
+    await tester.ensureVisible(find.byKey(const Key('bmi_personalize')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('bmi_personalize')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('details_current')), '75');
+    await tester.tap(find.byKey(const Key('details_save')));
+    await tester.pumpAndSettle();
+    expect(BodyProgressStore.progress.value.currentWeight, 75);
+    expect(BodyProgressStore.progress.value.targetWeightKg, 60);
+    expect(find.text('26.0'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
