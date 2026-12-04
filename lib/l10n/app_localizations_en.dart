@@ -928,6 +928,44 @@ class AppLocalizationsEn extends AppLocalizations {
       'Prop up your phone, step back 2-3 meters and make sure your whole body is in the frame.';
 
   @override
+  String get filmSquat =>
+      'Put the phone at waist height, from the front or 45° to the side; step back 2-3 meters.';
+
+  @override
+  String get filmPushUp =>
+      'Put the phone on the floor, exactly to your side; your whole body should show.';
+
+  @override
+  String get filmBicepsCurl =>
+      'Put the phone at chest height, from the front or side; your arms and torso should show.';
+
+  @override
+  String get filmPlank =>
+      'Put the phone on the floor, exactly to your side; shoulders, hips and heels should show.';
+
+  @override
+  String get filmLunge =>
+      'Put the phone to your side at hip height; keep the space you step into in the frame.';
+
+  @override
+  String get checkTitle => 'Before you record';
+
+  @override
+  String get checkWholeBody =>
+      'Keep your whole body in the frame for the whole set (the outline on screen helps).';
+
+  @override
+  String get checkPhoneSteady =>
+      'Lean the phone against something; don\'t hold it.';
+
+  @override
+  String get checkLight =>
+      'Use a bright room, with the light in front of you, not behind.';
+
+  @override
+  String get checkReady => 'I\'m ready, start recording';
+
+  @override
   String get recordGetReady => 'Get ready…';
 
   @override

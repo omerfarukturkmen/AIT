@@ -55,6 +55,16 @@ extension ExerciseInfo on ExerciseId {
     ExerciseId.shoulderPress => l10n.exerciseShoulderPress,
   };
 
+  /// Where to put the phone for this exercise (angle and distance).
+  String filmingTip(AppLocalizations l10n) => switch (this) {
+    ExerciseId.squat => l10n.filmSquat,
+    ExerciseId.pushUp => l10n.filmPushUp,
+    ExerciseId.bicepsCurl => l10n.filmBicepsCurl,
+    ExerciseId.plank => l10n.filmPlank,
+    ExerciseId.lunge => l10n.filmLunge,
+    ExerciseId.deadlift || ExerciseId.shoulderPress => l10n.recordFramingHint,
+  };
+
   String description(AppLocalizations l10n) => switch (this) {
     ExerciseId.squat => l10n.exerciseSquatDescription,
     ExerciseId.pushUp => l10n.exercisePushUpDescription,

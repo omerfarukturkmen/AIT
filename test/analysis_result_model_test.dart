@@ -266,4 +266,13 @@ void main() {
     expect(result.invalidRepNumbers, [1]);
     expect(result.validRepsWithIssues, 1);
   });
+
+  test('every analyzable exercise has its own filming tip', () {
+    final tips = {
+      for (final e in ExerciseId.values.where((e) => e.analysisSupported))
+        e: e.filmingTip(trL10n),
+    };
+    expect(tips.values.toSet(), hasLength(tips.length));
+    expect(tips[ExerciseId.plank], contains('yandan'));
+  });
 }

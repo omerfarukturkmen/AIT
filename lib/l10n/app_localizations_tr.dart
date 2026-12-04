@@ -928,6 +928,43 @@ class AppLocalizationsTr extends AppLocalizations {
       'Telefonu sabitle, 2-3 metre geri çekil ve tüm vücudunun çerçeveye girdiğinden emin ol.';
 
   @override
+  String get filmSquat =>
+      'Telefonu bel hizasında, önden ya da 45° çaprazdan koy; 2-3 metre geri çekil.';
+
+  @override
+  String get filmPushUp =>
+      'Telefonu yere, tam yandan koy; baştan ayağa vücudun görünsün.';
+
+  @override
+  String get filmBicepsCurl =>
+      'Telefonu göğüs hizasında, önden ya da yandan koy; kolların ve gövden görünsün.';
+
+  @override
+  String get filmPlank =>
+      'Telefonu yere, tam yandan koy; omuz, kalça ve topukların görünsün.';
+
+  @override
+  String get filmLunge =>
+      'Telefonu yandan, kalça hizasında koy; adım attığın alan da kadraja girsin.';
+
+  @override
+  String get checkTitle => 'Kayda başlamadan önce';
+
+  @override
+  String get checkWholeBody =>
+      'Hareket boyunca tüm vücudun kadrajda kalsın (ekrandaki çerçeve rehber olur).';
+
+  @override
+  String get checkPhoneSteady => 'Telefonu bir yere yasla; elde tutma.';
+
+  @override
+  String get checkLight =>
+      'Ortam aydınlık olsun, ışık arkandan değil önünden gelsin.';
+
+  @override
+  String get checkReady => 'Hazırım, kayda başla';
+
+  @override
   String get recordGetReady => 'Hazırlan…';
 
   @override

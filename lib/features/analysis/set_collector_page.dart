@@ -138,7 +138,8 @@ class _SetCollectorPageState extends State<SetCollectorPage> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            l10n.setsHint,
+                            '${l10n.setsHint}\n\n'
+                            '${widget.exercise.filmingTip(l10n)}',
                             style: context.text.bodyMedium?.copyWith(
                               color: context.tokens.textSecondary,
                             ),

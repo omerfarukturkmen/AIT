@@ -515,6 +515,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text(trL10n.setsAnalyze(2)), findsOneWidget);
+    expect(
+      find.textContaining(ExerciseId.pushUp.filmingTip(trL10n)),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('slot_pick_3')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('slot_remove_1')));

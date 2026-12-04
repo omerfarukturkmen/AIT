@@ -143,6 +143,23 @@ class _RecordPageState extends State<RecordPage> {
     }
   }
 
+  bool _checklistDone = false;
+
+  /// Before the first set: a short checklist with this exercise's camera
+  /// position, so videos are usable before they are uploaded.
+  Future<void> _confirmAndStart() async {
+    if (!_checklistDone && widget.previousSets.isEmpty) {
+      final ready = await showModalBottomSheet<bool>(
+        context: context,
+        showDragHandle: true,
+        builder: (sheetContext) => _ChecklistSheet(exercise: widget.exercise),
+      );
+      if (ready != true || !mounted) return;
+      _checklistDone = true;
+    }
+    _startCountdown();
+  }
+
   void _startCountdown() {
     setState(() {
       _state = _RecordState.countdown;
@@ -362,9 +379,9 @@ class _RecordPageState extends State<RecordPage> {
                     hint: switch (_state) {
                       _RecordState.recording => l10n.recordRecordingHint,
                       _RecordState.countdown => l10n.recordGetReady,
-                      _ => l10n.recordFramingHint,
+                      _ => widget.exercise.filmingTip(l10n),
                     },
-                    onStart: _startCountdown,
+                    onStart: _confirmAndStart,
                     onStop: _stopRecording,
                     onCancelCountdown: _cancelCountdown,
                   ),
@@ -376,6 +393,54 @@ class _RecordPageState extends State<RecordPage> {
 }
 
 /// Body outline showing where to stand.
+class _ChecklistSheet extends StatelessWidget {
+  final ExerciseId exercise;
+
+  const _ChecklistSheet({required this.exercise});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final items = [
+      (Icons.videocam_outlined, exercise.filmingTip(l10n)),
+      (Icons.accessibility_new_rounded, l10n.checkWholeBody),
+      (Icons.phone_android_rounded, l10n.checkPhoneSteady),
+      (Icons.wb_sunny_outlined, l10n.checkLight),
+    ];
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.xl, Gap.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.checkTitle, style: context.text.titleLarge),
+            const SizedBox(height: Gap.lg),
+            for (final (icon, text) in items)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Gap.md),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(icon, size: 22, color: context.colors.primary),
+                    const SizedBox(width: Gap.md),
+                    Expanded(child: Text(text, style: context.text.bodyMedium)),
+                  ],
+                ),
+              ),
+            const SizedBox(height: Gap.sm),
+            FilledButton(
+              key: const Key('checklist_ready'),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.checkReady),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _FramingGuide extends StatelessWidget {
   const _FramingGuide();
 
