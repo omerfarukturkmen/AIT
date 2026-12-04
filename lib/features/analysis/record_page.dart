@@ -52,7 +52,8 @@ class RecordPage extends StatefulWidget {
 }
 
 class _RecordPageState extends State<RecordPage> {
-  static const maxDuration = Duration(seconds: 60);
+  /// Recording stops by itself at the exercise's video limit.
+  Duration get maxDuration => widget.exercise.maxVideoDuration;
 
   final FlutterTts _tts = FlutterTts();
   List<CameraDescription> _cameras = const [];

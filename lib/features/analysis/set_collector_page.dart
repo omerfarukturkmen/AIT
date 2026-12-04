@@ -52,6 +52,22 @@ class _SetCollectorPageState extends State<SetCollectorPage> {
       _preparing = null;
     });
     try {
+      // Long videos would only wait in the upload and be refused.
+      final duration = await videoDuration(file.path);
+      final limit = widget.exercise.maxVideoDuration;
+      if (duration != null && isVideoTooLong(duration, limit)) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              l10n.errorVideoTooLong(
+                formatMinutes(duration),
+                formatMinutes(limit),
+              ),
+            ),
+          ),
+        );
+        return;
+      }
       // Android/iOS: a 1080p/4K video becomes a small 720p copy, so the
       // upload takes seconds. Elsewhere, or if that fails, the original.
       final shrunk = await shrinkVideo(

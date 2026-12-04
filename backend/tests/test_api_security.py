@@ -40,6 +40,7 @@ import ai_analyzer  # noqa: E402
 import auth  # noqa: E402
 import main  # noqa: E402
 import models  # noqa: E402
+import video_limits  # noqa: E402
 from database import SessionLocal  # noqa: E402
 
 PROTECTED = [
@@ -241,3 +242,59 @@ def test_delete_account_erases_all_user_data(client):
     assert db.query(models.Video).count() == 1
     assert db.query(models.AnalysisResult).count() == 1
     db.close()
+
+
+
+@pytest.mark.parametrize(
+    "exercise,seconds,status",
+    [
+        ("squat", 85.0, 202),
+        ("squat", 91.5, 202),  # stopped right at the limit
+        ("squat", 252.0, 422),
+        ("plank", 150.0, 202),
+        ("plank", 600.0, 422),
+        ("squat", None, 202),  # unknown duration: the analysis decides
+    ],
+)
+def test_upload_duration_limit(client, monkeypatch, exercise, seconds, status):
+    _, alice = _signup(client, "alice@example.com")
+    monkeypatch.setattr(video_limits, "duration_seconds", lambda path: seconds)
+    before = set(os.listdir(main.UPLOAD_FOLDER))
+
+    response = _upload(client, alice, exercise_type=exercise)
+
+    assert response.status_code == status
+    if status == 422:
+        detail = response.json()["detail"]
+        assert "4:12" in detail or "10:00" in detail
+        assert set(os.listdir(main.UPLOAD_FOLDER)) == before
+        db = SessionLocal()
+        assert db.query(models.Video).count() == 0
+        db.close()
+
+
+def test_browser_recordings_skip_the_header_length(client, monkeypatch):
+    # WebM headers carry no reliable length; the conversion cuts them.
+    _, alice = _signup(client, "alice@example.com")
+    monkeypatch.setattr(video_limits, "duration_seconds", lambda path: 1e9)
+    webm = b"\x1a\x45\xdf\xa3" + b"\x00" * 40
+
+    response = _upload(client, alice, filename="recording.webm", content=webm)
+
+    assert response.status_code == 202
+
+
+def test_video_duration_is_read_from_a_real_file(tmp_path):
+    cv2 = pytest.importorskip("cv2")
+    np = pytest.importorskip("numpy")
+    path = str(tmp_path / "clip.mp4")
+    writer = cv2.VideoWriter(path, cv2.VideoWriter_fourcc(*"mp4v"), 30, (64, 48))
+    for _ in range(90):
+        writer.write(np.zeros((48, 64, 3), dtype=np.uint8))
+    writer.release()
+
+    assert video_limits.duration_seconds(path) == pytest.approx(3.0, abs=0.1)
+    assert video_limits.duration_seconds(str(tmp_path / "missing.mp4")) is None
+    assert video_limits.format_minutes(252) == "4:12"
+    assert video_limits.max_seconds("plank") == 180
+    assert video_limits.max_seconds("squat") == 90
