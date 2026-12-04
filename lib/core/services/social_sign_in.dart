@@ -43,11 +43,6 @@ class SocialSignIn {
     SocialProvider.apple => _isApplePlatform && SocialSignInConfig.appleEnabled,
   };
 
-  /// Providers to offer on this build and platform; empty hides the
-  /// social sign-in section entirely instead of showing buttons that fail.
-  static List<SocialProvider> get availableProviders =>
-      SocialProvider.values.where(isAvailable).toList();
-
   /// Signs in with the provider and exchanges its ID token for an AIT
   /// session. Returns null if the user cancelled.
   static Future<AuthSession?> signIn(SocialProvider provider) async {

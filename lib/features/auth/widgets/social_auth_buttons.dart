@@ -12,54 +12,44 @@ class SocialAuthButtons extends StatelessWidget {
   final bool enabled;
   final ValueChanged<SocialProvider> onPressed;
 
-  /// Providers to show; defaults to the ones configured for this build.
-  final List<SocialProvider>? providers;
-
   const SocialAuthButtons({
     super.key,
     required this.isSignUp,
     required this.onPressed,
     this.enabled = true,
-    this.providers,
   });
-
-  /// Whether the "or" divider and the buttons should appear at all.
-  static bool get hasAny => SocialSignIn.availableProviders.isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final shown = providers ?? SocialSignIn.availableProviders;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (shown.contains(SocialProvider.google))
-          _SocialButton(
-            label: isSignUp ? l10n.authGoogleSignUp : l10n.authGoogleContinue,
-            logo: const GoogleLogo(size: 18),
-            background: isDark ? const Color(0xFF131314) : Colors.white,
-            foreground: isDark
-                ? const Color(0xFFE3E3E3)
-                : const Color(0xFF1F1F1F),
-            border: isDark ? const Color(0xFF8E918F) : const Color(0xFF747775),
-            onPressed: enabled ? () => onPressed(SocialProvider.google) : null,
+        _SocialButton(
+          label: isSignUp ? l10n.authGoogleSignUp : l10n.authGoogleContinue,
+          logo: const GoogleLogo(size: 18),
+          background: isDark ? const Color(0xFF131314) : Colors.white,
+          foreground: isDark
+              ? const Color(0xFFE3E3E3)
+              : const Color(0xFF1F1F1F),
+          border: isDark ? const Color(0xFF8E918F) : const Color(0xFF747775),
+          onPressed: enabled ? () => onPressed(SocialProvider.google) : null,
+        ),
+        const SizedBox(height: Gap.md),
+        _SocialButton(
+          label: isSignUp ? l10n.authAppleSignUp : l10n.authAppleContinue,
+          logo: Icon(
+            Icons.apple,
+            size: 21,
+            color: isDark ? Colors.black : Colors.white,
           ),
-        if (shown.length > 1) const SizedBox(height: Gap.md),
-        if (shown.contains(SocialProvider.apple))
-          _SocialButton(
-            label: isSignUp ? l10n.authAppleSignUp : l10n.authAppleContinue,
-            logo: Icon(
-              Icons.apple,
-              size: 21,
-              color: isDark ? Colors.black : Colors.white,
-            ),
-            background: isDark ? Colors.white : Colors.black,
-            foreground: isDark ? Colors.black : Colors.white,
-            border: isDark ? Colors.white : Colors.black,
-            onPressed: enabled ? () => onPressed(SocialProvider.apple) : null,
-          ),
+          background: isDark ? Colors.white : Colors.black,
+          foreground: isDark ? Colors.black : Colors.white,
+          border: isDark ? Colors.white : Colors.black,
+          onPressed: enabled ? () => onPressed(SocialProvider.apple) : null,
+        ),
       ],
     );
   }

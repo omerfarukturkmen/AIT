@@ -324,17 +324,14 @@ class _RegisterFormState extends State<RegisterForm> {
               isLoading: _isLoading,
               onPressed: _submit,
             ),
-            // Only sign-in methods that work on this build are offered.
-            if (SocialAuthButtons.hasAny) ...[
-              const SizedBox(height: Gap.xl),
-              const AuthOrDivider(),
-              const SizedBox(height: Gap.xl),
-              SocialAuthButtons(
-                isSignUp: true,
-                enabled: !_isLoading,
-                onPressed: widget.onSocialPressed,
-              ),
-            ],
+            const SizedBox(height: Gap.xl),
+            const AuthOrDivider(),
+            const SizedBox(height: Gap.xl),
+            SocialAuthButtons(
+              isSignUp: true,
+              enabled: !_isLoading,
+              onPressed: widget.onSocialPressed,
+            ),
             const SizedBox(height: Gap.lg),
             AuthSwitchPrompt(
               question: l10n.authHaveAccount,
