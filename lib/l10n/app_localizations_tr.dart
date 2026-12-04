@@ -114,6 +114,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Videoda vücudun net görünmedi. Telefonu sabitle, tüm vücudun kadrajda olsun ve iyi ışıkta tekrar çek.';
 
   @override
+  String get analysisErrorExerciseMismatch =>
+      'Video seçtiğin harekete benzemiyor. Ana sayfada doğru hareketi seçip videoyu yeniden yükle.';
+
+  @override
   String get analysisErrorUnreadable =>
       'Video açılamadı ya da eksik. Dosya bozuk olabilir; telefonunun kamerasıyla yeniden çekip tekrar yükle.';
 

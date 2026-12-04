@@ -113,6 +113,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your body wasn\'t clearly visible in the video. Keep the phone steady, get your whole body in frame and record again in good light.';
 
   @override
+  String get analysisErrorExerciseMismatch =>
+      'The video doesn\'t look like the exercise you chose. Pick the right exercise on the home screen and upload the video again.';
+
+  @override
   String get analysisErrorUnreadable =>
       'The video couldn\'t be opened or is incomplete. The file may be damaged; record it again with your phone\'s camera and upload it.';
 

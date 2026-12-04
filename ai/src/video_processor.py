@@ -491,7 +491,7 @@ def run_video_analysis(
     total_read = session.frames_read if session.frames_read > 0 else session.total_frames
 
     # --- 5) Result assembly (domain + schema 1.0) once at end ---
-    return _assemble_pipeline_result(
+    result = _assemble_pipeline_result(
         project_root=project_root,
         resolved_video=resolved_video,
         file_size=file_size,
@@ -514,6 +514,8 @@ def run_video_analysis(
         squat_metric_frames=session.squat_metric_frames,
         write_json=write_json,
     )
+    result["metrics"]["motion"] = session.motion_profile.summary()
+    return result
 
 
 def analyze_video(

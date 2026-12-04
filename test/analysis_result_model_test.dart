@@ -275,4 +275,15 @@ void main() {
     expect(tips.values.toSet(), hasLength(tips.length));
     expect(tips[ExerciseId.plank], contains('yandan'));
   });
+
+  test('a video of another exercise gets its own message', () {
+    expect(
+      analysisFailureText(trL10n, 'exercise_mismatch'),
+      contains('seçtiğin harekete benzemiyor'),
+    );
+    expect(
+      analysisFailureText(enL10n, 'exercise_mismatch'),
+      contains("doesn't look like the exercise"),
+    );
+  });
 }

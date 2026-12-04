@@ -22,6 +22,7 @@ _AI_SRC = _REPO_ROOT / "ai" / "src"
 if str(_AI_SRC) not in sys.path:
     sys.path.insert(0, str(_AI_SRC))
 
+import exercise_check  # noqa: E402
 from exercise_registry import display_exercise_name  # noqa: E402
 from pose_detector import resolve_pose_model_path  # noqa: E402
 from visibility_utils import ANALYSIS_STATUS_INSUFFICIENT_VISIBILITY  # noqa: E402
@@ -90,7 +91,12 @@ PARTIAL_BODY_WARNING = "Vücudun bazı karelerde tam görünmedi; sonuçları ko
 
 # Failure and warning codes are part of the API: the app turns them into
 # text in the user's language. The Turkish texts serve older app versions.
+EXERCISE_MISMATCH_MESSAGE = (
+    "Video seçtiğin harekete benzemiyor. Doğru hareketi seçip tekrar yükle."
+)
+
 FAILURE_MESSAGES: dict[str, str] = {
+    "exercise_mismatch": EXERCISE_MISMATCH_MESSAGE,
     "no_person_visible": NO_PERSON_MESSAGE,
     "video_unreadable": UNREADABLE_MESSAGE,
     "video_too_short": TOO_SHORT_MESSAGE,
@@ -384,6 +390,15 @@ def analyze_video(
         ai_result = analysis.get("domain_result") or analysis["ai_result"]
         metrics = analysis["metrics"]
         quality_warnings = _check_video_quality(ai_result, metrics)
+        # A curl picked for a squat video (and similar) would still get
+        # reps and a score: refuse clear mismatches instead.
+        shown = exercise_check.mismatch(normalized, metrics.get("motion"))
+        if shown is not None:
+            raise AnalysisError(
+                f"Video does not look like {normalized}: {shown}",
+                status_code=422,
+                code="exercise_mismatch",
+            )
         schema = analysis.get("ai_result") or {}
         score, score_components = _select_score(ai_result, schema, metrics)
         top_feedback = list((schema.get("feedback") or {}).get("top") or [])

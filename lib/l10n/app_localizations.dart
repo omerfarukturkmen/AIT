@@ -284,6 +284,12 @@ abstract class AppLocalizations {
   /// **'Videoda vücudun net görünmedi. Telefonu sabitle, tüm vücudun kadrajda olsun ve iyi ışıkta tekrar çek.'**
   String get analysisErrorNoPerson;
 
+  /// No description provided for @analysisErrorExerciseMismatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video seçtiğin harekete benzemiyor. Ana sayfada doğru hareketi seçip videoyu yeniden yükle.'**
+  String get analysisErrorExerciseMismatch;
+
   /// No description provided for @analysisErrorUnreadable.
   ///
   /// In tr, this message translates to:
