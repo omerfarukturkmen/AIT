@@ -25,6 +25,7 @@ from tests.test_api_security import MP4_BYTES, _fake_analysis, _signup, _upload
 import account_recovery  # noqa: E402
 import ai_analyzer  # noqa: E402
 import analysis_jobs  # noqa: E402
+import mailer  # noqa: E402
 import main  # noqa: E402
 import models  # noqa: E402
 import social_auth  # noqa: E402
@@ -377,11 +378,69 @@ def test_verification_code_can_be_resent(client):
     second = _latest_code()
 
     assert response.status_code == 202
-    old = client.post("/auth/email-verification/confirm", headers=alice, json={"code": first})
-    if first != second:
-        assert old.status_code == 400  # the previous code was replaced
+    assert response.json()["sent"] is True
     new = client.post("/auth/email-verification/confirm", headers=alice, json={"code": second})
     assert new.status_code == 200
+
+
+def test_previous_code_still_works_after_a_new_one(client):
+    # The first e-mail can arrive after "send a new code"; its code must work.
+    _, alice = _signup(client, "alice@example.com")
+    first = _latest_code()
+    time.sleep(0.02)
+    client.post("/auth/email-verification/request", headers=alice)
+
+    old = client.post("/auth/email-verification/confirm", headers=alice, json={"code": first})
+    assert old.status_code == 200
+    assert client.get("/auth/me", headers=alice).json()["email_verified"] is True
+
+
+def test_only_the_two_newest_codes_stay_open(client):
+    _, alice = _signup(client, "alice@example.com")
+    first = _latest_code()
+    for _ in range(2):
+        time.sleep(0.02)
+        client.post("/auth/email-verification/request", headers=alice)
+    third = _latest_code()
+
+    if first != third:
+        dropped = client.post("/auth/email-verification/confirm", headers=alice, json={"code": first})
+        assert dropped.status_code == 400
+    ok = client.post("/auth/email-verification/confirm", headers=alice, json={"code": third})
+    assert ok.status_code == 200
+
+
+def test_opening_the_code_screen_sends_only_when_no_code_is_waiting(client):
+    _, alice = _signup(client, "alice@example.com")
+    sent_at_signup = len(list(OUTBOX_DIR.glob("*.eml")))
+
+    waiting = client.post("/auth/email-verification/request?if_missing=true", headers=alice)
+    assert waiting.status_code == 202
+    assert waiting.json()["sent"] is False
+    assert len(list(OUTBOX_DIR.glob("*.eml"))) == sent_at_signup
+
+    db = SessionLocal()
+    for record in db.query(models.OneTimeCode).all():
+        record.expires_at = models.utcnow() - timedelta(seconds=1)
+    db.commit()
+    db.close()
+
+    expired = client.post("/auth/email-verification/request?if_missing=true", headers=alice)
+    assert expired.json()["sent"] is True
+    assert len(list(OUTBOX_DIR.glob("*.eml"))) == sent_at_signup + 1
+    ok = client.post("/auth/email-verification/confirm", headers=alice, json={"code": _latest_code()})
+    assert ok.status_code == 200
+
+
+def test_a_failing_mail_server_does_not_fail_the_request(client, monkeypatch):
+    _, alice = _signup(client, "alice@example.com")
+
+    def boom(*args, **kwargs):
+        raise OSError("smtp down")
+
+    monkeypatch.setattr(mailer, "send_email", boom)
+    response = client.post("/auth/email-verification/request", headers=alice)
+    assert response.status_code == 202
 
 
 # --- Google / Apple sign-in -----------------------------------------------

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/state/app_settings_store.dart';
 import 'package:flutter_application_1/core/state/auth_store.dart';
 import 'package:flutter_application_1/features/auth/auth_page.dart';
+import 'package:flutter_application_1/features/auth/verify_email_sheet.dart';
+import 'package:flutter_application_1/models/auth_session_model.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -248,5 +250,37 @@ void main() {
     await _tapVisible(tester, button);
     expect(AppSettingsStore.settings.value.languageCode, 'tr');
     expect(find.descendant(of: button, matching: find.text('EN')), findsOneWidget);
+  });
+
+  testWidgets('code screen asks for a code only if none is still valid', (
+    tester,
+  ) async {
+    AuthStore.session.value = AuthSession.fromJson(_sessionJson('Ayşe'));
+    final requests = <Uri>[];
+
+    await http.runWithClient(
+      () async {
+        await tester.pumpWidget(
+          wrapApp(const Scaffold(body: VerifyEmailSheet())),
+        );
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+      },
+      () => MockClient((request) async {
+        requests.add(request.url);
+        return http.Response(
+          jsonEncode({'message': 'ok', 'sent': true}),
+          202,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      }),
+    );
+
+    expect(requests, hasLength(1));
+    expect(requests.single.path, '/auth/email-verification/request');
+    expect(requests.single.queryParameters['if_missing'], 'true');
+    expect(find.text('Yeni kod e-posta adresine gönderildi.'), findsOneWidget);
+    expect(find.text('123456'), findsNothing);
   });
 }
