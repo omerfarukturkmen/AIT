@@ -15,6 +15,9 @@ import 'package:flutter_application_1/features/legal/legal_page.dart';
 import 'package:flutter_application_1/features/navigation/main_navigation_page.dart';
 import 'package:flutter_application_1/features/onboarding/onboarding_page.dart';
 import 'package:flutter_application_1/features/result/result_page.dart';
+import 'package:flutter_application_1/features/result/session_result_page.dart';
+import 'package:flutter_application_1/core/app_exception.dart';
+import 'package:flutter_application_1/models/set_video.dart';
 import 'package:flutter_application_1/features/settings/settings_page.dart';
 import 'package:flutter_application_1/l10n/form_issues.dart';
 import 'package:flutter_application_1/models/analysis_result_model.dart';
@@ -429,6 +432,83 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('three sets show an average, each set and a form drop', (
+    tester,
+  ) async {
+    AnalysisResult set(int index, int score, int reps) =>
+        AnalysisResult.fromPayload(
+          resultPayload(
+            score: score,
+            reps: reps,
+            errors: index == 3 ? ['insufficient_depth'] : const [],
+            setGroup: 'g-123456',
+            setIndex: index,
+          ),
+        );
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(
+      wrapApp(
+        SessionResultPage(
+          exercise: ExerciseId.squat,
+          outcomes: [
+            SetOutcome(index: 1, result: set(1, 90, 10)),
+            SetOutcome(index: 2, result: set(2, 80, 10)),
+            SetOutcome(index: 3, result: set(3, 70, 8)),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('80'), findsWidgets); // average of 90, 80, 70
+    expect(find.text('28'), findsOneWidget); // total reps
+    expect(find.byKey(const Key('session_fatigue')), findsOneWidget);
+    for (final n in [1, 2, 3]) {
+      expect(find.byKey(Key('set_$n')), findsOneWidget);
+    }
+    expect(
+      find.text(formIssue(trL10n, 'insufficient_depth').title),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.byKey(const Key('set_3')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('set_3')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ResultPage), findsOneWidget);
+  });
+
+  testWidgets('a set that failed is listed with its reason', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(
+      wrapApp(
+        SessionResultPage(
+          exercise: ExerciseId.pushUp,
+          outcomes: [
+            SetOutcome(
+              index: 1,
+              result: AnalysisResult.fromPayload(
+                resultPayload(
+                  exerciseType: 'push-up',
+                  setIndex: 1,
+                  setGroup: 'g-123456',
+                ),
+              ),
+            ),
+            const SetOutcome(
+              index: 2,
+              error: AppException(ErrorKind.analysisFailed),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('set_2')), findsOneWidget);
+    expect(find.byKey(const Key('session_fatigue')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('settings offer only light and dark themes', (tester) async {
     setScreenSize(tester, _sizes['phone']!);
     await tester.pumpWidget(wrapApp(const SettingsPage()));
@@ -482,8 +562,9 @@ void main() {
     tester,
   ) async {
     setScreenSize(tester, _sizes['phone']!);
-    AppSettingsStore.settings.value = AppSettingsStore.settings.value
-        .copyWith(languageCode: 'tr');
+    AppSettingsStore.settings.value = AppSettingsStore.settings.value.copyWith(
+      languageCode: 'tr',
+    );
     await tester.pumpWidget(wrapApp(const OnboardingPage()));
     await tester.pumpAndSettle();
     final toggle = find.byKey(const Key('language_toggle'));

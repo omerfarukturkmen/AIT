@@ -112,3 +112,7 @@ class AnalysisResult(Base):
     # Why a failed analysis failed (e.g. "video_too_short"); the app shows
     # it in the user's language. feedback holds the Turkish text.
     error_code = Column(String)
+    # Sets of one exercise uploaded together share a client-made group id;
+    # set_index is the set's 1-based number. Both are empty for single videos.
+    set_group = Column(String(36), index=True)
+    set_index = Column(Integer)

@@ -234,19 +234,29 @@ void main() {
   }
 
   testWidgets('language button switches back and forth', (tester) async {
-    AppSettingsStore.settings.value = AppSettingsStore.settings.value
-        .copyWith(languageCode: 'tr');
+    AppSettingsStore.settings.value = AppSettingsStore.settings.value.copyWith(
+      languageCode: 'tr',
+    );
     await _pumpAuthPage(tester);
     final button = find.byKey(const Key('language_button'));
 
-    expect(find.descendant(of: button, matching: find.text('EN')), findsOneWidget);
+    expect(
+      find.descendant(of: button, matching: find.text('EN')),
+      findsOneWidget,
+    );
     await _tapVisible(tester, button);
     expect(AppSettingsStore.settings.value.languageCode, 'en');
-    expect(find.descendant(of: button, matching: find.text('TR')), findsOneWidget);
+    expect(
+      find.descendant(of: button, matching: find.text('TR')),
+      findsOneWidget,
+    );
 
     // The second tap used to set English again.
     await _tapVisible(tester, button);
     expect(AppSettingsStore.settings.value.languageCode, 'tr');
-    expect(find.descendant(of: button, matching: find.text('EN')), findsOneWidget);
+    expect(
+      find.descendant(of: button, matching: find.text('EN')),
+      findsOneWidget,
+    );
   });
 }

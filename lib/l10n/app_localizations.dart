@@ -1997,7 +1997,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeNewAnalysisBody.
   ///
   /// In tr, this message translates to:
-  /// **'Hareketi seç, sonra videonu yükle ya da kamerayla kaydet.'**
+  /// **'Hareketi seç, sonra aynı hareketin 1-3 setini yükle ya da kamerayla çek.'**
   String get homeNewAnalysisBody;
 
   /// No description provided for @homeUploadVideo.
@@ -2011,6 +2011,102 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kamerayla kaydet'**
   String get homeRecordVideo;
+
+  /// No description provided for @progressUploadingSet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Set {current}/{total} yükleniyor'**
+  String progressUploadingSet(int current, int total);
+
+  /// No description provided for @progressProcessingSets.
+  ///
+  /// In tr, this message translates to:
+  /// **'Setler analiz ediliyor ({done}/{total} tamamlandı)'**
+  String progressProcessingSets(int done, int total);
+
+  /// No description provided for @sessionSetCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} set'**
+  String sessionSetCount(int count);
+
+  /// No description provided for @sessionSet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Set {number}'**
+  String sessionSet(int number);
+
+  /// No description provided for @sessionSetsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Setler'**
+  String get sessionSetsTitle;
+
+  /// No description provided for @sessionAverageScore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ortalama form puanı'**
+  String get sessionAverageScore;
+
+  /// No description provided for @sessionTotalReps.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam tekrar'**
+  String get sessionTotalReps;
+
+  /// No description provided for @sessionTotalHold.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam süre'**
+  String get sessionTotalHold;
+
+  /// No description provided for @sessionSetFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu set analiz edilemedi.'**
+  String get sessionSetFailed;
+
+  /// No description provided for @sessionFatigue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son setlerde form puanın düştü. Setler arasında biraz daha dinlenmeyi ya da tekrar sayısını azaltmayı dene.'**
+  String get sessionFatigue;
+
+  /// No description provided for @voiceSessionSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'Analiz tamamlandı. {sets} setin ortalama puanı {score}. Toplam {reps} tekrar.'**
+  String voiceSessionSummary(int sets, int score, int reps);
+
+  /// No description provided for @recordSetSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Set {number} kaydedildi'**
+  String recordSetSaved(int number);
+
+  /// No description provided for @recordSetsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı hareketin 3 setine kadar kaydedebilirsin; setler farklı açılardan da çekilebilir.'**
+  String get recordSetsHint;
+
+  /// No description provided for @recordAnotherSet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Set {number}\'i çek'**
+  String recordAnotherSet(int number);
+
+  /// No description provided for @recordAnalyzeSets.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{Analize gönder} other{{count} seti analiz et}}'**
+  String recordAnalyzeSets(int count);
+
+  /// No description provided for @uploadMaxSets.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla 3 set yükleyebilirsin; ilk 3 video alındı.'**
+  String get uploadMaxSets;
 
   /// No description provided for @homeCaptureTip.
   ///

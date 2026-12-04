@@ -1081,13 +1081,86 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get homeNewAnalysisBody =>
-      'Hareketi seç, sonra videonu yükle ya da kamerayla kaydet.';
+      'Hareketi seç, sonra aynı hareketin 1-3 setini yükle ya da kamerayla çek.';
 
   @override
   String get homeUploadVideo => 'Video yükle';
 
   @override
   String get homeRecordVideo => 'Kamerayla kaydet';
+
+  @override
+  String progressUploadingSet(int current, int total) {
+    return 'Set $current/$total yükleniyor';
+  }
+
+  @override
+  String progressProcessingSets(int done, int total) {
+    return 'Setler analiz ediliyor ($done/$total tamamlandı)';
+  }
+
+  @override
+  String sessionSetCount(int count) {
+    return '$count set';
+  }
+
+  @override
+  String sessionSet(int number) {
+    return 'Set $number';
+  }
+
+  @override
+  String get sessionSetsTitle => 'Setler';
+
+  @override
+  String get sessionAverageScore => 'Ortalama form puanı';
+
+  @override
+  String get sessionTotalReps => 'Toplam tekrar';
+
+  @override
+  String get sessionTotalHold => 'Toplam süre';
+
+  @override
+  String get sessionSetFailed => 'Bu set analiz edilemedi.';
+
+  @override
+  String get sessionFatigue =>
+      'Son setlerde form puanın düştü. Setler arasında biraz daha dinlenmeyi ya da tekrar sayısını azaltmayı dene.';
+
+  @override
+  String voiceSessionSummary(int sets, int score, int reps) {
+    return 'Analiz tamamlandı. $sets setin ortalama puanı $score. Toplam $reps tekrar.';
+  }
+
+  @override
+  String recordSetSaved(int number) {
+    return 'Set $number kaydedildi';
+  }
+
+  @override
+  String get recordSetsHint =>
+      'Aynı hareketin 3 setine kadar kaydedebilirsin; setler farklı açılardan da çekilebilir.';
+
+  @override
+  String recordAnotherSet(int number) {
+    return 'Set $number\'i çek';
+  }
+
+  @override
+  String recordAnalyzeSets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seti analiz et',
+      one: 'Analize gönder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get uploadMaxSets =>
+      'En fazla 3 set yükleyebilirsin; ilk 3 video alındı.';
 
   @override
   String get homeCaptureTip =>

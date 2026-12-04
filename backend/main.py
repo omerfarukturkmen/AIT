@@ -201,6 +201,10 @@ def _looks_like_video(header: bytes, extension: str) -> bool:
     return len(header) >= 8 and header[4:8] in _ISO_BMFF_BOXES
 
 
+# Sets of one exercise uploaded together (see upload_video).
+MAX_SETS_PER_GROUP = 3
+_SET_GROUP_RE = re.compile(r"[A-Za-z0-9-]{8,36}")
+
 # Identifiers the app sends; the AI registry accepts the same names.
 SUPPORTED_EXERCISES = ("squat", "push-up", "plank", "biceps-curl", "lunge")
 
@@ -226,9 +230,15 @@ def home():
 async def upload_video(
     file: UploadFile = File(...),
     exercise_type: str = Form(..., max_length=32),
+    set_group: str | None = Form(default=None, max_length=36),
+    set_index: int | None = Form(default=None, ge=1, le=MAX_SETS_PER_GROUP),
     current_user: models.User = Depends(get_current_user),
 ):
-    """Stores the video and queues the analysis; poll GET /analysis/{id}."""
+    """Stores the video and queues the analysis; poll GET /analysis/{id}.
+
+    Up to three sets of one exercise can be sent as separate uploads that
+    share ``set_group`` (an id the app makes) and number them ``set_index``.
+    """
     # The owner always comes from the session token; a client-sent user_id
     # field is ignored so nobody can upload on behalf of another user.
     user_id = current_user.id
@@ -243,6 +253,12 @@ async def upload_video(
         raise HTTPException(status_code=400, detail="Dosya adı çok uzun.")
 
     exercise_type = _normalize_incoming_exercise(exercise_type)
+    if set_group is not None and not _SET_GROUP_RE.fullmatch(set_group):
+        raise HTTPException(status_code=400, detail="Geçersiz set grubu.")
+    if (set_group is None) != (set_index is None):
+        raise HTTPException(
+            status_code=400, detail="Set grubu ve set numarası birlikte gönderilmeli."
+        )
 
     file_extension = os.path.splitext(file.filename)[1].lower()
     if file_extension not in (".mp4", ".mov", ".avi"):
@@ -323,6 +339,8 @@ async def upload_video(
             feedback="Analiz bekleniyor",
             status="pending",
             created_at=models.utcnow(),
+            set_group=set_group,
+            set_index=set_index,
         )
         db.add(analysis)
         db.commit()
@@ -336,6 +354,8 @@ async def upload_video(
                 "user_id": user_id,
                 "exercise_type": exercise_type,
                 "analysis_status": "pending",
+                "set_group": set_group,
+                "set_index": set_index,
             },
         }
         analysis_id = analysis.id
@@ -356,6 +376,8 @@ def _analysis_summary(analysis: models.AnalysisResult, video: models.Video) -> d
         "feedback": analysis.feedback,
         "analysis_status": analysis.status,
         "error_code": analysis.error_code,
+        "set_group": analysis.set_group,
+        "set_index": analysis.set_index,
         "created_at": analysis.created_at,
         "completed_at": analysis.completed_at,
     }

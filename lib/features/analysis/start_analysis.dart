@@ -3,10 +3,12 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../app.dart';
 import '../../data/exercise_catalog.dart';
+import '../../models/set_video.dart';
 import 'analysis_progress_page.dart';
 import 'record_page.dart';
 
-/// Entry points for a new analysis: pick a video or record one.
+/// Entry points for a new analysis: pick one to three set videos, or record
+/// them one after another.
 abstract final class StartAnalysis {
   static const _maxBytes = 200 * 1024 * 1024;
 
@@ -18,22 +20,32 @@ abstract final class StartAnalysis {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
-    final video = await ImagePicker().pickVideo(source: ImageSource.gallery);
-    if (video == null) return;
-
-    final bytes = await video.readAsBytes();
-    if (bytes.lengthInBytes > _maxBytes) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.errorTooLarge)));
-      return;
+    var picked = await ImagePicker().pickMultiVideo(limit: maxSetsPerAnalysis);
+    if (picked.isEmpty) return;
+    if (picked.length > maxSetsPerAnalysis) {
+      // Some platforms ignore the limit: keep the first sets.
+      picked = picked.take(maxSetsPerAnalysis).toList();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.uploadMaxSets)));
     }
-    final name = video.name.isNotEmpty ? video.name : 'video.mp4';
+
+    final videos = <SetVideo>[];
+    for (final video in picked) {
+      final bytes = await video.readAsBytes();
+      if (bytes.lengthInBytes > _maxBytes) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.errorTooLarge)));
+        return;
+      }
+      videos.add(
+        SetVideo(
+          bytes: bytes,
+          fileName: video.name.isNotEmpty ? video.name : 'video.mp4',
+        ),
+      );
+    }
     await navigator.push(
       MaterialPageRoute(
-        builder: (_) => AnalysisProgressPage(
-          exercise: exercise,
-          videoBytes: bytes,
-          fileName: name,
-        ),
+        builder: (_) =>
+            AnalysisProgressPage(exercise: exercise, videos: videos),
       ),
     );
   }

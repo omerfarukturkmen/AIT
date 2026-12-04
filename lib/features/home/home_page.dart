@@ -533,9 +533,20 @@ class AnalysisListTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  result.exercise.title(l10n),
-                  style: context.text.titleSmall,
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        result.exercise.title(l10n),
+                        style: context.text.titleSmall,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (result.setIndex != null) ...[
+                      const SizedBox(width: Gap.sm),
+                      Pill(label: l10n.sessionSet(result.setIndex!)),
+                    ],
+                  ],
                 ),
                 const SizedBox(height: 2),
                 Text(

@@ -1080,13 +1080,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeNewAnalysisBody =>
-      'Choose the exercise, then upload a video or record one.';
+      'Choose the exercise, then upload or record 1-3 sets of it.';
 
   @override
   String get homeUploadVideo => 'Upload video';
 
   @override
   String get homeRecordVideo => 'Record';
+
+  @override
+  String progressUploadingSet(int current, int total) {
+    return 'Uploading set $current/$total';
+  }
+
+  @override
+  String progressProcessingSets(int done, int total) {
+    return 'Analyzing sets ($done/$total done)';
+  }
+
+  @override
+  String sessionSetCount(int count) {
+    return '$count sets';
+  }
+
+  @override
+  String sessionSet(int number) {
+    return 'Set $number';
+  }
+
+  @override
+  String get sessionSetsTitle => 'Sets';
+
+  @override
+  String get sessionAverageScore => 'Average form score';
+
+  @override
+  String get sessionTotalReps => 'Total reps';
+
+  @override
+  String get sessionTotalHold => 'Total time';
+
+  @override
+  String get sessionSetFailed => 'This set could not be analyzed.';
+
+  @override
+  String get sessionFatigue =>
+      'Your form score dropped in the later sets. Try resting a little longer between sets or doing fewer reps.';
+
+  @override
+  String voiceSessionSummary(int sets, int score, int reps) {
+    return 'Analysis complete. Average score of $sets sets: $score. $reps reps in total.';
+  }
+
+  @override
+  String recordSetSaved(int number) {
+    return 'Set $number saved';
+  }
+
+  @override
+  String get recordSetsHint =>
+      'You can record up to 3 sets of the same exercise, from different angles too.';
+
+  @override
+  String recordAnotherSet(int number) {
+    return 'Record set $number';
+  }
+
+  @override
+  String recordAnalyzeSets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Analyze $count sets',
+      one: 'Analyze',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get uploadMaxSets =>
+      'You can upload up to 3 sets; the first 3 videos were taken.';
 
   @override
   String get homeCaptureTip =>

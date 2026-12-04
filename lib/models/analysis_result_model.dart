@@ -23,6 +23,10 @@ class AnalysisResult {
   /// Plank: seconds spent in the hold (null for repetition exercises).
   final double? holdSeconds;
 
+  /// Sets uploaded together share [setGroup]; [setIndex] is 1-based.
+  final String? setGroup;
+  final int? setIndex;
+
   /// Analyzer codes such as `insufficient_depth` or `elbows_flared`.
   final List<String> issueCodes;
 
@@ -47,6 +51,8 @@ class AnalysisResult {
     required this.averageMinKneeAngle,
     required this.kneeRangeOfMotion,
     this.holdSeconds,
+    this.setGroup,
+    this.setIndex,
     required this.issueCodes,
     this.warningCodes = const [],
     this.issueReps = const {},
@@ -81,6 +87,8 @@ class AnalysisResult {
       averageMinKneeAngle: response.averageMinKneeAngle,
       kneeRangeOfMotion: response.kneeRangeOfMotion,
       holdSeconds: response.holdSeconds,
+      setGroup: response.setGroup,
+      setIndex: response.setIndex,
       issueCodes: response.errors.map(canonicalIssueCode).toSet().toList(),
       warningCodes: response.warningCodes.toSet().toList(),
       issueReps: exercise.isTimedHold ? const {} : _issueReps(response),

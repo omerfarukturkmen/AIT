@@ -24,6 +24,10 @@ class BackendAnalysisResponse {
 
   /// Plank: seconds spent in the hold (null for repetition exercises).
   final double? holdSeconds;
+
+  /// Sets uploaded together share [setGroup]; [setIndex] is 1-based.
+  final String? setGroup;
+  final int? setIndex;
   final String selectedSide;
   final List<String> errors;
   final List<String> cameraWarnings;
@@ -59,6 +63,8 @@ class BackendAnalysisResponse {
     required this.averageMinKneeAngle,
     required this.kneeRangeOfMotion,
     this.holdSeconds,
+    this.setGroup,
+    this.setIndex,
     required this.selectedSide,
     required this.errors,
     required this.cameraWarnings,
@@ -191,6 +197,8 @@ class BackendAnalysisResponse {
       kneeRangeOfMotion: asNullableDouble(
         nested['knee_range_of_motion'] ?? details['knee_range_of_motion'],
       ),
+      setGroup: nested['set_group']?.toString(),
+      setIndex: nested['set_index'] == null ? null : asInt(nested['set_index']),
       holdSeconds: asNullableDouble(
         nested['hold_seconds'] ?? details['hold_seconds'],
       ),
