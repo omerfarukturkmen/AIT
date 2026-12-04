@@ -19,6 +19,8 @@ dependencies:
   video_player: ^2.8.2
   # Android/iOS: a picked 1080p/4K video is shrunk to 720p before upload.
   video_compress: ^3.1.4
+  # Skeleton replay: the analyzed video is played from a temporary file.
+  path_provider: ^2.1.5
   camera: ^0.11.0+2
   flutter_tts: ^4.2.5
   http: ^1.6.0

@@ -40,6 +40,9 @@ class BackendAnalysisResponse {
   /// Diagnostic only — not for primary UI form metrics.
   final double averageMotion;
 
+  /// The server kept joint positions for the skeleton replay.
+  final bool hasPoseTrack;
+
   const BackendAnalysisResponse({
     this.analysisId,
     this.exerciseType = '',
@@ -72,6 +75,7 @@ class BackendAnalysisResponse {
     required this.repHistory,
     required this.details,
     required this.averageMotion,
+    this.hasPoseTrack = false,
   });
 
   factory BackendAnalysisResponse.fromJson(Map<String, dynamic> json) {
@@ -216,6 +220,7 @@ class BackendAnalysisResponse {
             details['average_movement'] ??
             root['average_motion'],
       ),
+      hasPoseTrack: nested['pose_track'] == true,
     );
   }
 }

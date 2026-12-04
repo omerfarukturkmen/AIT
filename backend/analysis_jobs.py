@@ -10,6 +10,7 @@ VIDEO_RETENTION_DAYS (default 30) removes uploaded video files after that
 many days; analysis results are kept. 0 keeps videos indefinitely.
 """
 
+import gzip
 import json
 import logging
 import os
@@ -92,6 +93,41 @@ def _set_progress(analysis_id: int, fraction: float) -> None:
 
 def video_path(video: models.Video) -> str:
     return os.path.join(UPLOAD_FOLDER, os.path.basename(video.filename or ""))
+
+
+# Joint positions over time for the app's skeleton replay, one gzip JSON
+# file per analysis (a few tens of KB). Kept as long as the analysis is.
+POSE_FOLDER = os.path.join(UPLOAD_FOLDER, "pose")
+
+
+def pose_path(analysis_id: int) -> str:
+    return os.path.join(POSE_FOLDER, f"{int(analysis_id)}.json.gz")
+
+
+def save_pose_track(analysis_id: int, track: dict | None) -> bool:
+    """Stores the replay track; False when there is none or it fails."""
+    if not track:
+        return False
+    try:
+        os.makedirs(POSE_FOLDER, exist_ok=True)
+        data = json.dumps(track, separators=(",", ":")).encode("utf-8")
+        tmp = pose_path(analysis_id) + ".tmp"
+        with open(tmp, "wb") as fh:
+            fh.write(gzip.compress(data, compresslevel=6))
+        os.replace(tmp, pose_path(analysis_id))
+        return True
+    except OSError:
+        logger.exception("pose track not saved id=%s", analysis_id)
+        return False
+
+
+def delete_pose_track(analysis_id: int) -> None:
+    try:
+        os.remove(pose_path(analysis_id))
+    except FileNotFoundError:
+        pass
+    except OSError:
+        logger.exception("pose track not deleted id=%s", analysis_id)
 
 
 def build_payload(
@@ -204,7 +240,10 @@ def _run_analysis(analysis_id: int) -> None:
             if result.get("status") != "success":
                 _fail(analysis, ANALYSIS_FAILED)
             else:
+                pose_saved = save_pose_track(analysis_id, result.pop("pose_track", None))
                 payload = build_payload(analysis, video, result, time.time() - started)
+                # The app fetches GET /analysis/{id}/pose only when true.
+                payload["data"]["pose_track"] = pose_saved
                 analysis.score = result["score"]
                 analysis.repetition_count = result["repetition_count"]
                 analysis.feedback = result["feedback"]

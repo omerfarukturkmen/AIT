@@ -18,10 +18,15 @@ class SessionResultPage extends StatelessWidget {
   final ExerciseId exercise;
   final List<SetOutcome> outcomes;
 
+  /// The uploaded videos in set order (set 1 first), for the skeleton
+  /// replay; empty when they are not in memory.
+  final List<SetVideo> videos;
+
   const SessionResultPage({
     super.key,
     required this.exercise,
     required this.outcomes,
+    this.videos = const [],
   });
 
   @override
@@ -75,7 +80,13 @@ class SessionResultPage extends StatelessWidget {
                   ],
                   SectionHeader(title: l10n.sessionSetsTitle),
                   for (final outcome in sorted) ...[
-                    _SetCard(outcome: outcome),
+                    _SetCard(
+                      outcome: outcome,
+                      video:
+                          outcome.index >= 1 && outcome.index <= videos.length
+                          ? videos[outcome.index - 1]
+                          : null,
+                    ),
                     const SizedBox(height: Gap.md),
                   ],
                 ],
@@ -147,8 +158,9 @@ class _SummaryCard extends StatelessWidget {
 
 class _SetCard extends StatelessWidget {
   final SetOutcome outcome;
+  final SetVideo? video;
 
-  const _SetCard({required this.outcome});
+  const _SetCard({required this.outcome, this.video});
 
   @override
   Widget build(BuildContext context) {
@@ -196,7 +208,11 @@ class _SetCard extends StatelessWidget {
       key: Key('set_${outcome.index}'),
       onTap: () => Navigator.of(
         context,
-      ).push(MaterialPageRoute(builder: (_) => ResultPage(result: result))),
+      ).push(
+        MaterialPageRoute(
+          builder: (_) => ResultPage(result: result, video: video),
+        ),
+      ),
       child: Row(
         children: [
           CircleAvatar(

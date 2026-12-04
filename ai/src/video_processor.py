@@ -491,7 +491,7 @@ def run_video_analysis(
     total_read = session.frames_read if session.frames_read > 0 else session.total_frames
 
     # --- 5) Result assembly (domain + schema 1.0) once at end ---
-    return _assemble_pipeline_result(
+    result = _assemble_pipeline_result(
         project_root=project_root,
         resolved_video=resolved_video,
         file_size=file_size,
@@ -514,6 +514,24 @@ def run_video_analysis(
         squat_metric_frames=session.squat_metric_frames,
         write_json=write_json,
     )
+    result["pose_track"] = _build_pose_track(session, result)
+    return result
+
+
+def _build_pose_track(session: AnalysisSession, result: dict[str, Any]) -> dict[str, Any] | None:
+    """Joint samples + rep times for the app's skeleton replay (optional)."""
+    track = session.pose_track
+    if track is None:
+        return None
+    try:
+        domain = result.get("domain_result") or {}
+        return track.build(
+            domain.get("rep_history"),
+            plank_events=domain.get("plank_events"),
+        )
+    except Exception:
+        logger.exception("pose track could not be built")
+        return None
 
 
 def analyze_video(

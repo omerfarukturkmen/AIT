@@ -44,6 +44,10 @@ class AnalysisResult {
   /// Reps that counted but still had a form issue (e.g. too fast).
   final int validRepsWithIssues;
 
+  /// The server kept joint positions: the result can be replayed with the
+  /// skeleton drawn on the video (ApiService.fetchPoseTrack).
+  final bool hasPoseTrack;
+
   const AnalysisResult({
     required this.id,
     required this.createdAt,
@@ -65,6 +69,7 @@ class AnalysisResult {
     this.issueReps = const {},
     this.invalidRepNumbers = const [],
     this.validRepsWithIssues = 0,
+    this.hasPoseTrack = false,
   });
 
   /// False when no repetition was finished (for a plank: no hold was found):
@@ -112,6 +117,7 @@ class AnalysisResult {
           : response.repHistory
                 .where((rep) => rep['valid'] == true && _hasErrors(rep))
                 .length,
+      hasPoseTrack: response.hasPoseTrack,
     );
   }
 
