@@ -3,6 +3,7 @@ import 'package:flutter_application_1/data/exercise_catalog.dart';
 import 'package:flutter_application_1/l10n/analysis_messages.dart';
 import 'package:flutter_application_1/l10n/form_issues.dart';
 import 'package:flutter_application_1/models/analysis_result_model.dart';
+import 'package:flutter_application_1/models/session_summary.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers.dart';
@@ -201,6 +202,42 @@ void main() {
     final result = AnalysisResult.fromPayload(payload);
     expect(result.issueReps, {
       'too_fast': [2, 4],
+    });
+  });
+
+  group('sets', () {
+    AnalysisResult set(int index, {int score = 80, int reps = 10}) =>
+        AnalysisResult.fromPayload(
+          resultPayload(
+            score: score,
+            reps: reps,
+            setGroup: 'g-123456',
+            setIndex: index,
+          ),
+        );
+
+    test('a result keeps its set group and number', () {
+      final result = set(2);
+      expect(result.setGroup, 'g-123456');
+      expect(result.setIndex, 2);
+      expect(AnalysisResult.fromPayload(resultPayload()).setIndex, isNull);
+    });
+
+    test('the summary averages scored sets and adds up reps', () {
+      final summary = SessionSummary([
+        set(3, score: 70, reps: 8),
+        set(1, score: 90, reps: 10),
+        set(2, score: 0, reps: 0), // not scored: left out of the average
+      ]);
+      expect(summary.results.map((r) => r.setIndex), [1, 2, 3]);
+      expect(summary.averageScore, 80);
+      expect(summary.totalReps, 18);
+      expect(summary.formDropped, isTrue); // 90 -> 70
+    });
+
+    test('a steady session shows no form drop', () {
+      final summary = SessionSummary([set(1, score: 82), set(2, score: 80)]);
+      expect(summary.formDropped, isFalse);
     });
   });
 }

@@ -12,22 +12,24 @@ import '../../data/api_service.dart';
 import '../../data/exercise_catalog.dart';
 import '../../l10n/form_issues.dart';
 import '../../models/analysis_result_model.dart';
+import '../../models/session_summary.dart';
+import '../../models/set_video.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/common.dart';
 import '../result/result_page.dart';
+import '../result/session_result_page.dart';
 
-/// Uploads the video, follows the server-side analysis and opens the result.
+/// Uploads one to three sets of an exercise, follows their server-side
+/// analyses and opens the result (one set) or the set summary (several).
 class AnalysisProgressPage extends StatefulWidget {
   final ExerciseId exercise;
-  final Uint8List videoBytes;
-  final String fileName;
+  final List<SetVideo> videos;
 
   const AnalysisProgressPage({
     super.key,
     required this.exercise,
-    required this.videoBytes,
-    required this.fileName,
-  });
+    required this.videos,
+  }) : assert(videos.length >= 1 && videos.length <= maxSetsPerAnalysis);
 
   @override
   State<AnalysisProgressPage> createState() => _AnalysisProgressPageState();
@@ -44,11 +46,20 @@ class _AnalysisProgressPageState extends State<AnalysisProgressPage> {
   /// the server reports the queue or when nobody is ahead.
   final ValueNotifier<double?> _queueProgress = ValueNotifier(null);
 
-  /// Analyzed share of the video; null until the server reports it.
+  /// Analyzed share of the videos; null until the server reports it.
   final ValueNotifier<double?> _analysisProgress = ValueNotifier(null);
 
   /// Analyses ahead when this one was first seen in the queue.
   int? _firstQueueAhead;
+
+  /// Analyzed share per set (1-based); a finished set counts as 1.
+  final Map<int, double> _setFractions = {};
+
+  /// 0-based set being uploaded, and how many sets are analyzed so far.
+  int _uploadingSet = 0;
+  int _doneSets = 0;
+
+  bool get _multi => widget.videos.length > 1;
 
   @override
   void dispose() {
@@ -66,11 +77,16 @@ class _AnalysisProgressPageState extends State<AnalysisProgressPage> {
         : ((first - ahead) / (first + 1)).clamp(0.0, 1.0);
   }
 
-  void _onAnalysisProgress(double fraction) {
+  /// Polls can arrive out of order: a set's share never moves backwards.
+  /// With several sets the bar shows their average.
+  void _onSetProgress(int index, double fraction) {
     if (!mounted) return;
-    // Polls can arrive out of order; the bar never moves backwards.
-    final current = _analysisProgress.value ?? 0;
-    if (fraction > current) _analysisProgress.value = fraction;
+    final current = _setFractions[index] ?? 0;
+    if (fraction <= current) return;
+    _setFractions[index] = fraction;
+    final total = widget.videos.length;
+    final sum = _setFractions.values.fold<double>(0, (a, b) => a + b);
+    _analysisProgress.value = (sum / total).clamp(0.0, 1.0);
   }
 
   @override
@@ -83,36 +99,65 @@ class _AnalysisProgressPageState extends State<AnalysisProgressPage> {
     setState(() {
       _stage = AnalysisStage.uploading;
       _error = null;
+      _uploadingSet = 0;
+      _doneSets = 0;
     });
     _uploadProgress.value = 0;
     _queueProgress.value = null;
     _analysisProgress.value = null;
     _firstQueueAhead = null;
+    _setFractions.clear();
+    final videos = widget.videos;
+    // Sets uploaded together share a group so they stay together later.
+    final group = _multi ? newSetGroupId() : null;
     try {
-      final id = await ApiService.uploadVideo(
-        videoBytes: widget.videoBytes,
-        fileName: widget.fileName,
-        exercise: widget.exercise,
-        onProgress: (fraction) {
-          if (mounted) _uploadProgress.value = fraction.clamp(0.0, 1.0);
-        },
-      );
+      final ids = <int>[];
+      for (var i = 0; i < videos.length; i++) {
+        if (!mounted) return;
+        setState(() => _uploadingSet = i);
+        _uploadProgress.value = 0;
+        ids.add(
+          await ApiService.uploadVideo(
+            videoBytes: videos[i].bytes,
+            fileName: videos[i].fileName,
+            exercise: widget.exercise,
+            setGroup: group,
+            setIndex: group == null ? null : i + 1,
+            onProgress: (fraction) {
+              if (mounted) _uploadProgress.value = fraction.clamp(0.0, 1.0);
+            },
+          ),
+        );
+      }
       if (!mounted) return;
       setState(() => _stage = AnalysisStage.queued);
 
-      final result = await ApiService.waitForResult(
-        id,
-        onStage: (stage) {
-          if (mounted && stage != _stage) setState(() => _stage = stage);
-        },
-        onQueue: _onQueue,
-        onProgress: _onAnalysisProgress,
-      );
-      AnalysisHistoryStore.addResult(result);
+      final outcomes = await Future.wait([
+        for (var i = 0; i < ids.length; i++) _waitForSet(i + 1, ids[i]),
+      ]);
+      for (final outcome in outcomes) {
+        final result = outcome.result;
+        if (result != null) AnalysisHistoryStore.addResult(result);
+      }
+      final succeeded = outcomes.where((o) => o.result != null).toList();
+      // Nothing to show: report the first reason.
+      if (succeeded.isEmpty) throw outcomes.first.error!;
       if (!mounted) return;
-      _announce(result);
+
+      if (!_multi) {
+        final result = succeeded.single.result!;
+        _announce(result);
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => ResultPage(result: result)),
+        );
+        return;
+      }
+      _announceSession(succeeded.map((o) => o.result!).toList());
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => ResultPage(result: result)),
+        MaterialPageRoute(
+          builder: (_) =>
+              SessionResultPage(exercise: widget.exercise, outcomes: outcomes),
+        ),
       );
     } on AppException catch (error) {
       if (mounted) {
@@ -121,6 +166,52 @@ class _AnalysisProgressPageState extends State<AnalysisProgressPage> {
           _stage = AnalysisStage.failed;
         });
       }
+    }
+  }
+
+  /// Follows one set's analysis; a failed set is kept with its reason so
+  /// the other sets still show.
+  Future<SetOutcome> _waitForSet(int index, int analysisId) async {
+    try {
+      final result = await ApiService.waitForResult(
+        analysisId,
+        onStage: (stage) {
+          if (!mounted || stage == _stage) return;
+          // With several sets, only move forward (queued -> processing).
+          if (_multi && stage.index < _stage.index) return;
+          setState(() => _stage = stage);
+        },
+        onQueue: _onQueue,
+        onProgress: (fraction) => _onSetProgress(index, fraction),
+      );
+      _onSetProgress(index, 1);
+      return SetOutcome(index: index, result: result);
+    } on AppException catch (error) {
+      return SetOutcome(index: index, error: error);
+    } finally {
+      if (mounted) setState(() => _doneSets++);
+    }
+  }
+
+  /// Average score and total reps of the sets, read aloud.
+  Future<void> _announceSession(List<AnalysisResult> results) async {
+    final settings = AppSettingsStore.settings.value;
+    if (!settings.voiceFeedbackEnabled) return;
+    final summary = SessionSummary(results);
+    if (!summary.isScored) return;
+    final l10n = context.l10n;
+    try {
+      final tts = FlutterTts();
+      await tts.setLanguage(settings.ttsLanguage);
+      await tts.speak(
+        l10n.voiceSessionSummary(
+          results.length,
+          summary.averageScore,
+          summary.totalReps,
+        ),
+      );
+    } catch (_) {
+      // Voice is optional.
     }
   }
 
@@ -160,10 +251,21 @@ class _AnalysisProgressPageState extends State<AnalysisProgressPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final failed = _stage == AnalysisStage.failed;
+    final total = widget.videos.length;
     final steps = [
-      (AnalysisStage.uploading, l10n.progressUploading),
+      (
+        AnalysisStage.uploading,
+        _multi
+            ? l10n.progressUploadingSet(_uploadingSet + 1, total)
+            : l10n.progressUploading,
+      ),
       (AnalysisStage.queued, l10n.progressQueued),
-      (AnalysisStage.processing, l10n.progressProcessing),
+      (
+        AnalysisStage.processing,
+        _multi
+            ? l10n.progressProcessingSets(_doneSets, total)
+            : l10n.progressProcessing,
+      ),
     ];
     final currentIndex = steps.indexWhere((s) => s.$1 == _stage);
 
@@ -193,11 +295,18 @@ class _AnalysisProgressPageState extends State<AnalysisProgressPage> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                l10n.progressVideoSize(
-                                  (widget.videoBytes.lengthInBytes /
-                                          (1024 * 1024))
-                                      .toStringAsFixed(1),
-                                ),
+                                [
+                                  if (_multi) l10n.sessionSetCount(total),
+                                  l10n.progressVideoSize(
+                                    (widget.videos.fold<int>(
+                                              0,
+                                              (sum, v) =>
+                                                  sum + v.bytes.lengthInBytes,
+                                            ) /
+                                            (1024 * 1024))
+                                        .toStringAsFixed(1),
+                                  ),
+                                ].join(' · '),
                                 style: context.text.bodySmall,
                               ),
                             ],

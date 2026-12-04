@@ -470,9 +470,106 @@
   },
   "homeVerifyEmail": "E-posta adresini doğrula; şifreni unutursan hesabına bu adresle erişeceksin.",
   "homeNewAnalysis": "Yeni analiz",
-  "homeNewAnalysisBody": "Hareketi seç, sonra videonu yükle ya da kamerayla kaydet.",
+  "homeNewAnalysisBody": "Hareketi seç, sonra aynı hareketin 1-3 setini yükle ya da kamerayla çek.",
   "homeUploadVideo": "Video yükle",
   "homeRecordVideo": "Kamerayla kaydet",
+  "progressUploadingSet": "Set {current}/{total} yükleniyor",
+  "@progressUploadingSet": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "progressProcessingSets": "Setler analiz ediliyor ({done}/{total} tamamlandı)",
+  "@progressProcessingSets": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionSetCount": "{count} set",
+  "@sessionSetCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionSet": "Set {number}",
+  "@sessionSet": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionSetsTitle": "Setler",
+  "sessionAverageScore": "Ortalama form puanı",
+  "sessionTotalReps": "Toplam tekrar",
+  "sessionTotalHold": "Toplam süre",
+  "sessionSetFailed": "Bu set analiz edilemedi.",
+  "sessionFatigue": "Son setlerde form puanın düştü. Setler arasında biraz daha dinlenmeyi ya da tekrar sayısını azaltmayı dene.",
+  "voiceSessionSummary": "Analiz tamamlandı. {sets} setin ortalama puanı {score}. Toplam {reps} tekrar.",
+  "@voiceSessionSummary": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "score": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "recordSetSaved": "Set {number} kaydedildi",
+  "@recordSetSaved": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "recordSetsHint": "Aynı hareketin 3 setine kadar kaydedebilirsin; setler farklı açılardan da çekilebilir.",
+  "recordAnotherSet": "Set {number}'i çek",
+  "@recordAnotherSet": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "recordAnalyzeSets": "{count, plural, =1{Analize gönder} other{{count} seti analiz et}}",
+  "@recordAnalyzeSets": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadMaxSets": "En fazla 3 set yükleyebilirsin; ilk 3 video alındı.",
+  "setsTitle": "Setlerin",
+  "setsHint": "Aynı hareketin 3 setine kadar videosunu ekle. Her set ayrı bir video; önden, yandan, arkadan ya da aynı açıdan çekebilirsin.",
+  "setsEmptySlot": "Henüz video eklenmedi",
+  "setsChooseVideo": "Video seç",
+  "setsRemove": "Videoyu kaldır",
+  "setsAnalyze": "{count, plural, =0{Önce bir set ekle} =1{1 seti analiz et} other{{count} seti analiz et}}",
+  "@setsAnalyze": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "homeCaptureTip": "En iyi sonuç için tüm vücudun görünsün ve ortam aydınlık olsun.",
   "homeSummary": "Özet",
   "homeThisWeek": "Bu hafta",

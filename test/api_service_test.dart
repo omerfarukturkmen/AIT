@@ -6,6 +6,7 @@ import 'package:flutter_application_1/core/state/auth_store.dart';
 import 'package:flutter_application_1/data/api_service.dart';
 import 'package:flutter_application_1/data/exercise_catalog.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
+import 'package:flutter_application_1/models/set_video.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -84,6 +85,40 @@ void main() {
       expect(sent.headers['Authorization'], 'Bearer test-token');
       expect(body, contains('push-up'));
       expect(body, isNot(contains('user_id')));
+      // A single video carries no set fields.
+      expect(body, isNot(contains('set_group')));
+    });
+
+    test('sets of one exercise send their group and number', () async {
+      late String body;
+      final group = newSetGroupId();
+      await http.runWithClient(
+        () => ApiService.uploadVideo(
+          videoBytes: Uint8List(4),
+          fileName: 'v.mp4',
+          exercise: ExerciseId.squat,
+          setGroup: group,
+          setIndex: 2,
+        ),
+        () => MockClient((request) async {
+          body = request.body;
+          return _json({
+            'status': 'pending',
+            'data': {'analysis_id': 7},
+          }, 202);
+        }),
+      );
+      expect(body, contains('name="set_group"\r\n\r\n$group'));
+      expect(body, contains('name="set_index"\r\n\r\n2'));
+    });
+
+    test('set group ids match what the server accepts', () {
+      final ids = {for (var i = 0; i < 20; i++) newSetGroupId()};
+      expect(ids, hasLength(20));
+      for (final id in ids) {
+        expect(id, hasLength(36));
+        expect(RegExp(r'^[A-Za-z0-9-]{8,36}$').hasMatch(id), isTrue);
+      }
     });
 
     test('exercises the AI cannot analyze are rejected locally', () {

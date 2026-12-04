@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/state/analysis_history_store.dart';
 import 'package:flutter_application_1/core/state/app_settings_store.dart';
@@ -10,12 +12,16 @@ import 'package:flutter_application_1/features/profile/profile_page.dart';
 import 'package:flutter_application_1/features/progress/progress_page.dart';
 import 'package:flutter_application_1/features/program/program_page.dart';
 import 'package:flutter_application_1/data/exercise_catalog.dart';
+import 'package:flutter_application_1/features/analysis/set_collector_page.dart';
 import 'package:flutter_application_1/features/exercise_detail/exercise_detail_page.dart';
 import 'package:flutter_application_1/features/home/home_page.dart';
 import 'package:flutter_application_1/features/legal/legal_page.dart';
 import 'package:flutter_application_1/features/navigation/main_navigation_page.dart';
 import 'package:flutter_application_1/features/onboarding/onboarding_page.dart';
 import 'package:flutter_application_1/features/result/result_page.dart';
+import 'package:flutter_application_1/features/result/session_result_page.dart';
+import 'package:flutter_application_1/core/app_exception.dart';
+import 'package:flutter_application_1/models/set_video.dart';
 import 'package:flutter_application_1/features/settings/settings_page.dart';
 import 'package:flutter_application_1/l10n/form_issues.dart';
 import 'package:flutter_application_1/models/analysis_result_model.dart';
@@ -430,6 +436,129 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('"Upload video" opens three set slots', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(wrapApp(const MainNavigationPage()));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('home_upload')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('home_upload')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SetCollectorPage), findsOneWidget);
+    for (final n in [1, 2, 3]) {
+      expect(find.byKey(Key('slot_pick_$n')), findsOneWidget);
+    }
+    // Nothing to analyze yet.
+    final button = tester.widget<ButtonStyleButton>(
+      find.byKey(const Key('sets_analyze')),
+    );
+    expect(button.onPressed, isNull);
+    expect(find.text(trL10n.setsAnalyze(0)), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('added set videos can be removed before analyzing', (
+    tester,
+  ) async {
+    setScreenSize(tester, _sizes['phone']!);
+    SetVideo video(String name) =>
+        SetVideo(bytes: Uint8List(2 * 1024 * 1024), fileName: name);
+    await tester.pumpWidget(
+      wrapApp(
+        SetCollectorPage(
+          exercise: ExerciseId.pushUp,
+          initialVideos: [video('set1.mp4'), video('set2.mp4')],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(trL10n.setsAnalyze(2)), findsOneWidget);
+    expect(find.byKey(const Key('slot_pick_3')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('slot_remove_1')));
+    await tester.pumpAndSettle();
+    expect(find.text(trL10n.setsAnalyze(1)), findsOneWidget);
+    expect(find.byKey(const Key('slot_pick_1')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('three sets show an average, each set and a form drop', (
+    tester,
+  ) async {
+    AnalysisResult set(int index, int score, int reps) =>
+        AnalysisResult.fromPayload(
+          resultPayload(
+            score: score,
+            reps: reps,
+            errors: index == 3 ? ['insufficient_depth'] : const [],
+            setGroup: 'g-123456',
+            setIndex: index,
+          ),
+        );
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(
+      wrapApp(
+        SessionResultPage(
+          exercise: ExerciseId.squat,
+          outcomes: [
+            SetOutcome(index: 1, result: set(1, 90, 10)),
+            SetOutcome(index: 2, result: set(2, 80, 10)),
+            SetOutcome(index: 3, result: set(3, 70, 8)),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('80'), findsWidgets); // average of 90, 80, 70
+    expect(find.text('28'), findsOneWidget); // total reps
+    expect(find.byKey(const Key('session_fatigue')), findsOneWidget);
+    for (final n in [1, 2, 3]) {
+      expect(find.byKey(Key('set_$n')), findsOneWidget);
+    }
+    expect(
+      find.text(formIssue(trL10n, 'insufficient_depth').title),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.byKey(const Key('set_3')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('set_3')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ResultPage), findsOneWidget);
+  });
+
+  testWidgets('a set that failed is listed with its reason', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(
+      wrapApp(
+        SessionResultPage(
+          exercise: ExerciseId.pushUp,
+          outcomes: [
+            SetOutcome(
+              index: 1,
+              result: AnalysisResult.fromPayload(
+                resultPayload(
+                  exerciseType: 'push-up',
+                  setIndex: 1,
+                  setGroup: 'g-123456',
+                ),
+              ),
+            ),
+            const SetOutcome(
+              index: 2,
+              error: AppException(ErrorKind.analysisFailed),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('set_2')), findsOneWidget);
+    expect(find.byKey(const Key('session_fatigue')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('first visit: height, current and target weight give the BMI '
       'and the distance to the goal', (tester) async {
     BodyProgressStore.progress.value = BodyProgress.empty;
@@ -549,8 +678,9 @@ void main() {
     tester,
   ) async {
     setScreenSize(tester, _sizes['phone']!);
-    AppSettingsStore.settings.value = AppSettingsStore.settings.value
-        .copyWith(languageCode: 'tr');
+    AppSettingsStore.settings.value = AppSettingsStore.settings.value.copyWith(
+      languageCode: 'tr',
+    );
     await tester.pumpWidget(wrapApp(const OnboardingPage()));
     await tester.pumpAndSettle();
     final toggle = find.byKey(const Key('language_toggle'));

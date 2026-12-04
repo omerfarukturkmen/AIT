@@ -8,6 +8,7 @@ import '../../app.dart';
 import '../../core/state/app_settings_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/exercise_catalog.dart';
+import '../../models/set_video.dart';
 import 'analysis_progress_page.dart';
 
 enum _RecordState { preparing, ready, countdown, recording, error }
@@ -18,7 +19,14 @@ enum _RecordState { preparing, ready, countdown, recording, error }
 class RecordPage extends StatefulWidget {
   final ExerciseId exercise;
 
-  const RecordPage({super.key, required this.exercise});
+  /// Sets already recorded in this session; the new recording is the next.
+  final List<SetVideo> previousSets;
+
+  const RecordPage({
+    super.key,
+    required this.exercise,
+    this.previousSets = const [],
+  });
 
   @override
   State<RecordPage> createState() => _RecordPageState();
@@ -152,18 +160,68 @@ class _RecordPageState extends State<RecordPage> {
       final bytes = await file.readAsBytes();
       if (!mounted) return;
       final name = file.name.isNotEmpty ? file.name : 'recording.mp4';
+      final sets = [
+        ...widget.previousSets,
+        SetVideo(
+          bytes: bytes,
+          fileName: name.contains('.') ? name : '$name.mp4',
+        ),
+      ];
+      final another =
+          sets.length < maxSetsPerAnalysis && await _askAnotherSet(sets.length);
+      if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (_) => AnalysisProgressPage(
-            exercise: widget.exercise,
-            videoBytes: bytes,
-            fileName: name.contains('.') ? name : '$name.mp4',
-          ),
+          builder: (_) => another
+              ? RecordPage(exercise: widget.exercise, previousSets: sets)
+              : AnalysisProgressPage(exercise: widget.exercise, videos: sets),
         ),
       );
     } catch (_) {
       if (mounted) setState(() => _state = _RecordState.error);
     }
+  }
+
+  /// After a set: record the next one, or analyze what was recorded.
+  Future<bool> _askAnotherSet(int recorded) async {
+    final l10n = context.l10n;
+    final another = await showModalBottomSheet<bool>(
+      context: context,
+      isDismissible: false,
+      enableDrag: false,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(Gap.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.recordSetSaved(recorded),
+                style: sheetContext.text.titleLarge,
+              ),
+              const SizedBox(height: Gap.xs),
+              Text(l10n.recordSetsHint, style: sheetContext.text.bodySmall),
+              const SizedBox(height: Gap.xl),
+              FilledButton.icon(
+                key: const Key('record_another_set'),
+                onPressed: () => Navigator.of(sheetContext).pop(true),
+                icon: const Icon(Icons.videocam_rounded),
+                label: Text(l10n.recordAnotherSet(recorded + 1)),
+              ),
+              const SizedBox(height: Gap.sm),
+              OutlinedButton.icon(
+                key: const Key('record_analyze_sets'),
+                onPressed: () => Navigator.of(sheetContext).pop(false),
+                icon: const Icon(Icons.insights_rounded),
+                label: Text(l10n.recordAnalyzeSets(recorded)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return another ?? false;
   }
 
   void _cancelCountdown() {
@@ -193,7 +251,12 @@ class _RecordPageState extends State<RecordPage> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        title: Text(l10n.recordTitle(widget.exercise.title(l10n))),
+        title: Text(
+          widget.previousSets.isEmpty
+              ? l10n.recordTitle(widget.exercise.title(l10n))
+              : '${l10n.recordTitle(widget.exercise.title(l10n))} · '
+                    '${l10n.sessionSet(widget.previousSets.length + 1)}',
+        ),
         actions: [
           if (_cameras.length > 1 && _state == _RecordState.ready)
             IconButton(

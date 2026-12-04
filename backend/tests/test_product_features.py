@@ -111,8 +111,10 @@ def test_migrations_upgrade_a_pre_auth_database(tmp_path):
     assert "password" not in user_columns  # plaintext column dropped
     assert con.execute("select username from users").fetchall() == [("eski",)]
     assert con.execute("select count(*) from videos").fetchone() == (1,)
+    analysis_columns = {r[1] for r in con.execute("pragma table_info(analysis_results)")}
+    assert {"error_code", "set_group", "set_index"} <= analysis_columns
     assert con.execute("select version_num from alembic_version").fetchone() == (
-        "0004_analysis_error_code",
+        "0005_analysis_sets",
     )
     con.close()
 
@@ -150,6 +152,46 @@ def test_analysis_list_is_newest_first_with_results(client):
 
     assert [a["analysis_id"] for a in analyses] == [second, first]
     assert analyses[0]["result"]["data"]["score"] == 80
+
+
+def test_sets_of_one_exercise_share_a_group(client):
+    _, alice = _signup(client, "alice@example.com")
+    group = "3f2b6c1e-9a7d-4f0e-8b1c-2d3e4f5a6b7c"
+    ids = [
+        _upload(client, alice, set_group=group, set_index=str(n)).json()["data"][
+            "analysis_id"
+        ]
+        for n in (1, 2, 3)
+    ]
+
+    for n, analysis_id in enumerate(ids, start=1):
+        data = client.get(f"/analysis/{analysis_id}", headers=alice).json()["data"]
+        assert data["set_group"] == group
+        assert data["set_index"] == n
+    listed = client.get("/analyses", headers=alice).json()["analyses"]
+    assert {(a["set_group"], a["set_index"]) for a in listed} == {
+        (group, 1),
+        (group, 2),
+        (group, 3),
+    }
+
+    # A single video has no group.
+    single = _upload(client, alice).json()["data"]
+    assert single["set_group"] is None and single["set_index"] is None
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"set_group": "../../etc", "set_index": "1"},
+        {"set_group": "3f2b6c1e-9a7d-4f0e", "set_index": "4"},
+        {"set_group": "3f2b6c1e-9a7d-4f0e"},
+        {"set_index": "1"},
+    ],
+)
+def test_invalid_set_fields_are_rejected(client, fields):
+    _, alice = _signup(client, "alice@example.com")
+    assert _upload(client, alice, **fields).status_code in (400, 422)
 
 
 def test_limits_concurrent_analyses_per_user(client, monkeypatch):

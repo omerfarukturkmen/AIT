@@ -148,6 +148,8 @@ def build_payload(
             "issue_reps": details.get("issue_reps", {}),
             "details": details,
             "response_time_seconds": round(elapsed, 3),
+            "set_group": analysis.set_group,
+            "set_index": analysis.set_index,
             "created_at": analysis.created_at.isoformat() if analysis.created_at else None,
         },
     }

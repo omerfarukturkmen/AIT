@@ -74,6 +74,8 @@ class ApiService {
     required Uint8List videoBytes,
     required String fileName,
     required ExerciseId exercise,
+    String? setGroup,
+    int? setIndex,
     void Function(double fraction)? onProgress,
   }) async {
     final apiKey = exercise.apiKey;
@@ -83,7 +85,14 @@ class ApiService {
       postMultipartWithProgress(
         uri: Uri.parse('${ApiConfig.baseUrl}/upload-video'),
         headers: authHeaders(),
-        fields: {'exercise_type': apiKey},
+        fields: {
+          'exercise_type': apiKey,
+          // Sets of one exercise uploaded together (see SetVideo).
+          if (setGroup != null && setIndex != null) ...{
+            'set_group': setGroup,
+            'set_index': '$setIndex',
+          },
+        },
         fileField: 'file',
         bytes: videoBytes,
         fileName: fileName,
