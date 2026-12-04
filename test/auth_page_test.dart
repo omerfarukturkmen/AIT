@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/state/app_settings_store.dart';
 import 'package:flutter_application_1/core/state/auth_store.dart';
 import 'package:flutter_application_1/features/auth/auth_page.dart';
+import 'package:flutter_application_1/core/services/social_sign_in.dart';
 import 'package:flutter_application_1/features/auth/verify_email_sheet.dart';
+import 'package:flutter_application_1/features/auth/widgets/auth_feedback.dart';
+import 'package:flutter_application_1/features/auth/widgets/social_auth_buttons.dart';
 import 'package:flutter_application_1/models/auth_session_model.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,9 +60,9 @@ void main() {
     await _pumpAuthPage(tester);
 
     expect(find.text('Tekrar hoş geldin'), findsOneWidget);
-    expect(find.text('Google ile devam et'), findsOneWidget);
-    expect(find.text('Apple ile devam et'), findsOneWidget);
-    expect(find.text('veya'), findsOneWidget);
+    // Social sign-in is only offered once it is set up for the build.
+    expect(find.text('Google ile devam et'), findsNothing);
+    expect(find.text('veya'), findsNothing);
 
     await _tapVisible(tester, find.byKey(const Key('login_submit')));
 
@@ -91,8 +94,7 @@ void main() {
 
     await _tapVisible(tester, find.text('Kayıt ol'));
     expect(find.text('Hesabını oluştur'), findsOneWidget);
-    expect(find.text('Google ile kayıt ol'), findsOneWidget);
-    expect(find.text('Apple ile kayıt ol'), findsOneWidget);
+    expect(find.text('Google ile kayıt ol'), findsNothing);
 
     await _tapVisible(tester, find.text('Giriş yap'));
     expect(find.text('Tekrar hoş geldin'), findsOneWidget);
@@ -123,16 +125,32 @@ void main() {
     );
   });
 
-  testWidgets('social buttons explain they are not configured', (tester) async {
+  testWidgets('sign-in methods that are not set up are not offered', (
+    tester,
+  ) async {
+    // Test builds have no Google/Apple client ids: no dead buttons.
     await _pumpAuthPage(tester);
 
-    await _tapVisible(tester, find.text('Google ile devam et'));
+    expect(find.text('Google ile devam et'), findsNothing);
+    expect(find.byType(SocialAuthButtons), findsNothing);
+    expect(find.byType(AuthOrDivider), findsNothing);
+  });
 
-    expect(
-      find.textContaining('Google ile giriş bu cihazda henüz kullanılamıyor'),
-      findsOneWidget,
+  testWidgets('only the given providers get a button', (tester) async {
+    await tester.pumpWidget(
+      wrapApp(
+        Scaffold(
+          body: SocialAuthButtons(
+            isSignUp: false,
+            providers: const [SocialProvider.apple],
+            onPressed: (_) {},
+          ),
+        ),
+      ),
     );
-    expect(AuthStore.session.value, isNull);
+    await tester.pumpAndSettle();
+    expect(find.text('Google ile devam et'), findsNothing);
+    expect(find.text('Apple ile devam et'), findsOneWidget);
   });
 
   testWidgets('login shows server error message', (tester) async {
