@@ -298,4 +298,23 @@ void main() {
     expect(find.text('Yeni kod e-posta adresine gönderildi.'), findsOneWidget);
     expect(find.text('123456'), findsNothing);
   });
+
+  testWidgets('the consent line only names the KVKK notice, which opens', (
+    tester,
+  ) async {
+    await _pumpAuthPage(tester);
+    await _tapVisible(tester, find.text('Kayıt ol'));
+    final consent = find.byKey(const Key('register_consent'));
+    await tester.ensureVisible(consent);
+    await tester.pumpAndSettle();
+    final line = find.textContaining(
+      'KVKK Aydınlatma Metni kapsamında açık rıza veriyorum.',
+      findRichText: true,
+    );
+    expect(line, findsOneWidget);
+    expect(
+      find.textContaining('Avrupa Birliği', findRichText: true),
+      findsNothing,
+    );
+  });
 }

@@ -1505,7 +1505,7 @@ abstract class AppLocalizations {
   /// No description provided for @authConsentText.
   ///
   /// In tr, this message translates to:
-  /// **'Vücut görüntümü içeren videolarımın ve vücut bilgilerimin analiz için işlenmesine ve Avrupa Birliği\'ndeki sunucularda saklanmasına (yurt dışına aktarım) '**
+  /// **''**
   String get authConsentText;
 
   /// No description provided for @authConsentSuffix.

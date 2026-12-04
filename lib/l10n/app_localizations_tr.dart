@@ -789,8 +789,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authTermsRequired => 'Devam etmek için koşulları kabul etmelisin.';
 
   @override
-  String get authConsentText =>
-      'Vücut görüntümü içeren videolarımın ve vücut bilgilerimin analiz için işlenmesine ve Avrupa Birliği\'ndeki sunucularda saklanmasına (yurt dışına aktarım) ';
+  String get authConsentText => '';
 
   @override
   String get authConsentSuffix => ' kapsamında açık rıza veriyorum.';

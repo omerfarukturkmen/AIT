@@ -7,7 +7,8 @@ import 'helpers.dart';
 
 /// Every joint at (x, y) per mille, except [hidden].
 List<int> _row(int x, int y, {Set<int> hidden = const {}}) => [
-  for (var j = 0; j < Joint.count; j++) ...(hidden.contains(j) ? [-1, -1] : [x, y]),
+  for (var j = 0; j < Joint.count; j++)
+    ...(hidden.contains(j) ? [-1, -1] : [x, y]),
 ];
 
 Map<String, Object?> _payload({
@@ -41,8 +42,20 @@ void main() {
   test('a payload of another version or shape is not replayed', () {
     expect(PoseTrack.fromJson(null), isNull);
     expect(PoseTrack.fromJson({..._payload(), 'v': 2}), isNull);
-    expect(PoseTrack.fromJson({..._payload(), 'joints': ['nose']}), isNull);
-    expect(PoseTrack.fromJson({..._payload(), 't': [0, 100]}), isNull);
+    expect(
+      PoseTrack.fromJson({
+        ..._payload(),
+        'joints': ['nose'],
+      }),
+      isNull,
+    );
+    expect(
+      PoseTrack.fromJson({
+        ..._payload(),
+        't': [0, 100],
+      }),
+      isNull,
+    );
     expect(PoseTrack.fromJson(_payload()), isNotNull);
   });
 
