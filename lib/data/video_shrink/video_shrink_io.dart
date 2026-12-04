@@ -65,6 +65,19 @@ Future<Uint8List?> shrinkVideo(
   }
 }
 
+/// Length of the video at [path] on Android/iOS; null when unknown (the
+/// server checks the length again).
+Future<Duration?> videoDuration(String path) async {
+  if (!Platform.isAndroid && !Platform.isIOS) return null;
+  try {
+    final millis = (await VideoCompress.getMediaInfo(path)).duration;
+    if (millis == null || millis <= 0) return null;
+    return Duration(milliseconds: millis.round());
+  } catch (_) {
+    return null;
+  }
+}
+
 /// True when the video is already 720p or smaller. Unknown size: false,
 /// so the video is shrunk.
 Future<bool> _isSmallEnough(String path) async {

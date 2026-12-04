@@ -24,6 +24,7 @@
   "errorInvalidInput": "Some details are invalid. Please check them.",
   "errorInvalidCode": "The code is invalid or has expired.",
   "errorTooLarge": "The video file is too large.",
+  "errorVideoTooLong": "This video is {duration} long; the limit is {limit}. Trim it and choose it again.",
   "errorUnsupportedMedia": "This file isn't a valid video. Upload an MP4, MOV or AVI file.",
   "errorRateLimited": "Too many requests. Please try again in a moment.",
   "errorNotConfigured": "This feature hasn't been set up yet.",

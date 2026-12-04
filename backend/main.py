@@ -28,6 +28,7 @@ import os
 import re
 import traceback
 import uuid
+import video_limits
 
 logging.basicConfig(
     level=logging.INFO,
@@ -329,6 +330,19 @@ async def upload_video(
                 status_code=415,
                 detail=f"Dosya geçerli bir video değil. Desteklenen formatlar: {FORMATS_TEXT}",
             )
+        elif stored_extension != ".webm":
+            # Too long: refused before it takes a place in the queue. WebM
+            # headers have no reliable length; those are cut at the limit
+            # when converted (analysis_jobs).
+            duration = video_limits.duration_seconds(file_path)
+            if duration is not None and video_limits.is_too_long(duration, exercise_type):
+                limit = video_limits.max_seconds(exercise_type)
+                rejection = HTTPException(
+                    status_code=422,
+                    detail=f"Bu video {video_limits.format_minutes(duration)}, en fazla "
+                    f"{video_limits.format_minutes(limit)} olabilir. "
+                    "Videoyu kısaltıp tekrar yükle.",
+                )
         if rejection is not None:
             os.remove(file_path)
             raise rejection

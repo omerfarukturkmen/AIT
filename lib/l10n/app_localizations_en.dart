@@ -85,6 +85,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorTooLarge => 'The video file is too large.';
 
   @override
+  String errorVideoTooLong(String duration, String limit) {
+    return 'This video is $duration long; the limit is $limit. Trim it and choose it again.';
+  }
+
+  @override
   String get errorUnsupportedMedia =>
       'This file isn\'t a valid video. Upload an MP4, MOV or AVI file.';
 

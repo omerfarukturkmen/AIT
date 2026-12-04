@@ -26,8 +26,12 @@ def needs_conversion(path: str) -> bool:
 
 
 @contextlib.contextmanager
-def analyzable(path: str) -> Iterator[str]:
-    """Yields a path the analyzer can read; temporary files are removed."""
+def analyzable(path: str, max_seconds: float | None = None) -> Iterator[str]:
+    """Yields a path the analyzer can read; temporary files are removed.
+
+    A converted recording keeps at most its first ``max_seconds``: its
+    header has no reliable length to check at upload.
+    """
     if not needs_conversion(path):
         yield path
         return
@@ -46,7 +50,9 @@ def analyzable(path: str) -> Iterator[str]:
                 ffmpeg, "-y", "-v", "error", "-i", path,
                 "-an", "-r", str(TARGET_FPS),
                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-                "-pix_fmt", "yuv420p", out,
+                "-pix_fmt", "yuv420p",
+                *(["-t", f"{max_seconds:g}"] if max_seconds else []),
+                out,
             ],
             capture_output=True,
             timeout=TIMEOUT_SECONDS,

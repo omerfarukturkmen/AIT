@@ -242,6 +242,12 @@ abstract class AppLocalizations {
   /// **'Video dosyası çok büyük.'**
   String get errorTooLarge;
 
+  /// No description provided for @errorVideoTooLong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu video {duration}, en fazla {limit} olabilir. Videoyu kısaltıp tekrar seç.'**
+  String errorVideoTooLong(String duration, String limit);
+
   /// No description provided for @errorUnsupportedMedia.
   ///
   /// In tr, this message translates to:

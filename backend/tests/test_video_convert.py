@@ -55,3 +55,25 @@ def test_unreadable_webm_fails_as_unreadable_video(tmp_path):
         with video_convert.analyzable(str(broken)):
             pass
     assert error.value.code == "video_unreadable"
+
+
+@needs_ffmpeg
+def test_long_webm_is_cut_at_the_limit(tmp_path):
+    webm = tmp_path / "long.webm"
+    made = subprocess.run(
+        [
+            "ffmpeg", "-y", "-v", "error",
+            "-f", "lavfi", "-i", "testsrc=duration=6:size=96x160:rate=30",
+            "-c:v", "libvpx", "-live", "1", "-f", "webm", str(webm),
+        ],
+        capture_output=True,
+        check=False,
+    )
+    if made.returncode != 0:
+        pytest.skip("ffmpeg without a WebM encoder")
+
+    with video_convert.analyzable(str(webm), max_seconds=2) as mp4:
+        capture = cv2.VideoCapture(mp4)
+        frames = capture.get(cv2.CAP_PROP_FRAME_COUNT)
+        capture.release()
+    assert 55 <= frames <= 62  # 2 s at 30 fps

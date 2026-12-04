@@ -30,6 +30,12 @@ extension ExerciseInfo on ExerciseId {
   /// Held, not repeated: results report seconds held instead of reps.
   bool get isTimedHold => this == ExerciseId.plank;
 
+  /// Longest video analyzed: a set of reps fits in 1:30, a plank hold can
+  /// run longer. The server enforces the same limits (backend/main.py).
+  Duration get maxVideoDuration => isTimedHold
+      ? const Duration(minutes: 3)
+      : const Duration(seconds: 90);
+
   IconData get icon => switch (this) {
     ExerciseId.squat => Icons.accessibility_new_rounded,
     ExerciseId.pushUp => Icons.sports_gymnastics_rounded,

@@ -22,6 +22,7 @@ from datetime import timedelta
 import ai_analyzer
 import models
 import video_convert
+import video_limits
 from database import SessionLocal
 from models import utcnow
 
@@ -190,7 +191,11 @@ def _run_analysis(analysis_id: int) -> None:
         started = time.time()
         try:
             # Browser recordings (WebM) are re-encoded to MP4 first.
-            with video_convert.analyzable(video_path(video)) as path:
+            with video_convert.analyzable(
+                video_path(video),
+                max_seconds=video_limits.max_seconds(analysis.exercise_type)
+                + video_limits.GRACE_SECONDS,
+            ) as path:
                 result = ai_analyzer.analyze_video(
                     path,
                     analysis.exercise_type,

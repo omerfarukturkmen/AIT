@@ -24,6 +24,17 @@
   "errorInvalidInput": "Girilen bilgiler geçersiz. Lütfen kontrol et.",
   "errorInvalidCode": "Kod geçersiz veya süresi dolmuş.",
   "errorTooLarge": "Video dosyası çok büyük.",
+  "errorVideoTooLong": "Bu video {duration}, en fazla {limit} olabilir. Videoyu kısaltıp tekrar seç.",
+  "@errorVideoTooLong": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
   "errorUnsupportedMedia": "Dosya geçerli bir video değil. MP4, MOV veya AVI yükle.",
   "errorRateLimited": "Çok fazla istek gönderildi. Lütfen biraz sonra tekrar dene.",
   "errorNotConfigured": "Bu özellik henüz yapılandırılmadı.",
