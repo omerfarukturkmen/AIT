@@ -32,9 +32,8 @@ extension ExerciseInfo on ExerciseId {
 
   /// Longest video analyzed: a set of reps fits in 1:30, a plank hold can
   /// run longer. The server enforces the same limits (backend/main.py).
-  Duration get maxVideoDuration => isTimedHold
-      ? const Duration(minutes: 3)
-      : const Duration(seconds: 90);
+  Duration get maxVideoDuration =>
+      isTimedHold ? const Duration(minutes: 3) : const Duration(seconds: 90);
 
   IconData get icon => switch (this) {
     ExerciseId.squat => Icons.accessibility_new_rounded,
@@ -54,6 +53,16 @@ extension ExerciseInfo on ExerciseId {
     ExerciseId.lunge => l10n.exerciseLunge,
     ExerciseId.deadlift => l10n.exerciseDeadlift,
     ExerciseId.shoulderPress => l10n.exerciseShoulderPress,
+  };
+
+  /// Where to put the phone for this exercise (angle and distance).
+  String filmingTip(AppLocalizations l10n) => switch (this) {
+    ExerciseId.squat => l10n.filmSquat,
+    ExerciseId.pushUp => l10n.filmPushUp,
+    ExerciseId.bicepsCurl => l10n.filmBicepsCurl,
+    ExerciseId.plank => l10n.filmPlank,
+    ExerciseId.lunge => l10n.filmLunge,
+    ExerciseId.deadlift || ExerciseId.shoulderPress => l10n.recordFramingHint,
   };
 
   String description(AppLocalizations l10n) => switch (this) {

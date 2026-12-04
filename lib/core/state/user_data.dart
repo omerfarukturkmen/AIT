@@ -1,4 +1,5 @@
 import 'analysis_history_store.dart';
+import '../services/state_sync.dart';
 import '../services/workout_reminders.dart';
 import 'body_progress_store.dart';
 import 'favorite_exercises_store.dart';
@@ -9,6 +10,8 @@ import 'workout_program_store.dart';
 /// Loads and clears everything that belongs to the signed-in user.
 class UserData {
   static Future<void> loadForCurrentUser() async {
+    // Newer copies from the account (another phone, the web app) first.
+    await StateSync.pull();
     await Future.wait([
       FavoriteExercisesStore.load(),
       WorkoutProgramStore.load(),

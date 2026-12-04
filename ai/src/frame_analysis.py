@@ -14,6 +14,7 @@ import cv2
 
 from angle_utils import calculate_pose_confidence, estimate_body_bbox
 from camera_utils import CameraStatusTracker
+from exercise_check import MotionProfile
 from exercise_registry import (
     ExerciseSpec,
     create_analyzer_for_exercise,
@@ -196,6 +197,9 @@ class AnalysisSession:
     # Structural counters for lifecycle tests / benchmarks (not final JSON).
     registry_resolve_count: int = 1
     frames_processed: int = 0
+    # Body axis and joint ranges, to tell whether the video shows the
+    # picked exercise (see exercise_check).
+    motion_profile: MotionProfile = field(default_factory=MotionProfile)
     # Joint samples for the app's skeleton replay (None: not collected).
     pose_track: PoseTrack | None = None
 
@@ -364,6 +368,7 @@ def analyze_frame(
         session.landmark_frames += 1
         plm = detection.landmarks
         h, w = frame.shape[:2]
+        session.motion_profile.add(plm, w, h)
 
         # Single landmark pass for confidence / bbox / visibility / exercise.
         pose_confidence = calculate_pose_confidence(plm, session.landmark_indices)

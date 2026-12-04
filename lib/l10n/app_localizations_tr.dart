@@ -114,6 +114,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Videoda vücudun net görünmedi. Telefonu sabitle, tüm vücudun kadrajda olsun ve iyi ışıkta tekrar çek.';
 
   @override
+  String get analysisErrorExerciseMismatch =>
+      'Video seçtiğin harekete benzemiyor. Ana sayfada doğru hareketi seçip videoyu yeniden yükle.';
+
+  @override
   String get analysisErrorUnreadable =>
       'Video açılamadı ya da eksik. Dosya bozuk olabilir; telefonunun kamerasıyla yeniden çekip tekrar yükle.';
 
@@ -770,6 +774,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authTermsRequired => 'Devam etmek için koşulları kabul etmelisin.';
 
   @override
+  String get authConsentText =>
+      'Vücut görüntümü içeren videolarımın ve vücut bilgilerimin analiz için işlenmesine ve Avrupa Birliği\'ndeki sunucularda saklanmasına (yurt dışına aktarım) ';
+
+  @override
+  String get authConsentSuffix => ' kapsamında açık rıza veriyorum.';
+
+  @override
+  String get authConsentRequired =>
+      'Analiz için videolarının işlenmesine onay vermelisin.';
+
+  @override
   String authSocialNotConfigured(String provider) {
     return '$provider ile giriş bu cihazda henüz kullanılamıyor. Şimdilik e-posta ve şifre ile devam edebilirsin.';
   }
@@ -926,6 +941,43 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get recordFramingHint =>
       'Telefonu sabitle, 2-3 metre geri çekil ve tüm vücudunun çerçeveye girdiğinden emin ol.';
+
+  @override
+  String get filmSquat =>
+      'Telefonu bel hizasında, önden ya da 45° çaprazdan koy; 2-3 metre geri çekil.';
+
+  @override
+  String get filmPushUp =>
+      'Telefonu yere, tam yandan koy; baştan ayağa vücudun görünsün.';
+
+  @override
+  String get filmBicepsCurl =>
+      'Telefonu göğüs hizasında, önden ya da yandan koy; kolların ve gövden görünsün.';
+
+  @override
+  String get filmPlank =>
+      'Telefonu yere, tam yandan koy; omuz, kalça ve topukların görünsün.';
+
+  @override
+  String get filmLunge =>
+      'Telefonu yandan, kalça hizasında koy; adım attığın alan da kadraja girsin.';
+
+  @override
+  String get checkTitle => 'Kayda başlamadan önce';
+
+  @override
+  String get checkWholeBody =>
+      'Hareket boyunca tüm vücudun kadrajda kalsın (ekrandaki çerçeve rehber olur).';
+
+  @override
+  String get checkPhoneSteady => 'Telefonu bir yere yasla; elde tutma.';
+
+  @override
+  String get checkLight =>
+      'Ortam aydınlık olsun, ışık arkandan değil önünden gelsin.';
+
+  @override
+  String get checkReady => 'Hazırım, kayda başla';
 
   @override
   String get recordGetReady => 'Hazırlan…';

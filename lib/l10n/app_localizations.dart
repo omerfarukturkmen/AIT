@@ -284,6 +284,12 @@ abstract class AppLocalizations {
   /// **'Videoda vücudun net görünmedi. Telefonu sabitle, tüm vücudun kadrajda olsun ve iyi ışıkta tekrar çek.'**
   String get analysisErrorNoPerson;
 
+  /// No description provided for @analysisErrorExerciseMismatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video seçtiğin harekete benzemiyor. Ana sayfada doğru hareketi seçip videoyu yeniden yükle.'**
+  String get analysisErrorExerciseMismatch;
+
   /// No description provided for @analysisErrorUnreadable.
   ///
   /// In tr, this message translates to:
@@ -1472,6 +1478,24 @@ abstract class AppLocalizations {
   /// **'Devam etmek için koşulları kabul etmelisin.'**
   String get authTermsRequired;
 
+  /// No description provided for @authConsentText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vücut görüntümü içeren videolarımın ve vücut bilgilerimin analiz için işlenmesine ve Avrupa Birliği\'ndeki sunucularda saklanmasına (yurt dışına aktarım) '**
+  String get authConsentText;
+
+  /// No description provided for @authConsentSuffix.
+  ///
+  /// In tr, this message translates to:
+  /// **' kapsamında açık rıza veriyorum.'**
+  String get authConsentSuffix;
+
+  /// No description provided for @authConsentRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Analiz için videolarının işlenmesine onay vermelisin.'**
+  String get authConsentRequired;
+
   /// No description provided for @authSocialNotConfigured.
   ///
   /// In tr, this message translates to:
@@ -1741,6 +1765,66 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Telefonu sabitle, 2-3 metre geri çekil ve tüm vücudunun çerçeveye girdiğinden emin ol.'**
   String get recordFramingHint;
+
+  /// No description provided for @filmSquat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu bel hizasında, önden ya da 45° çaprazdan koy; 2-3 metre geri çekil.'**
+  String get filmSquat;
+
+  /// No description provided for @filmPushUp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu yere, tam yandan koy; baştan ayağa vücudun görünsün.'**
+  String get filmPushUp;
+
+  /// No description provided for @filmBicepsCurl.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu göğüs hizasında, önden ya da yandan koy; kolların ve gövden görünsün.'**
+  String get filmBicepsCurl;
+
+  /// No description provided for @filmPlank.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu yere, tam yandan koy; omuz, kalça ve topukların görünsün.'**
+  String get filmPlank;
+
+  /// No description provided for @filmLunge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu yandan, kalça hizasında koy; adım attığın alan da kadraja girsin.'**
+  String get filmLunge;
+
+  /// No description provided for @checkTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayda başlamadan önce'**
+  String get checkTitle;
+
+  /// No description provided for @checkWholeBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hareket boyunca tüm vücudun kadrajda kalsın (ekrandaki çerçeve rehber olur).'**
+  String get checkWholeBody;
+
+  /// No description provided for @checkPhoneSteady.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu bir yere yasla; elde tutma.'**
+  String get checkPhoneSteady;
+
+  /// No description provided for @checkLight.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ortam aydınlık olsun, ışık arkandan değil önünden gelsin.'**
+  String get checkLight;
+
+  /// No description provided for @checkReady.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazırım, kayda başla'**
+  String get checkReady;
 
   /// No description provided for @recordGetReady.
   ///

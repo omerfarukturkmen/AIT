@@ -1,8 +1,9 @@
 import '../models/workout_plan_model.dart';
 import 'exercise_catalog.dart';
 
-/// Default beginner program: three workouts a week. The user picks the
-/// weekday of each one; they start on Monday, Wednesday and Friday.
+/// Default beginner program: three workouts a week, made only of exercises
+/// the app can analyze. The user picks the weekday of each one; they start
+/// on Monday, Wednesday and Friday.
 final List<ProgramWorkout> programWorkouts = [
   ProgramWorkout(
     number: 1,
@@ -47,10 +48,10 @@ final List<ProgramWorkout> programWorkouts = [
         note: (l10n) => l10n.noteElbowsStill,
       ),
       WorkoutExercise(
-        exercise: ExerciseId.shoulderPress,
+        exercise: ExerciseId.plank,
         sets: 3,
-        reps: 12,
-        note: (l10n) => l10n.noteNoLowerBackArch,
+        seconds: 30,
+        note: (l10n) => l10n.noteCoreBraced,
       ),
     ],
   ),
@@ -72,10 +73,10 @@ final List<ProgramWorkout> programWorkouts = [
         note: (l10n) => l10n.noteCoreStability,
       ),
       WorkoutExercise(
-        exercise: ExerciseId.deadlift,
+        exercise: ExerciseId.lunge,
         sets: 3,
         reps: 10,
-        note: (l10n) => l10n.noteNeutralBack,
+        note: (l10n) => l10n.noteBalance,
       ),
       WorkoutExercise(
         exercise: ExerciseId.plank,

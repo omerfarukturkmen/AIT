@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     Column,
     DateTime,
@@ -116,3 +117,18 @@ class AnalysisResult(Base):
     # set_index is the set's 1-based number. Both are empty for single videos.
     set_group = Column(String(36), index=True)
     set_index = Column(Integer)
+
+
+class UserState(Base):
+    """App data the user keeps across devices (weights, program, favorites,
+    profile photo), one JSON document per name. ``updated_at`` is the
+    client's time in milliseconds; the newest write wins."""
+
+    __tablename__ = "user_states"
+    __table_args__ = (UniqueConstraint("user_id", "name"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    name = Column(String(40), nullable=False)
+    data = Column(Text, nullable=False)
+    updated_at = Column(BigInteger, nullable=False)

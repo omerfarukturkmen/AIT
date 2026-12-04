@@ -137,6 +137,18 @@ void main() {
       return earned;
     }
 
+    test('every program exercise can be analyzed', () {
+      for (final workout in programWorkouts) {
+        for (final item in workout.exercises) {
+          expect(
+            item.exercise.analysisSupported,
+            isTrue,
+            reason: '${workout.number}: ${item.exercise.name}',
+          );
+        }
+      }
+    });
+
     test('three workouts start on Monday, Wednesday and Friday', () {
       expect(programWorkouts.map((w) => w.number), [1, 2, 3]);
       expect(WorkoutProgramStore.weekdayOf(1), DateTime.monday);

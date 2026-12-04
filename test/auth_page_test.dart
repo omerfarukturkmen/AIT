@@ -121,6 +121,10 @@ void main() {
       find.text('Devam etmek için koşulları kabul etmelisin.'),
       findsOneWidget,
     );
+    expect(
+      find.text('Analiz için videolarının işlenmesine onay vermelisin.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('social buttons explain they are not configured', (tester) async {
@@ -193,6 +197,7 @@ void main() {
           'guclu1234',
         );
         await _tapVisible(tester, find.byKey(const Key('register_terms')));
+        await _tapVisible(tester, find.byKey(const Key('register_consent')));
         await tester.ensureVisible(find.byKey(const Key('register_submit')));
         await tester.tap(find.byKey(const Key('register_submit')));
         // Let the request complete without settling MainNavigationPage's

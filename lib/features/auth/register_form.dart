@@ -41,6 +41,7 @@ class _RegisterFormState extends State<RegisterForm> {
   final _confirmFocus = FocusNode();
   late final TapGestureRecognizer _termsRecognizer;
   late final TapGestureRecognizer _privacyRecognizer;
+  late final TapGestureRecognizer _kvkkRecognizer;
 
   AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
   bool _isLoading = false;
@@ -51,6 +52,8 @@ class _RegisterFormState extends State<RegisterForm> {
     super.initState();
     _termsRecognizer = TapGestureRecognizer()
       ..onTap = () => LegalPage.open(context, LegalDocument.terms);
+    _kvkkRecognizer = TapGestureRecognizer()
+      ..onTap = () => LegalPage.open(context, LegalDocument.kvkk);
     _privacyRecognizer = TapGestureRecognizer()
       ..onTap = () => LegalPage.open(context, LegalDocument.privacy);
   }
@@ -66,6 +69,7 @@ class _RegisterFormState extends State<RegisterForm> {
     _confirmFocus.dispose();
     _termsRecognizer.dispose();
     _privacyRecognizer.dispose();
+    _kvkkRecognizer.dispose();
     super.dispose();
   }
 
@@ -246,6 +250,67 @@ class _RegisterFormState extends State<RegisterForm> {
                   ],
                 );
               },
+            ),
+            // KVKK: explicit consent for body images and for storage on
+            // servers abroad (EU), separate from the terms.
+            FormField<bool>(
+              initialValue: false,
+              validator: (accepted) =>
+                  accepted == true ? null : l10n.authConsentRequired,
+              builder: (field) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  InkWell(
+                    borderRadius: BorderRadius.circular(Radii.sm),
+                    onTap: _isLoading
+                        ? null
+                        : () => field.didChange(!(field.value ?? false)),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Checkbox(
+                          key: const Key('register_consent'),
+                          value: field.value ?? false,
+                          onChanged: _isLoading ? null : field.didChange,
+                          isError: field.hasError,
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: Gap.md),
+                            child: Text.rich(
+                              TextSpan(
+                                style: context.text.bodySmall,
+                                children: [
+                                  TextSpan(text: l10n.authConsentText),
+                                  TextSpan(
+                                    text: l10n.legalKvkkTitle,
+                                    style: TextStyle(
+                                      color: context.colors.primary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    recognizer: _kvkkRecognizer,
+                                  ),
+                                  TextSpan(text: l10n.authConsentSuffix),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (field.hasError)
+                    Padding(
+                      padding: const EdgeInsets.only(left: Gap.md + 2, top: 2),
+                      child: Text(
+                        field.errorText!,
+                        style: context.text.bodySmall?.copyWith(
+                          color: context.colors.error,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
             if (_serverError != null) ...[
               const SizedBox(height: Gap.md),

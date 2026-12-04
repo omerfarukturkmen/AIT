@@ -38,6 +38,7 @@ PASSWORD = "guclu1234"
 def client(monkeypatch):
     db = SessionLocal()
     for table in (
+        models.UserState,
         models.AnalysisResult,
         models.Video,
         models.AuthSession,
@@ -113,8 +114,10 @@ def test_migrations_upgrade_a_pre_auth_database(tmp_path):
     assert con.execute("select count(*) from videos").fetchone() == (1,)
     analysis_columns = {r[1] for r in con.execute("pragma table_info(analysis_results)")}
     assert {"error_code", "set_group", "set_index"} <= analysis_columns
+    tables_after = {r[0] for r in con.execute("select name from sqlite_master")}
+    assert "user_states" in tables_after
     assert con.execute("select version_num from alembic_version").fetchone() == (
-        "0005_analysis_sets",
+        "0006_user_states",
     )
     con.close()
 
@@ -192,6 +195,65 @@ def test_sets_of_one_exercise_share_a_group(client):
 def test_invalid_set_fields_are_rejected(client, fields):
     _, alice = _signup(client, "alice@example.com")
     assert _upload(client, alice, **fields).status_code in (400, 422)
+
+
+# --- App data kept on the server ------------------------------------------
+
+
+def test_app_data_follows_the_account(client):
+    _, alice = _signup(client, "alice@example.com")
+    _, bob = _signup(client, "bob@example.com")
+    body = {"heightCm": 170, "weights": [{"date": "2026-12-01", "kg": 80}]}
+
+    assert client.get("/me/state").status_code == 401
+    saved = client.put(
+        "/me/state/body", headers=alice, json={"data": body, "updated_at": 1000}
+    )
+    assert saved.status_code == 200
+
+    # Another device of the same account reads it; other users do not.
+    assert client.get("/me/state", headers=alice).json() == {
+        "body": {"data": body, "updated_at": 1000}
+    }
+    assert client.get("/me/state", headers=bob).json() == {}
+
+
+def test_the_newest_write_wins(client):
+    _, alice = _signup(client, "alice@example.com")
+    put = lambda data, ts: client.put(  # noqa: E731
+        "/me/state/program.v2", headers=alice, json={"data": data, "updated_at": ts}
+    )
+    put({"level": "beginner"}, 2000)
+    # An offline phone catching up with an older copy does not overwrite.
+    assert put({"level": "advanced"}, 1500).json()["updated_at"] == 2000
+    state = client.get("/me/state", headers=alice).json()
+    assert state["program.v2"]["data"] == {"level": "beginner"}
+    put({"level": "advanced"}, 2500)
+    state = client.get("/me/state", headers=alice).json()
+    assert state["program.v2"]["data"] == {"level": "advanced"}
+
+
+def test_only_known_and_reasonably_small_documents_are_stored(client):
+    _, alice = _signup(client, "alice@example.com")
+    unknown = client.put(
+        "/me/state/secrets", headers=alice, json={"data": 1, "updated_at": 1}
+    )
+    assert unknown.status_code == 404
+    huge = client.put(
+        "/me/state/profile.photo",
+        headers=alice,
+        json={"data": "x" * 500_000, "updated_at": 1},
+    )
+    assert huge.status_code == 413
+
+
+def test_deleting_the_account_deletes_app_data(client):
+    _, alice = _signup(client, "alice@example.com")
+    client.put("/me/state/favorites", headers=alice, json={"data": ["squat"], "updated_at": 1})
+    assert client.delete("/auth/me", headers=alice).status_code == 200
+    db = SessionLocal()
+    assert db.query(models.UserState).count() == 0
+    db.close()
 
 
 def test_limits_concurrent_analyses_per_user(client, monkeypatch):

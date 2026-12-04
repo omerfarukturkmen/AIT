@@ -514,6 +514,7 @@ def run_video_analysis(
         squat_metric_frames=session.squat_metric_frames,
         write_json=write_json,
     )
+    result["metrics"]["motion"] = session.motion_profile.summary()
     result["pose_track"] = _build_pose_track(session, result)
     return result
 

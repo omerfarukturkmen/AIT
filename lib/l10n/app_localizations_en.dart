@@ -113,6 +113,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your body wasn\'t clearly visible in the video. Keep the phone steady, get your whole body in frame and record again in good light.';
 
   @override
+  String get analysisErrorExerciseMismatch =>
+      'The video doesn\'t look like the exercise you chose. Pick the right exercise on the home screen and upload the video again.';
+
+  @override
   String get analysisErrorUnreadable =>
       'The video couldn\'t be opened or is incomplete. The file may be damaged; record it again with your phone\'s camera and upload it.';
 
@@ -771,6 +775,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authTermsRequired => 'You need to accept the terms to continue.';
 
   @override
+  String get authConsentText =>
+      'I give explicit consent to my videos showing my body and my body data being processed for analysis and stored on servers in the European Union (transfer abroad), as described in the ';
+
+  @override
+  String get authConsentSuffix => '.';
+
+  @override
+  String get authConsentRequired =>
+      'You need to consent to your videos being processed for analysis.';
+
+  @override
   String authSocialNotConfigured(String provider) {
     return 'Sign-in with $provider isn\'t available on this device yet. You can continue with e-mail and password for now.';
   }
@@ -926,6 +941,44 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recordFramingHint =>
       'Prop up your phone, step back 2-3 meters and make sure your whole body is in the frame.';
+
+  @override
+  String get filmSquat =>
+      'Put the phone at waist height, from the front or 45° to the side; step back 2-3 meters.';
+
+  @override
+  String get filmPushUp =>
+      'Put the phone on the floor, exactly to your side; your whole body should show.';
+
+  @override
+  String get filmBicepsCurl =>
+      'Put the phone at chest height, from the front or side; your arms and torso should show.';
+
+  @override
+  String get filmPlank =>
+      'Put the phone on the floor, exactly to your side; shoulders, hips and heels should show.';
+
+  @override
+  String get filmLunge =>
+      'Put the phone to your side at hip height; keep the space you step into in the frame.';
+
+  @override
+  String get checkTitle => 'Before you record';
+
+  @override
+  String get checkWholeBody =>
+      'Keep your whole body in the frame for the whole set (the outline on screen helps).';
+
+  @override
+  String get checkPhoneSteady =>
+      'Lean the phone against something; don\'t hold it.';
+
+  @override
+  String get checkLight =>
+      'Use a bright room, with the light in front of you, not behind.';
+
+  @override
+  String get checkReady => 'I\'m ready, start recording';
 
   @override
   String get recordGetReady => 'Get ready…';
