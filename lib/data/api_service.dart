@@ -106,9 +106,15 @@ class ApiService {
 
   /// Polls the analysis until it completes or fails. [onStage] reports
   /// queued/processing so the UI can show real progress.
+  /// Polls until the analysis is done. While it waits, [onQueue] gets how
+  /// many analyses start before it; while it runs, [onProgress] gets the
+  /// analyzed share of the video (0.0 – 1.0). Servers that do not report
+  /// these simply never call them.
   static Future<AnalysisResult> waitForResult(
     int analysisId, {
     void Function(AnalysisStage stage)? onStage,
+    void Function(int queueAhead)? onQueue,
+    void Function(double fraction)? onProgress,
   }) async {
     final deadline = DateTime.now().add(maxWait);
     var networkFailures = 0;
@@ -142,6 +148,15 @@ class ApiService {
               ? AnalysisStage.processing
               : AnalysisStage.queued,
         );
+        final data = body['data'];
+        if (data is Map) {
+          final ahead = data['queue_ahead'];
+          final progress = data['progress'];
+          if (ahead is num) onQueue?.call(ahead.toInt());
+          if (progress is num) {
+            onProgress?.call(progress.toDouble().clamp(0.0, 1.0));
+          }
+        }
       } on AppException catch (error) {
         // Ride out short connection drops while the server keeps working.
         final transient =

@@ -104,8 +104,19 @@ class AuthService {
     badRequestKind: ErrorKind.invalidCode,
   );
 
-  static Future<void> requestEmailVerification(String accessToken) =>
-      _request('POST', '/auth/email-verification/request', token: accessToken);
+  /// Sends a verification code. With [ifMissing] nothing is sent while a
+  /// usable code is still waiting in the inbox. Returns whether one was sent.
+  static Future<bool> requestEmailVerification(
+    String accessToken, {
+    bool ifMissing = false,
+  }) async {
+    final data = await _request(
+      'POST',
+      '/auth/email-verification/request${ifMissing ? '?if_missing=true' : ''}',
+      token: accessToken,
+    );
+    return data['sent'] != false;
+  }
 
   static Future<void> confirmEmailVerification(
     String accessToken,

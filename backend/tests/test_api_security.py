@@ -60,7 +60,7 @@ PROTECTED = [
 MP4_BYTES = b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 16
 
 
-def _fake_analysis(file_path, exercise_type):
+def _fake_analysis(file_path, exercise_type, **kwargs):
     return {
         "status": "success",
         "score": 80,

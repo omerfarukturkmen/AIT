@@ -58,9 +58,34 @@ _executor = ThreadPoolExecutor(
     max_workers=ANALYSIS_WORKERS, thread_name_prefix="analysis"
 )
 
+# Live state for the app's progress bars (this process only; the database
+# holds the status). Waiting ids in submit order; running id -> share done.
+_live_lock = threading.Lock()
+_waiting: list[int] = []
+_progress: dict[int, float] = {}
+
 
 def submit(analysis_id: int) -> None:
+    with _live_lock:
+        _waiting.append(analysis_id)
     _executor.submit(run_analysis, analysis_id)
+
+
+def live_status(analysis_id: int) -> dict:
+    """``queue_ahead`` (analyses that start before this one) while waiting,
+    ``progress`` (0.0-1.0) while running; empty when unknown."""
+    with _live_lock:
+        if analysis_id in _waiting:
+            return {"queue_ahead": _waiting.index(analysis_id)}
+        if analysis_id in _progress:
+            return {"progress": round(_progress[analysis_id], 3)}
+    return {}
+
+
+def _set_progress(analysis_id: int, fraction: float) -> None:
+    with _live_lock:
+        if analysis_id in _progress:
+            _progress[analysis_id] = max(_progress[analysis_id], fraction)
 
 
 def video_path(video: models.Video) -> str:
@@ -140,6 +165,18 @@ def _fail(
 
 
 def run_analysis(analysis_id: int) -> None:
+    with _live_lock:
+        if analysis_id in _waiting:
+            _waiting.remove(analysis_id)
+        _progress[analysis_id] = 0.0
+    try:
+        _run_analysis(analysis_id)
+    finally:
+        with _live_lock:
+            _progress.pop(analysis_id, None)
+
+
+def _run_analysis(analysis_id: int) -> None:
     db = SessionLocal()
     try:
         analysis = db.get(models.AnalysisResult, analysis_id)
@@ -151,7 +188,11 @@ def run_analysis(analysis_id: int) -> None:
 
         started = time.time()
         try:
-            result = ai_analyzer.analyze_video(video_path(video), analysis.exercise_type)
+            result = ai_analyzer.analyze_video(
+                video_path(video),
+                analysis.exercise_type,
+                progress_callback=lambda f: _set_progress(analysis_id, f),
+            )
             if result.get("status") != "success":
                 _fail(analysis, ANALYSIS_FAILED)
             else:

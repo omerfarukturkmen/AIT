@@ -11,7 +11,7 @@ import sys
 import time
 import traceback
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 logger = logging.getLogger("ai_analyzer")
 
@@ -332,8 +332,14 @@ def _feedback_text(ai_result: dict[str, Any], score: int) -> str:
     return "Pose veya hareket net algilanamadi. Kamerayi ve aciyi kontrol edin."
 
 
-def analyze_video(video_path: str, exercise_type: str) -> dict[str, Any]:
-    """Analyze an uploaded video using ai/src and return API-ready payload."""
+def analyze_video(
+    video_path: str,
+    exercise_type: str,
+    progress_callback: Callable[[float], None] | None = None,
+) -> dict[str, Any]:
+    """Analyze an uploaded video using ai/src and return API-ready payload.
+
+    ``progress_callback`` gets the analyzed share of the video (0.0-1.0)."""
     started = time.time()
     path = Path(video_path)
 
@@ -369,6 +375,7 @@ def analyze_video(video_path: str, exercise_type: str) -> dict[str, Any]:
             exercise_type=normalized,
             show_preview=False,
             write_json=False,
+            progress_callback=progress_callback,
         )
 
         # The flat per-rep fields (rep_count, valid_reps, rep_history, knee

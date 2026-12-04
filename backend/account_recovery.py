@@ -11,7 +11,7 @@ import logging
 import secrets
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -29,6 +29,9 @@ PASSWORD_RESET = "password_reset"
 EMAIL_VERIFICATION = "email_verification"
 CODE_TTL = timedelta(minutes=15)
 MAX_CODE_ATTEMPTS = 5
+# A new code does not cancel the one before it: an e-mail that arrives late
+# after "send a new code" must still work. At most this many stay open.
+OPEN_CODES_KEPT = 2
 
 _reset_request_ip_limiter = RateLimiter("reset-request-ip", 5, 3600)
 _reset_request_email_limiter = RateLimiter("reset-request-email", 3, 3600)
@@ -61,13 +64,32 @@ def _hash_code(code: str) -> str:
     return hmac.new(auth.SECRET_KEY, code.encode("ascii"), hashlib.sha256).hexdigest()
 
 
+def _open_codes(db: Session, user: models.User, purpose: str):
+    """Unused codes of this purpose, newest first."""
+    return (
+        db.query(models.OneTimeCode)
+        .filter(
+            models.OneTimeCode.user_id == user.id,
+            models.OneTimeCode.purpose == purpose,
+            models.OneTimeCode.used_at.is_(None),
+        )
+        .order_by(models.OneTimeCode.id.desc())
+    )
+
+
+def has_open_code(db: Session, user: models.User, purpose: str) -> bool:
+    """True when a code that can still be used is waiting in the user's inbox."""
+    now = utcnow()
+    return any(
+        r.expires_at >= now and r.attempts < MAX_CODE_ATTEMPTS
+        for r in _open_codes(db, user, purpose).limit(OPEN_CODES_KEPT)
+    )
+
+
 def issue_code(db: Session, user: models.User, purpose: str) -> str:
-    """Replaces any open code of this purpose with a fresh one."""
-    db.query(models.OneTimeCode).filter(
-        models.OneTimeCode.user_id == user.id,
-        models.OneTimeCode.purpose == purpose,
-        models.OneTimeCode.used_at.is_(None),
-    ).delete()
+    """Adds a fresh code; the previous one stays valid, older ones are dropped."""
+    for old in _open_codes(db, user, purpose).offset(OPEN_CODES_KEPT - 1).all():
+        db.delete(old)
     code = f"{secrets.randbelow(1_000_000):06d}"
     now = utcnow()
     db.add(
@@ -84,25 +106,26 @@ def issue_code(db: Session, user: models.User, purpose: str) -> str:
 
 
 def check_code(db: Session, user: models.User, purpose: str, code: str) -> bool:
-    record = (
-        db.query(models.OneTimeCode)
-        .filter(
-            models.OneTimeCode.user_id == user.id,
-            models.OneTimeCode.purpose == purpose,
-            models.OneTimeCode.used_at.is_(None),
-        )
-        .order_by(models.OneTimeCode.id.desc())
-        .first()
-    )
-    if record is None or record.expires_at < utcnow():
-        return False
-    if record.attempts >= MAX_CODE_ATTEMPTS:
+    now = utcnow()
+    records = [
+        r
+        for r in _open_codes(db, user, purpose).limit(OPEN_CODES_KEPT).all()
+        if r.expires_at >= now and r.attempts < MAX_CODE_ATTEMPTS
+    ]
+    if not records:
         return False
 
-    record.attempts += 1
-    valid = code.isdigit() and hmac.compare_digest(record.code_hash, _hash_code(code))
+    digest = _hash_code(code) if code.isdigit() else ""
+    valid = False
+    for record in records:
+        # Every guess counts against every open code, so keeping two codes
+        # open does not give more guesses.
+        record.attempts += 1
+        if digest and hmac.compare_digest(record.code_hash, digest):
+            valid = True
     if valid:
-        record.used_at = utcnow()
+        for record in _open_codes(db, user, purpose).all():
+            record.used_at = now
     db.commit()
     return valid
 
@@ -125,16 +148,36 @@ def _code_email(code: str, purpose: str) -> tuple[str, str]:
     return subject, body
 
 
-def send_code(db: Session, user: models.User, purpose: str) -> None:
+def _deliver(to: str, subject: str, body: str, user_id: int, purpose: str) -> None:
+    try:
+        mailer.send_email(to, subject, body)
+    except Exception:
+        logger.exception("%s e-mail failed user_id=%s", purpose, user_id)
+
+
+def send_code(
+    db: Session,
+    user: models.User,
+    purpose: str,
+    background: BackgroundTasks | None = None,
+) -> None:
+    """Issues a code and e-mails it. With ``background`` the reply goes out
+    first and the e-mail right after, so the app never waits for the mail
+    server (a slow SMTP login used to hold up sign-up)."""
     code = issue_code(db, user, purpose)
     subject, body = _code_email(code, purpose)
-    mailer.send_email(user.username, subject, body)
+    if background is None:
+        mailer.send_email(user.username, subject, body)
+    else:
+        background.add_task(_deliver, user.username, subject, body, user.id, purpose)
 
 
-def send_verification_after_signup(db: Session, user: models.User) -> None:
+def send_verification_after_signup(
+    db: Session, user: models.User, background: BackgroundTasks | None = None
+) -> None:
     """Best effort: sign-up succeeds even if the e-mail cannot be sent."""
     try:
-        send_code(db, user, EMAIL_VERIFICATION)
+        send_code(db, user, EMAIL_VERIFICATION, background)
     except Exception:
         logger.exception("verification e-mail failed user_id=%s", user.id)
 
@@ -143,6 +186,7 @@ def send_verification_after_signup(db: Session, user: models.User) -> None:
 def request_password_reset(
     request: ResetRequest,
     http_request: Request,
+    background: BackgroundTasks,
     db: Session = Depends(auth.get_db),
 ):
     if not mailer.is_configured():
@@ -155,7 +199,7 @@ def request_password_reset(
     user = db.query(models.User).filter(models.User.username == email).first()
     if user is not None:
         try:
-            send_code(db, user, PASSWORD_RESET)
+            send_code(db, user, PASSWORD_RESET, background)
         except Exception:
             # Same reply either way, so the response reveals nothing.
             logger.exception("password reset e-mail failed user_id=%s", user.id)
@@ -193,22 +237,25 @@ def confirm_password_reset(
 
 @router.post("/email-verification/request", status_code=202)
 def request_email_verification(
+    background: BackgroundTasks,
+    if_missing: bool = False,
     user: models.User = Depends(auth.get_current_user),
     db: Session = Depends(auth.get_db),
 ):
+    """Sends a verification code. With ``if_missing`` (the app sends it when
+    the code screen opens) nothing is sent while a usable code exists."""
     if user.email_verified:
-        return {"message": "E-posta adresin zaten doğrulanmış."}
+        return {"message": "E-posta adresin zaten doğrulanmış.", "sent": False}
     if not mailer.is_configured():
         raise HTTPException(status_code=503, detail=MAIL_UNAVAILABLE)
 
-    _verify_request_limiter.check(str(user.id))
     user = db.get(models.User, user.id)
-    try:
-        send_code(db, user, EMAIL_VERIFICATION)
-    except Exception:
-        logger.exception("verification e-mail failed user_id=%s", user.id)
-        raise HTTPException(status_code=503, detail=MAIL_UNAVAILABLE)
-    return {"message": "Doğrulama kodu e-posta adresine gönderildi."}
+    if if_missing and has_open_code(db, user, EMAIL_VERIFICATION):
+        return {"message": "Doğrulama kodu zaten gönderildi.", "sent": False}
+
+    _verify_request_limiter.check(str(user.id))
+    send_code(db, user, EMAIL_VERIFICATION, background)
+    return {"message": "Doğrulama kodu e-posta adresine gönderildi.", "sent": True}
 
 
 @router.post("/email-verification/confirm")

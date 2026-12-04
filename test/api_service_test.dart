@@ -200,6 +200,38 @@ void main() {
       ]);
     });
 
+    test('reports queue position and analysis progress', () async {
+      final replies = [
+        _json({
+          'status': 'pending',
+          'data': {'analysis_status': 'pending', 'queue_ahead': 2},
+        }, 200),
+        _json({
+          'status': 'pending',
+          'data': {'analysis_status': 'pending', 'queue_ahead': 0},
+        }, 200),
+        _json({
+          'status': 'processing',
+          'data': {'analysis_status': 'processing', 'progress': 0.4},
+        }, 200),
+        _json(resultPayload(analysisId: 5), 200),
+      ];
+      final queue = <int>[];
+      final progress = <double>[];
+
+      await http.runWithClient(
+        () => ApiService.waitForResult(
+          5,
+          onQueue: queue.add,
+          onProgress: progress.add,
+        ),
+        () => MockClient((request) async => replies.removeAt(0)),
+      );
+
+      expect(queue, [2, 0]);
+      expect(progress, [0.4]);
+    });
+
     test("a failure code is shown in the user's language", () async {
       Future<void> check(String? code, AppLocalizations l10n, String text) {
         final future = http.runWithClient(

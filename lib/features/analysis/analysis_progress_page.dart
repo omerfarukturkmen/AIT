@@ -40,7 +40,20 @@ class _AnalysisProgressPageState extends State<AnalysisProgressPage> {
   AppException? _error;
 
   /// Sent fraction of the video, shown while uploading.
-  final ValueNotifier<double> _uploadProgress = ValueNotifier(0);
+  final ValueNotifier<double?> _uploadProgress = ValueNotifier(0);
+
+  /// Share of the wait in line that has passed; null (a moving bar) until
+  /// the server reports the queue or when nobody is ahead.
+  final ValueNotifier<double?> _queueProgress = ValueNotifier(null);
+
+  /// Analyzed share of the videos; null until the server reports it.
+  final ValueNotifier<double?> _analysisProgress = ValueNotifier(null);
+
+  /// Analyses ahead when this one was first seen in the queue.
+  int? _firstQueueAhead;
+
+  /// Analyzed share per set (1-based); a finished set counts as 1.
+  final Map<int, double> _setFractions = {};
 
   /// 0-based set being uploaded, and how many sets are analyzed so far.
   int _uploadingSet = 0;
@@ -51,7 +64,29 @@ class _AnalysisProgressPageState extends State<AnalysisProgressPage> {
   @override
   void dispose() {
     _uploadProgress.dispose();
+    _queueProgress.dispose();
+    _analysisProgress.dispose();
     super.dispose();
+  }
+
+  void _onQueue(int ahead) {
+    if (!mounted) return;
+    final first = _firstQueueAhead ??= ahead;
+    _queueProgress.value = first == 0
+        ? null
+        : ((first - ahead) / (first + 1)).clamp(0.0, 1.0);
+  }
+
+  /// Polls can arrive out of order: a set's share never moves backwards.
+  /// With several sets the bar shows their average.
+  void _onSetProgress(int index, double fraction) {
+    if (!mounted) return;
+    final current = _setFractions[index] ?? 0;
+    if (fraction <= current) return;
+    _setFractions[index] = fraction;
+    final total = widget.videos.length;
+    final sum = _setFractions.values.fold<double>(0, (a, b) => a + b);
+    _analysisProgress.value = (sum / total).clamp(0.0, 1.0);
   }
 
   @override
@@ -68,6 +103,10 @@ class _AnalysisProgressPageState extends State<AnalysisProgressPage> {
       _doneSets = 0;
     });
     _uploadProgress.value = 0;
+    _queueProgress.value = null;
+    _analysisProgress.value = null;
+    _firstQueueAhead = null;
+    _setFractions.clear();
     final videos = widget.videos;
     // Sets uploaded together share a group so they stay together later.
     final group = _multi ? newSetGroupId() : null;
@@ -142,7 +181,10 @@ class _AnalysisProgressPageState extends State<AnalysisProgressPage> {
           if (_multi && stage.index < _stage.index) return;
           setState(() => _stage = stage);
         },
+        onQueue: _onQueue,
+        onProgress: (fraction) => _onSetProgress(index, fraction),
       );
+      _onSetProgress(index, 1);
       return SetOutcome(index: index, result: result);
     } on AppException catch (error) {
       return SetOutcome(index: index, error: error);
@@ -288,10 +330,13 @@ class _AnalysisProgressPageState extends State<AnalysisProgressPage> {
                             : i == currentIndex
                             ? _StepState.active
                             : _StepState.pending,
-                        progress:
-                            steps[i].$1 == AnalysisStage.uploading &&
-                                i == currentIndex
-                            ? _uploadProgress
+                        progress: i == currentIndex
+                            ? switch (steps[i].$1) {
+                                AnalysisStage.uploading => _uploadProgress,
+                                AnalysisStage.queued => _queueProgress,
+                                AnalysisStage.processing => _analysisProgress,
+                                _ => null,
+                              }
                             : null,
                       ),
                     const SizedBox(height: Gap.xl),
@@ -317,8 +362,9 @@ class _StepRow extends StatelessWidget {
   final String label;
   final _StepState state;
 
-  /// When set, a percentage and a bar follow the label (the upload step).
-  final ValueListenable<double>? progress;
+  /// When set, a bar follows the label of the active step: with a
+  /// percentage when the share is known, moving when it is null.
+  final ValueListenable<double?>? progress;
 
   const _StepRow({required this.label, required this.state, this.progress});
 
@@ -363,7 +409,7 @@ class _StepRow extends StatelessWidget {
                           : null,
                     ),
                   ),
-                  if (progress != null) _UploadProgress(progress: progress!),
+                  if (progress != null) _StepProgress(progress: progress!),
                 ],
               ),
             ),
@@ -374,18 +420,19 @@ class _StepRow extends StatelessWidget {
   }
 }
 
-/// Percentage ("%45" / "45%") and a thin bar for the upload step.
-class _UploadProgress extends StatelessWidget {
-  final ValueListenable<double> progress;
+/// Thin bar with a percentage ("%45" / "45%") under the active step; a
+/// moving bar without a percentage while the share is unknown.
+class _StepProgress extends StatelessWidget {
+  final ValueListenable<double?> progress;
 
-  const _UploadProgress({required this.progress});
+  const _StepProgress({required this.progress});
 
   @override
   Widget build(BuildContext context) {
     final percent = NumberFormat.percentPattern(
       Localizations.localeOf(context).toLanguageTag(),
     );
-    return ValueListenableBuilder<double>(
+    return ValueListenableBuilder<double?>(
       valueListenable: progress,
       builder: (context, value, _) => Padding(
         padding: const EdgeInsets.only(top: Gap.sm),
@@ -401,7 +448,8 @@ class _UploadProgress extends StatelessWidget {
             SizedBox(
               width: 48,
               child: Text(
-                percent.format(value),
+                value == null ? '' : percent.format(value),
+                key: const Key('step_progress_percent'),
                 textAlign: TextAlign.end,
                 style: context.text.bodySmall,
               ),
