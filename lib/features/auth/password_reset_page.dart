@@ -163,7 +163,7 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
                               key: const Key('reset_code'),
                               controller: _codeController,
                               label: l10n.resetCode,
-                              hint: '123456',
+                              hint: l10n.validationCode,
                               icon: Icons.pin_outlined,
                               keyboardType: TextInputType.number,
                               autofillHints: const [AutofillHints.oneTimeCode],

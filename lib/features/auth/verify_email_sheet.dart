@@ -12,7 +12,8 @@ import 'widgets/auth_feedback.dart';
 import 'widgets/auth_text_field.dart';
 
 /// Bottom sheet to enter the e-mailed verification code. A code is sent at
-/// sign-up; "send again" requests a new one.
+/// sign-up; opening the sheet sends one if none is still valid (e.g. the
+/// sign-up code expired), and "send again" requests a new one.
 class VerifyEmailSheet extends StatefulWidget {
   const VerifyEmailSheet({super.key});
 
@@ -36,6 +37,31 @@ class _VerifyEmailSheetState extends State<VerifyEmailSheet> {
   String? _info;
   int _resendSeconds = 0;
   Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _sendIfMissing());
+  }
+
+  /// Codes last 15 minutes; someone opening this later would otherwise wait
+  /// for a code that can no longer work.
+  Future<void> _sendIfMissing() async {
+    final session = AuthStore.session.value;
+    if (session == null || !mounted) return;
+    final l10n = context.l10n;
+    try {
+      final sent = await AuthService.requestEmailVerification(
+        session.accessToken,
+        ifMissing: true,
+      );
+      if (sent && mounted && _error == null) {
+        setState(() => _info = l10n.verifyCodeSent);
+      }
+    } on AppException {
+      // Silent: the user can still type a code or tap "send again".
+    }
+  }
 
   @override
   void dispose() {
@@ -130,7 +156,8 @@ class _VerifyEmailSheetState extends State<VerifyEmailSheet> {
               key: const Key('verify_code'),
               controller: _codeController,
               label: l10n.resetCode,
-              hint: '123456',
+              // Not "123456": an example code read like a fixed code to type.
+              hint: l10n.validationCode,
               icon: Icons.pin_outlined,
               keyboardType: TextInputType.number,
               autofillHints: const [AutofillHints.oneTimeCode],

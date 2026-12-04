@@ -20,7 +20,15 @@ import time
 import unicodedata
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    Header,
+    HTTPException,
+    Request,
+    Response,
+)
 from pydantic import BaseModel, Field
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -228,6 +236,7 @@ def session_response(
 def register(
     request: RegisterRequest,
     http_request: Request,
+    background: BackgroundTasks,
     db: Session = Depends(get_db),
 ):
     _register_limiter.check(client_ip(http_request))
@@ -272,7 +281,7 @@ def register(
 
     from account_recovery import send_verification_after_signup
 
-    send_verification_after_signup(db, user)
+    send_verification_after_signup(db, user, background)
     return session_response(db, user)
 
 
