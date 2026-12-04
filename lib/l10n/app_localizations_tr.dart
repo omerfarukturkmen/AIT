@@ -770,6 +770,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authTermsRequired => 'Devam etmek için koşulları kabul etmelisin.';
 
   @override
+  String get authConsentText =>
+      'Vücut görüntümü içeren videolarımın ve vücut bilgilerimin analiz için işlenmesine ve Avrupa Birliği\'ndeki sunucularda saklanmasına (yurt dışına aktarım) ';
+
+  @override
+  String get authConsentSuffix => ' kapsamında açık rıza veriyorum.';
+
+  @override
+  String get authConsentRequired =>
+      'Analiz için videolarının işlenmesine onay vermelisin.';
+
+  @override
   String authSocialNotConfigured(String provider) {
     return '$provider ile giriş bu cihazda henüz kullanılamıyor. Şimdilik e-posta ve şifre ile devam edebilirsin.';
   }

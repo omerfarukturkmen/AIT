@@ -771,6 +771,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authTermsRequired => 'You need to accept the terms to continue.';
 
   @override
+  String get authConsentText =>
+      'I give explicit consent to my videos showing my body and my body data being processed for analysis and stored on servers in the European Union (transfer abroad), as described in the ';
+
+  @override
+  String get authConsentSuffix => '.';
+
+  @override
+  String get authConsentRequired =>
+      'You need to consent to your videos being processed for analysis.';
+
+  @override
   String authSocialNotConfigured(String provider) {
     return 'Sign-in with $provider isn\'t available on this device yet. You can continue with e-mail and password for now.';
   }

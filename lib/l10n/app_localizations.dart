@@ -1472,6 +1472,24 @@ abstract class AppLocalizations {
   /// **'Devam etmek için koşulları kabul etmelisin.'**
   String get authTermsRequired;
 
+  /// No description provided for @authConsentText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vücut görüntümü içeren videolarımın ve vücut bilgilerimin analiz için işlenmesine ve Avrupa Birliği\'ndeki sunucularda saklanmasına (yurt dışına aktarım) '**
+  String get authConsentText;
+
+  /// No description provided for @authConsentSuffix.
+  ///
+  /// In tr, this message translates to:
+  /// **' kapsamında açık rıza veriyorum.'**
+  String get authConsentSuffix;
+
+  /// No description provided for @authConsentRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Analiz için videolarının işlenmesine onay vermelisin.'**
+  String get authConsentRequired;
+
   /// No description provided for @authSocialNotConfigured.
   ///
   /// In tr, this message translates to:

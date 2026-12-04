@@ -22,8 +22,8 @@ final Map<String, List<LegalSection>> privacyPolicy = {
           '• Google veya Apple ile giriş yaparsan bu sağlayıcının doğruladığı e-posta adresi, adın ve hesap kimliği.',
     ),
     (
-      'Cihazında kalan veriler',
-      'Kilo, boy, hedef kilo ve vücut ölçüleri yalnızca cihazında saklanır, sunucularımıza gönderilmez. Oturum anahtarın cihazında şifreli olarak tutulur.',
+      'Hesabınla saklanan uygulama verileri',
+      'Kilo, boy, hedef kilo, vücut ölçüleri, antrenman programın ve yıldızların, favori egzersizlerin ve isteğe bağlı profil fotoğrafın, telefon değiştirdiğinde ya da web sürümünü kullandığında kaybolmaması için hesabınla birlikte sunucularımızda saklanır. Oturum anahtarın cihazında şifreli olarak tutulur.',
     ),
     (
       'Verileri ne için kullanıyoruz',
@@ -31,11 +31,11 @@ final Map<String, List<LegalSection>> privacyPolicy = {
     ),
     (
       'Saklama süreleri',
-      'Videolar yüklendikten 30 gün sonra otomatik olarak silinir. Analiz sonuçları ve hesap bilgileri hesabını silene kadar saklanır. Doğrulama kodları 15 dakika geçerlidir.',
+      'Videolar yüklendikten 30 gün sonra otomatik olarak silinir. Analiz sonuçları, hesap bilgileri ve uygulama verilerin (kilo, program, fotoğraf) hesabını silene kadar saklanır. Doğrulama kodları 15 dakika geçerlidir.',
     ),
     (
       'Paylaşım',
-      'Verilerin yalnızca hizmeti çalıştırmak için gereken altyapı sağlayıcılarıyla (sunucu barındırma ve e-posta gönderimi) ve yasal zorunluluk hâlinde yetkili makamlarla paylaşılır.',
+      'Verilerin yalnızca hizmeti çalıştırmak için gereken altyapı sağlayıcılarıyla ve yasal zorunluluk hâlinde yetkili makamlarla paylaşılır. Sunucularımız Avrupa Birliği\'nde (Finlandiya, Hetzner Online GmbH) bulunur; e-postalar Resend (ABD) altyapısıyla gönderilir. Bu nedenle verilerin yurt dışına aktarılır (KVKK m.9).',
     ),
     (
       'Hakların',
@@ -57,7 +57,7 @@ final Map<String, List<LegalSection>> privacyPolicy = {
     ),
     (
       'Data that stays on your device',
-      'Weight, height, target weight and body measurements are stored only on your device and are not sent to our servers. Your session key is stored encrypted on your device.',
+      'Weight, height, target weight, body measurements, your workout program and stars, favorite exercises and your optional profile photo are stored with your account on our servers, so they are not lost when you change phones or use the web app. Your session key is stored encrypted on your device.',
     ),
     (
       'How we use your data',
@@ -65,11 +65,11 @@ final Map<String, List<LegalSection>> privacyPolicy = {
     ),
     (
       'Retention',
-      'Videos are deleted automatically 30 days after upload. Analysis results and account details are kept until you delete your account. Verification codes are valid for 15 minutes.',
+      'Videos are deleted automatically 30 days after upload. Analysis results, account details and your app data (weight, program, photo) are kept until you delete your account. Verification codes are valid for 15 minutes.',
     ),
     (
       'Sharing',
-      'Your data is shared only with infrastructure providers needed to run the service (server hosting and e-mail delivery) and with authorities where required by law.',
+      'Your data is shared only with infrastructure providers needed to run the service and with authorities where required by law. Our servers are in the European Union (Finland, Hetzner Online GmbH); e-mails are sent through Resend (USA). Your data is therefore transferred abroad (KVKK Art. 9).',
     ),
     (
       'Your rights',
@@ -94,7 +94,7 @@ final Map<String, List<LegalSection>> kvkkNotice = {
     ),
     (
       'Aktarım',
-      'Kişisel verileriniz, hizmetin sunulması için gerekli barındırma ve e-posta altyapı sağlayıcılarına ve talep hâlinde yetkili kamu kurumlarına KVKK m.8 ve m.9\'daki şartlara uygun olarak aktarılabilir.',
+      'Kişisel verileriniz, hizmetin sunulması için gerekli altyapı sağlayıcılarına, yani Avrupa Birliği\'ndeki (Finlandiya, Hetzner Online GmbH) sunuculara ve Resend (ABD) e-posta altyapısına, ayrıca talep hâlinde yetkili kamu kurumlarına KVKK m.8 ve m.9\'daki şartlara uygun olarak aktarılır. Vücut görüntünüzü içeren videoların işlenmesi ve yurt dışına aktarım, kayıt sırasında verdiğiniz açık rızaya dayanır.',
     ),
     (
       'Toplama yöntemi',
@@ -120,7 +120,7 @@ final Map<String, List<LegalSection>> kvkkNotice = {
     ),
     (
       'Transfers',
-      'Your data may be transferred to hosting and e-mail infrastructure providers needed to deliver the service and, on request, to competent authorities, in line with KVKK Articles 8 and 9.',
+      'Your data is transferred to the infrastructure providers needed to deliver the service: server hosting in the European Union (Finland, Hetzner Online GmbH) and e-mail delivery through Resend (USA); and, on request, to competent authorities, in line with KVKK Articles 8 and 9. Videos showing your body and the transfer abroad rely on the explicit consent you give at sign-up.',
     ),
     (
       'Collection method',
