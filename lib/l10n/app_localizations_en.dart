@@ -1162,6 +1162,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can upload up to 3 sets; the first 3 videos were taken.';
 
   @override
+  String get setsTitle => 'Your sets';
+
+  @override
+  String get setsHint =>
+      'Add videos of up to 3 sets of the same exercise. Each set is a separate video; film from the front, side, back or the same angle.';
+
+  @override
+  String get setsEmptySlot => 'No video yet';
+
+  @override
+  String get setsChooseVideo => 'Choose video';
+
+  @override
+  String get setsRemove => 'Remove video';
+
+  @override
+  String setsAnalyze(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Analyze $count sets',
+      one: 'Analyze 1 set',
+      zero: 'Add a set first',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get homeCaptureTip =>
       'For best results, keep your whole body in frame and the room well lit.';
 

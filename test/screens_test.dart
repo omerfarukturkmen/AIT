@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/state/analysis_history_store.dart';
 import 'package:flutter_application_1/core/state/app_settings_store.dart';
@@ -10,6 +12,7 @@ import 'package:flutter_application_1/features/profile/profile_page.dart';
 import 'package:flutter_application_1/features/progress/progress_page.dart';
 import 'package:flutter_application_1/features/program/program_page.dart';
 import 'package:flutter_application_1/data/exercise_catalog.dart';
+import 'package:flutter_application_1/features/analysis/set_collector_page.dart';
 import 'package:flutter_application_1/features/exercise_detail/exercise_detail_page.dart';
 import 'package:flutter_application_1/features/home/home_page.dart';
 import 'package:flutter_application_1/features/legal/legal_page.dart';
@@ -430,6 +433,52 @@ void main() {
     expect(find.byKey(const Key('photo_choose')), findsOneWidget);
     // No photo yet, so there is nothing to remove.
     expect(find.byKey(const Key('photo_remove')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('"Upload video" opens three set slots', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(wrapApp(const MainNavigationPage()));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('home_upload')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('home_upload')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SetCollectorPage), findsOneWidget);
+    for (final n in [1, 2, 3]) {
+      expect(find.byKey(Key('slot_pick_$n')), findsOneWidget);
+    }
+    // Nothing to analyze yet.
+    final button = tester.widget<ButtonStyleButton>(
+      find.byKey(const Key('sets_analyze')),
+    );
+    expect(button.onPressed, isNull);
+    expect(find.text(trL10n.setsAnalyze(0)), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('added set videos can be removed before analyzing', (
+    tester,
+  ) async {
+    setScreenSize(tester, _sizes['phone']!);
+    SetVideo video(String name) =>
+        SetVideo(bytes: Uint8List(2 * 1024 * 1024), fileName: name);
+    await tester.pumpWidget(
+      wrapApp(
+        SetCollectorPage(
+          exercise: ExerciseId.pushUp,
+          initialVideos: [video('set1.mp4'), video('set2.mp4')],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(trL10n.setsAnalyze(2)), findsOneWidget);
+    expect(find.byKey(const Key('slot_pick_3')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('slot_remove_1')));
+    await tester.pumpAndSettle();
+    expect(find.text(trL10n.setsAnalyze(1)), findsOneWidget);
+    expect(find.byKey(const Key('slot_pick_1')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

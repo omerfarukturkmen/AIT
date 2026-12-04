@@ -2108,6 +2108,42 @@ abstract class AppLocalizations {
   /// **'En fazla 3 set yükleyebilirsin; ilk 3 video alındı.'**
   String get uploadMaxSets;
 
+  /// No description provided for @setsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Setlerin'**
+  String get setsTitle;
+
+  /// No description provided for @setsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı hareketin 3 setine kadar videosunu ekle. Her set ayrı bir video; önden, yandan, arkadan ya da aynı açıdan çekebilirsin.'**
+  String get setsHint;
+
+  /// No description provided for @setsEmptySlot.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz video eklenmedi'**
+  String get setsEmptySlot;
+
+  /// No description provided for @setsChooseVideo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video seç'**
+  String get setsChooseVideo;
+
+  /// No description provided for @setsRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'Videoyu kaldır'**
+  String get setsRemove;
+
+  /// No description provided for @setsAnalyze.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{Önce bir set ekle} =1{1 seti analiz et} other{{count} seti analiz et}}'**
+  String setsAnalyze(int count);
+
   /// No description provided for @homeCaptureTip.
   ///
   /// In tr, this message translates to:

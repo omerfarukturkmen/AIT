@@ -1163,6 +1163,34 @@ class AppLocalizationsTr extends AppLocalizations {
       'En fazla 3 set yükleyebilirsin; ilk 3 video alındı.';
 
   @override
+  String get setsTitle => 'Setlerin';
+
+  @override
+  String get setsHint =>
+      'Aynı hareketin 3 setine kadar videosunu ekle. Her set ayrı bir video; önden, yandan, arkadan ya da aynı açıdan çekebilirsin.';
+
+  @override
+  String get setsEmptySlot => 'Henüz video eklenmedi';
+
+  @override
+  String get setsChooseVideo => 'Video seç';
+
+  @override
+  String get setsRemove => 'Videoyu kaldır';
+
+  @override
+  String setsAnalyze(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seti analiz et',
+      one: '1 seti analiz et',
+      zero: 'Önce bir set ekle',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get homeCaptureTip =>
       'En iyi sonuç için tüm vücudun görünsün ve ortam aydınlık olsun.';
 

@@ -557,6 +557,19 @@
     }
   },
   "uploadMaxSets": "En fazla 3 set yükleyebilirsin; ilk 3 video alındı.",
+  "setsTitle": "Setlerin",
+  "setsHint": "Aynı hareketin 3 setine kadar videosunu ekle. Her set ayrı bir video; önden, yandan, arkadan ya da aynı açıdan çekebilirsin.",
+  "setsEmptySlot": "Henüz video eklenmedi",
+  "setsChooseVideo": "Video seç",
+  "setsRemove": "Videoyu kaldır",
+  "setsAnalyze": "{count, plural, =0{Önce bir set ekle} =1{1 seti analiz et} other{{count} seti analiz et}}",
+  "@setsAnalyze": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "homeCaptureTip": "En iyi sonuç için tüm vücudun görünsün ve ortam aydınlık olsun.",
   "homeSummary": "Özet",
   "homeThisWeek": "Bu hafta",
