@@ -42,6 +42,7 @@ class _RegisterFormState extends State<RegisterForm> {
   late final TapGestureRecognizer _termsRecognizer;
   late final TapGestureRecognizer _privacyRecognizer;
   late final TapGestureRecognizer _kvkkRecognizer;
+  late final TapGestureRecognizer _consentRecognizer;
 
   AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
   bool _isLoading = false;
@@ -52,6 +53,8 @@ class _RegisterFormState extends State<RegisterForm> {
     super.initState();
     _termsRecognizer = TapGestureRecognizer()
       ..onTap = () => LegalPage.open(context, LegalDocument.terms);
+    _consentRecognizer = TapGestureRecognizer()
+      ..onTap = () => LegalPage.open(context, LegalDocument.consent);
     _kvkkRecognizer = TapGestureRecognizer()
       ..onTap = () => LegalPage.open(context, LegalDocument.kvkk);
     _privacyRecognizer = TapGestureRecognizer()
@@ -70,6 +73,7 @@ class _RegisterFormState extends State<RegisterForm> {
     _termsRecognizer.dispose();
     _privacyRecognizer.dispose();
     _kvkkRecognizer.dispose();
+    _consentRecognizer.dispose();
     super.dispose();
   }
 
@@ -178,6 +182,26 @@ class _RegisterFormState extends State<RegisterForm> {
               onFieldSubmitted: (_) => _submit(),
             ),
             const SizedBox(height: Gap.md),
+            // KVKK: the notice informs; it is linked, never "accepted".
+            Text.rich(
+              key: const Key('register_kvkk_info'),
+              TextSpan(
+                style: context.text.bodySmall,
+                children: [
+                  TextSpan(text: l10n.authKvkkInfoPrefix),
+                  TextSpan(
+                    text: l10n.legalKvkkTitle,
+                    style: TextStyle(
+                      color: context.colors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    recognizer: _kvkkRecognizer,
+                  ),
+                  TextSpan(text: l10n.authKvkkInfoSuffix),
+                ],
+              ),
+            ),
+            const SizedBox(height: Gap.sm),
             FormField<bool>(
               initialValue: false,
               validator: (accepted) =>
@@ -283,12 +307,12 @@ class _RegisterFormState extends State<RegisterForm> {
                                 children: [
                                   TextSpan(text: l10n.authConsentText),
                                   TextSpan(
-                                    text: l10n.legalKvkkTitle,
+                                    text: l10n.legalConsentTitle,
                                     style: TextStyle(
                                       color: context.colors.primary,
                                       fontWeight: FontWeight.w600,
                                     ),
-                                    recognizer: _kvkkRecognizer,
+                                    recognizer: _consentRecognizer,
                                   ),
                                   TextSpan(text: l10n.authConsentSuffix),
                                 ],

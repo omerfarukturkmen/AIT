@@ -1,5 +1,7 @@
 import '../core/legal_info.dart';
 
+export 'kvkk_notice.dart' show kvkkNotice, explicitConsent;
+
 /// A legal document as headed sections. Kept in code (not ARB) because the
 /// texts are long and versioned together.
 typedef LegalSection = (String heading, String body);
@@ -74,61 +76,6 @@ final Map<String, List<LegalSection>> privacyPolicy = {
     (
       'Your rights',
       'You can access, correct and delete your data. You can permanently delete your account and all of its data in Settings → Delete account. For other requests: $_e.',
-    ),
-  ],
-};
-
-final Map<String, List<LegalSection>> kvkkNotice = {
-  'tr': [
-    (
-      'Veri sorumlusu',
-      '6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca kişisel verileriniz veri sorumlusu sıfatıyla $_c tarafından aşağıda açıklanan kapsamda işlenmektedir.',
-    ),
-    (
-      'İşlenen kişisel veriler',
-      'Kimlik (ad soyad), iletişim (e-posta), müşteri işlem (analiz sonuçları), görsel kayıt (egzersiz videoları) ve işlem güvenliği (IP adresi, oturum kayıtları) verileri.',
-    ),
-    (
-      'İşleme amaçları ve hukuki sebepler',
-      'Üyelik sözleşmesinin kurulması ve ifası (KVKK m.5/2-c), hizmetin sunulması için analiz yapılması, bilgi güvenliğinin sağlanması ve hukuki yükümlülüklerin yerine getirilmesi (m.5/2-ç) ile veri sorumlusunun meşru menfaati (m.5/2-f). Videolarındaki görüntüler yalnızca hareket analizi için işlenir.',
-    ),
-    (
-      'Aktarım',
-      'Kişisel verileriniz, hizmetin sunulması için gerekli altyapı sağlayıcılarına, yani Avrupa Birliği\'ndeki (Finlandiya, Hetzner Online GmbH) sunuculara ve Resend (ABD) e-posta altyapısına, ayrıca talep hâlinde yetkili kamu kurumlarına KVKK m.8 ve m.9\'daki şartlara uygun olarak aktarılır. Vücut görüntünüzü içeren videoların işlenmesi ve yurt dışına aktarım, kayıt sırasında verdiğiniz açık rızaya dayanır.',
-    ),
-    (
-      'Toplama yöntemi',
-      'Verileriniz uygulama üzerinden elektronik ortamda, sizin tarafınızdan sağlanarak ve kullanım sırasında otomatik yollarla toplanır.',
-    ),
-    (
-      'Haklarınız (KVKK m.11)',
-      'Kişisel verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, amacına uygun kullanılıp kullanılmadığını öğrenme, aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini, silinmesini veya yok edilmesini isteme, itiraz etme ve zararın giderilmesini talep etme haklarına sahipsiniz. Başvurularınızı $_e adresine iletebilirsiniz.',
-    ),
-  ],
-  'en': [
-    (
-      'Data controller',
-      'Under Turkish Personal Data Protection Law No. 6698 ("KVKK"), your personal data is processed by $_c as data controller, as described below.',
-    ),
-    (
-      'Personal data processed',
-      'Identity (full name), contact (e-mail), customer transaction (analysis results), visual records (exercise videos) and transaction security (IP address, session records) data.',
-    ),
-    (
-      'Purposes and legal grounds',
-      'Establishing and performing the membership agreement (KVKK Art. 5/2-c), analyzing videos to provide the service, ensuring information security and meeting legal obligations (Art. 5/2-ç), and the controller\'s legitimate interest (Art. 5/2-f). Images in your videos are processed only for movement analysis.',
-    ),
-    (
-      'Transfers',
-      'Your data is transferred to the infrastructure providers needed to deliver the service: server hosting in the European Union (Finland, Hetzner Online GmbH) and e-mail delivery through Resend (USA); and, on request, to competent authorities, in line with KVKK Articles 8 and 9. Videos showing your body and the transfer abroad rely on the explicit consent you give at sign-up.',
-    ),
-    (
-      'Collection method',
-      'Data is collected electronically through the app, provided by you and generated automatically while you use it.',
-    ),
-    (
-      'Your rights (KVKK Art. 11)',
-      'You may ask whether your data is processed, request information about it, learn its purpose and the third parties it was transferred to, request correction, deletion or destruction, object to processing and claim compensation for damages. Send requests to $_e.',
     ),
   ],
 };

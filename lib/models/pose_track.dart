@@ -63,10 +63,11 @@ const List<Bone> skeletonBones = [
 /// Body part of each joint (for colouring the joint dots).
 BodyPart jointPart(int joint) => switch (joint) {
   Joint.nose => BodyPart.head,
-  Joint.lShoulder || Joint.rShoulder || Joint.lHip || Joint.rHip =>
-    BodyPart.torso,
-  Joint.lElbow || Joint.rElbow || Joint.lWrist || Joint.rWrist =>
-    BodyPart.arms,
+  Joint.lShoulder ||
+  Joint.rShoulder ||
+  Joint.lHip ||
+  Joint.rHip => BodyPart.torso,
+  Joint.lElbow || Joint.rElbow || Joint.lWrist || Joint.rWrist => BodyPart.arms,
   _ => BodyPart.legs,
 };
 
@@ -223,8 +224,7 @@ class PoseTrack {
   /// movement is seen from its start.
   static const int leadInMs = 600;
 
-  double get aspectRatio =>
-      width > 0 && height > 0 ? width / height : 9 / 16;
+  double get aspectRatio => width > 0 && height > 0 ? width / height : 9 / 16;
 
   /// Length of the tracked part of the video.
   int get durationMs => times.isEmpty ? 0 : times.last;

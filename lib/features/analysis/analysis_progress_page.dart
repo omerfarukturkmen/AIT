@@ -158,12 +158,11 @@ class _AnalysisProgressPageState extends State<AnalysisProgressPage> {
       _announceSession(succeeded.map((o) => o.result!).toList());
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (_) =>
-              SessionResultPage(
-                exercise: widget.exercise,
-                outcomes: outcomes,
-                videos: widget.videos,
-              ),
+          builder: (_) => SessionResultPage(
+            exercise: widget.exercise,
+            outcomes: outcomes,
+            videos: widget.videos,
+          ),
         ),
       );
     } on AppException catch (error) {

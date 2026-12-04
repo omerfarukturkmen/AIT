@@ -1511,7 +1511,7 @@ abstract class AppLocalizations {
   /// No description provided for @authConsentSuffix.
   ///
   /// In tr, this message translates to:
-  /// **' kapsamında açık rıza veriyorum.'**
+  /// **'\'ni okudum ve açık rıza veriyorum.'**
   String get authConsentSuffix;
 
   /// No description provided for @authConsentRequired.
@@ -1519,6 +1519,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Analiz için videolarının işlenmesine onay vermelisin.'**
   String get authConsentRequired;
+
+  /// No description provided for @authKvkkInfoPrefix.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişisel verilerinin nasıl işlendiği '**
+  String get authKvkkInfoPrefix;
+
+  /// No description provided for @authKvkkInfoSuffix.
+  ///
+  /// In tr, this message translates to:
+  /// **'\'nde anlatılıyor.'**
+  String get authKvkkInfoSuffix;
 
   /// No description provided for @authSocialNotConfigured.
   ///
@@ -3145,6 +3157,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'KVKK Aydınlatma Metni'**
   String get legalKvkkTitle;
+
+  /// No description provided for @legalConsentTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık Rıza Metni'**
+  String get legalConsentTitle;
 
   /// No description provided for @legalLastUpdated.
   ///

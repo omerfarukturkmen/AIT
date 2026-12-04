@@ -704,7 +704,11 @@ void main() {
           wrapApp(LegalPage(document: document), locale: locale),
         );
         await tester.pumpAndSettle();
-        expect(document.sections(locale.languageCode).length, greaterThan(3));
+        // The consent text is short by design (consent + how to withdraw).
+        expect(
+          document.sections(locale.languageCode).length,
+          greaterThan(document == LegalDocument.consent ? 1 : 3),
+        );
         expect(tester.takeException(), isNull);
       }
     });

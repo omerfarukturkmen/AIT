@@ -792,11 +792,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authConsentText => '';
 
   @override
-  String get authConsentSuffix => ' kapsamında açık rıza veriyorum.';
+  String get authConsentSuffix => '\'ni okudum ve açık rıza veriyorum.';
 
   @override
   String get authConsentRequired =>
       'Analiz için videolarının işlenmesine onay vermelisin.';
+
+  @override
+  String get authKvkkInfoPrefix => 'Kişisel verilerinin nasıl işlendiği ';
+
+  @override
+  String get authKvkkInfoSuffix => '\'nde anlatılıyor.';
 
   @override
   String authSocialNotConfigured(String provider) {
@@ -1790,6 +1796,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalKvkkTitle => 'KVKK Aydınlatma Metni';
+
+  @override
+  String get legalConsentTitle => 'Açık Rıza Metni';
 
   @override
   String legalLastUpdated(String date) {

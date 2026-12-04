@@ -7,18 +7,20 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/legal_texts.dart';
 import '../../widgets/page_scaffold.dart';
 
-enum LegalDocument { privacy, kvkk, terms }
+enum LegalDocument { privacy, kvkk, consent, terms }
 
 extension LegalDocumentInfo on LegalDocument {
   String title(AppLocalizations l10n) => switch (this) {
     LegalDocument.privacy => l10n.legalPrivacyTitle,
     LegalDocument.kvkk => l10n.legalKvkkTitle,
+    LegalDocument.consent => l10n.legalConsentTitle,
     LegalDocument.terms => l10n.legalTermsTitle,
   };
 
   Map<String, List<LegalSection>> get _texts => switch (this) {
     LegalDocument.privacy => privacyPolicy,
     LegalDocument.kvkk => kvkkNotice,
+    LegalDocument.consent => explicitConsent,
     LegalDocument.terms => termsOfUse,
   };
 
