@@ -20,6 +20,7 @@ from tests.test_api_security import MP4_BYTES, _fake_analysis, _signup, _upload 
 
 import ai_analyzer  # noqa: E402
 import auth  # noqa: E402
+import analysis_jobs  # noqa: E402
 import main  # noqa: E402
 import models  # noqa: E402
 from database import SessionLocal  # noqa: E402
@@ -64,6 +65,7 @@ def _bearer(token):
         ("virus.mp4", b"MZ\x90\x00" + b"\x00" * 60, 415),  # renamed .exe
         ("script.mov", b"#!/bin/sh\nrm -rf /\n", 415),
         ("fake.avi", MP4_BYTES, 415),  # MP4 data with .avi extension
+        ("fake.webm", MP4_BYTES, 415),  # MP4 data with .webm extension
         ("empty.mp4", b"", 400),
         ("x" * 300 + ".mp4", MP4_BYTES, 400),  # absurd filename
         ("doc.pdf", b"%PDF-1.7", 400),
@@ -90,6 +92,23 @@ def test_accepts_real_container_signatures(client):
 
     assert _upload(client, alice, filename="a.mp4").status_code == 202
     assert _upload(client, alice, filename="b.avi", content=avi).status_code == 202
+
+
+WEBM_BYTES = b"\x1a\x45\xdf\xa3" + b"\x00" * 60
+
+
+@pytest.mark.parametrize("filename", ["recording.mp4", "recording.webm"])
+def test_browser_webm_recordings_are_kept_as_webm(client, monkeypatch, filename):
+    # Browsers record the camera as WebM, sometimes named .mp4.
+    monkeypatch.setattr(analysis_jobs, "submit", lambda analysis_id: None)
+    _, alice = _signup(client, "alice@example.com")
+
+    response = _upload(client, alice, filename=filename, content=WEBM_BYTES)
+
+    assert response.status_code == 202
+    stored = response.json()["data"]["filename"]
+    assert stored.endswith(".webm")
+    assert os.path.exists(os.path.join(main.UPLOAD_FOLDER, stored))
 
 
 def test_rejected_upload_leaves_no_file_behind(client):

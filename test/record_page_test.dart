@@ -12,4 +12,11 @@ void main() {
     expect(portraitAspectRatio(0), 3 / 4);
     expect(portraitAspectRatio(double.nan), 3 / 4);
   });
+
+  test('camera recordings are named after their real format', () {
+    expect(recordingExtension('video/webm;codecs=vp9'), 'webm');
+    expect(recordingExtension('video/mp4'), 'mp4');
+    expect(recordingExtension('video/quicktime'), 'mov');
+    expect(recordingExtension(null), 'mp4');
+  });
 }

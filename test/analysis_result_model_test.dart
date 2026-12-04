@@ -242,13 +242,24 @@ void main() {
   });
 
   test('a counted rep with an issue is a form note, not a failed rep', () {
-    final payload = resultPayload(reps: 5, errors: ['insufficient_depth', 'too_fast']);
+    final payload = resultPayload(
+      reps: 5,
+      errors: ['insufficient_depth', 'too_fast'],
+    );
     final data = payload['data'] as Map<String, dynamic>;
     data['rep_history'] = [
-      {'rep_index': 1, 'valid': false, 'errors': ['insufficient_depth']},
+      {
+        'rep_index': 1,
+        'valid': false,
+        'errors': ['insufficient_depth'],
+      },
       {'rep_index': 2, 'valid': true, 'errors': <String>[]},
       {'rep_index': 3, 'valid': true, 'errors': <String>[]},
-      {'rep_index': 4, 'valid': true, 'errors': ['too_fast']},
+      {
+        'rep_index': 4,
+        'valid': true,
+        'errors': ['too_fast'],
+      },
       {'rep_index': 5, 'valid': true, 'errors': <String>[]},
     ];
     final result = AnalysisResult.fromPayload(payload);
