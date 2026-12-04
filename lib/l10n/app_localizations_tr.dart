@@ -1501,6 +1501,22 @@ class AppLocalizationsTr extends AppLocalizations {
       'Haftanın bütün antrenmanlarını tamamla, yıldız kazan. Bir haftayı kaçırırsan seri sıfırlanır.';
 
   @override
+  String get programLevelTitle => 'Seviyen';
+
+  @override
+  String get programLevelBeginner => 'Başlangıç';
+
+  @override
+  String get programLevelIntermediate => 'Orta';
+
+  @override
+  String get programLevelAdvanced => 'İleri';
+
+  @override
+  String get programLevelHint =>
+      'Set ve tekrar sayıları seviyene göre ayarlanır. Haftayı tamamladıkça program biraz zorlaşır.';
+
+  @override
   String get programCongratsTitle => 'Tebrikler!';
 
   @override

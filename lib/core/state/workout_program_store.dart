@@ -17,10 +17,14 @@ class ProgramState {
   /// Week start dates ("2026-10-26") of weeks where every workout was done.
   final Set<String> starWeeks;
 
+  /// Chosen difficulty; volumes scale with it.
+  final ProgramLevel level;
+
   const ProgramState({
     required this.schedule,
     required this.completed,
     required this.starWeeks,
+    this.level = ProgramLevel.beginner,
   });
 
   static ProgramState initial() => ProgramState(
@@ -33,16 +37,19 @@ class ProgramState {
     Map<int, int>? schedule,
     Set<String>? completed,
     Set<String>? starWeeks,
+    ProgramLevel? level,
   }) => ProgramState(
     schedule: schedule ?? this.schedule,
     completed: completed ?? this.completed,
     starWeeks: starWeeks ?? this.starWeeks,
+    level: level ?? this.level,
   );
 
   Map<String, Object> toJson() => {
     'schedule': {for (final e in schedule.entries) '${e.key}': e.value},
     'completed': completed.toList(),
     'stars': starWeeks.toList(),
+    'level': level.name,
   };
 
   /// Unknown or old-format data falls back to the default program.
@@ -69,6 +76,11 @@ class ProgramState {
       schedule: schedule,
       completed: strings(json['completed']),
       starWeeks: strings(json['stars']),
+      level:
+          ProgramLevel.values
+              .where((l) => l.name == json['level'])
+              .firstOrNull ??
+          ProgramLevel.beginner,
     );
   }
 }
@@ -162,6 +174,14 @@ class WorkoutProgramStore {
     _state.value = s.copyWith(completed: completed, starWeeks: starWeeks);
     await _save();
     return earnedNow;
+  }
+
+  static ProgramLevel get level => _state.value.level;
+
+  static Future<void> setLevel(ProgramLevel level) async {
+    if (level == _state.value.level) return;
+    _state.value = _state.value.copyWith(level: level);
+    await _save();
   }
 
   /// Puts a workout on [weekday]. A workout already on that day swaps to the

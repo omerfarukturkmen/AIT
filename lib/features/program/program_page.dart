@@ -37,6 +37,8 @@ class ProgramPage extends StatelessWidget {
           subtitle: l10n.programSubtitle,
           children: [
             _WeekSummary(),
+            const SizedBox(height: Gap.md),
+            _LevelCard(),
             SectionHeader(title: l10n.programWeekCalendar),
             _WeekStrip(),
             const SizedBox(height: Gap.lg),
@@ -103,6 +105,47 @@ class _WeekSummary extends StatelessWidget {
           ),
           const SizedBox(height: Gap.xs),
           Text(l10n.programStarsHint, style: context.text.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
+/// Beginner / intermediate / advanced: scales every set and rep.
+class _LevelCard extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final level = WorkoutProgramStore.level;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.programLevelTitle, style: context.text.titleSmall),
+          const SizedBox(height: Gap.sm),
+          SegmentedButton<ProgramLevel>(
+            key: const Key('program_level'),
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: ProgramLevel.beginner,
+                label: Text(l10n.programLevelBeginner),
+              ),
+              ButtonSegment(
+                value: ProgramLevel.intermediate,
+                label: Text(l10n.programLevelIntermediate),
+              ),
+              ButtonSegment(
+                value: ProgramLevel.advanced,
+                label: Text(l10n.programLevelAdvanced),
+              ),
+            ],
+            selected: {level},
+            onSelectionChanged: (value) =>
+                WorkoutProgramStore.setLevel(value.first),
+          ),
+          const SizedBox(height: Gap.sm),
+          Text(l10n.programLevelHint, style: context.text.bodySmall),
         ],
       ),
     );
@@ -396,7 +439,7 @@ class _ExerciseRow extends StatelessWidget {
                 children: [
                   Text(exercise.title(l10n), style: context.text.titleSmall),
                   Text(
-                    '${item.volume(l10n)} · ${item.note(l10n)}',
+                    '${item.volume(l10n, level: WorkoutProgramStore.level, streakWeeks: WorkoutProgramStore.stars)} · ${item.note(l10n)}',
                     style: context.text.bodySmall,
                   ),
                 ],

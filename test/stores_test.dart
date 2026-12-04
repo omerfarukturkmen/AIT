@@ -6,7 +6,9 @@ import 'package:flutter_application_1/data/exercise_catalog.dart';
 import 'package:flutter_application_1/data/workout_program_data.dart';
 import 'package:flutter_application_1/features/profile/achievements.dart';
 import 'package:flutter_application_1/models/auth_session_model.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
 import 'package:flutter_application_1/models/body_progress_model.dart';
+import 'package:flutter_application_1/models/workout_plan_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -179,6 +181,56 @@ void main() {
       expect(WorkoutProgramStore.stars, 1);
     });
 
+    test('every program exercise can be analyzed', () {
+      for (final workout in programWorkouts) {
+        for (final item in workout.exercises) {
+          expect(
+            item.exercise.analysisSupported,
+            isTrue,
+            reason: '${workout.number}: ${item.exercise.name}',
+          );
+        }
+      }
+    });
+
+    test('the level scales volumes and every star week adds a little', () {
+      const squat = WorkoutExercise(
+        exercise: ExerciseId.squat,
+        sets: 3,
+        reps: 10,
+        note: _noNote,
+      );
+      const plank = WorkoutExercise(
+        exercise: ExerciseId.plank,
+        sets: 3,
+        seconds: 30,
+        note: _noNote,
+      );
+      final beginner = squat.volumeFor(ProgramLevel.beginner);
+      expect((beginner.sets, beginner.reps), (3, 10));
+      final mid = squat.volumeFor(ProgramLevel.intermediate);
+      expect((mid.sets, mid.reps), (3, 13));
+      final hard = squat.volumeFor(ProgramLevel.advanced);
+      expect((hard.sets, hard.reps), (4, 16));
+      // +1 rep per star week, at most five weeks.
+      expect(squat.volumeFor(ProgramLevel.beginner, streakWeeks: 2).reps, 12);
+      expect(squat.volumeFor(ProgramLevel.beginner, streakWeeks: 9).reps, 15);
+      // Holds: +5 s per week, rounded to 5 s.
+      expect(
+        plank.volumeFor(ProgramLevel.beginner, streakWeeks: 1).seconds,
+        35,
+      );
+      expect(plank.volumeFor(ProgramLevel.advanced).seconds, 50);
+    });
+
+    test('the chosen level is kept', () async {
+      expect(WorkoutProgramStore.level, ProgramLevel.beginner);
+      await WorkoutProgramStore.setLevel(ProgramLevel.advanced);
+      WorkoutProgramStore.clear();
+      await WorkoutProgramStore.load();
+      expect(WorkoutProgramStore.level, ProgramLevel.advanced);
+    });
+
     test(
       'stars count consecutive weeks and reset after a missed week',
       () async {
@@ -227,3 +279,5 @@ void main() {
     });
   });
 }
+
+String _noNote(AppLocalizations l10n) => '';

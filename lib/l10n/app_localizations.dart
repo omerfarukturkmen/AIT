@@ -2636,6 +2636,36 @@ abstract class AppLocalizations {
   /// **'Haftanın bütün antrenmanlarını tamamla, yıldız kazan. Bir haftayı kaçırırsan seri sıfırlanır.'**
   String get programStarsHint;
 
+  /// No description provided for @programLevelTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seviyen'**
+  String get programLevelTitle;
+
+  /// No description provided for @programLevelBeginner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç'**
+  String get programLevelBeginner;
+
+  /// No description provided for @programLevelIntermediate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Orta'**
+  String get programLevelIntermediate;
+
+  /// No description provided for @programLevelAdvanced.
+  ///
+  /// In tr, this message translates to:
+  /// **'İleri'**
+  String get programLevelAdvanced;
+
+  /// No description provided for @programLevelHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Set ve tekrar sayıları seviyene göre ayarlanır. Haftayı tamamladıkça program biraz zorlaşır.'**
+  String get programLevelHint;
+
   /// No description provided for @programCongratsTitle.
   ///
   /// In tr, this message translates to:
