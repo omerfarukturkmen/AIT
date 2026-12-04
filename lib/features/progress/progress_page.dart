@@ -40,7 +40,8 @@ class ProgressPage extends StatelessWidget {
           children: [
             const _ScoreTrend(),
             _WeightSection(body: body),
-            if (body.currentWeight != null) _BmiCard(body: body),
+            if (body.currentWeight != null || body.heightCm != null)
+              _BmiCard(body: body),
             _MeasurementsSection(body: body),
             const SizedBox(height: Gap.xl),
             Row(
@@ -307,7 +308,11 @@ class _BmiCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SectionHeader(title: l10n.bmiTitle),
-          AppCard(child: personalize(l10n.bmiNeedHeight)),
+          AppCard(
+            child: personalize(
+              body.heightCm == null ? l10n.bmiNeedHeight : l10n.bmiNeedWeight,
+            ),
+          ),
         ],
       );
     }
@@ -346,6 +351,13 @@ class _BmiCard extends StatelessWidget {
                       color: context.colors.secondary,
                     ),
                 ],
+              ),
+              const SizedBox(height: Gap.xs),
+              // BMI always uses the latest weigh-in, never the target.
+              Text(
+                l10n.bmiBasedOn(_kg(body.currentWeight!), _kg(body.heightCm!)),
+                key: const Key('bmi_based_on'),
+                style: context.text.bodySmall,
               ),
               const SizedBox(height: Gap.md),
               _BmiScale(bmi: bmi),
@@ -682,7 +694,8 @@ Future<void> _editDetails(BuildContext context, BodyProgress body) async {
   }
 }
 
-/// Sex, birth year, height and target weight in one form.
+/// Sex, birth year, height, current weight and target weight in one form.
+/// A changed current weight is saved as today's weigh-in.
 class _DetailsSheet extends StatefulWidget {
   final BodyProgress body;
 
@@ -701,6 +714,11 @@ class _DetailsSheetState extends State<_DetailsSheet> {
   late final _height = TextEditingController(
     text: widget.body.heightCm == null ? '' : _kg(widget.body.heightCm!),
   );
+  late final _current = TextEditingController(
+    text: widget.body.currentWeight == null
+        ? ''
+        : _kg(widget.body.currentWeight!),
+  );
   late final _target = TextEditingController(
     text: widget.body.targetWeightKg == null
         ? ''
@@ -711,6 +729,7 @@ class _DetailsSheetState extends State<_DetailsSheet> {
   void dispose() {
     _birthYear.dispose();
     _height.dispose();
+    _current.dispose();
     _target.dispose();
     super.dispose();
   }
@@ -737,6 +756,12 @@ class _DetailsSheetState extends State<_DetailsSheet> {
       heightCm: _parse(_height.text),
       targetWeightKg: _parse(_target.text),
     );
+    final current = _parse(_current.text);
+    final previous = widget.body.currentWeight;
+    if (current != null &&
+        (previous == null || (current - previous).abs() >= 0.05)) {
+      await BodyProgressStore.addWeight(current);
+    }
     if (mounted) Navigator.of(context).pop(true);
   }
 
@@ -822,6 +847,27 @@ class _DetailsSheetState extends State<_DetailsSheet> {
                     ),
                   ),
                   const SizedBox(width: Gap.md),
+                  Expanded(
+                    child: TextFormField(
+                      key: const Key('details_current'),
+                      controller: _current,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      inputFormatters: decimal,
+                      decoration: InputDecoration(
+                        labelText: l10n.progressCurrentWeight,
+                        suffixText: 'kg',
+                      ),
+                      validator: _range(20, 400, 'kg'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Gap.lg),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Expanded(
                     child: TextFormField(
                       key: const Key('details_target'),

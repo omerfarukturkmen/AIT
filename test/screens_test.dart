@@ -7,6 +7,7 @@ import 'package:flutter_application_1/core/state/navigation_store.dart';
 import 'package:flutter_application_1/core/state/selected_exercise_store.dart';
 import 'package:flutter_application_1/core/state/workout_program_store.dart';
 import 'package:flutter_application_1/features/profile/profile_page.dart';
+import 'package:flutter_application_1/features/progress/progress_page.dart';
 import 'package:flutter_application_1/features/program/program_page.dart';
 import 'package:flutter_application_1/data/exercise_catalog.dart';
 import 'package:flutter_application_1/features/exercise_detail/exercise_detail_page.dart';
@@ -506,6 +507,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('set_2')), findsOneWidget);
     expect(find.byKey(const Key('session_fatigue')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('BMI uses the current weight, not the target', (tester) async {
+    BodyProgressStore.progress.value = BodyProgress(
+      heightCm: 170,
+      targetWeightKg: 60,
+      weights: [WeightEntry(date: DateTime(2026, 10, 1), kg: 80)],
+    );
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(wrapApp(const ProgressPage()));
+    await tester.pumpAndSettle();
+    // 80 / 1.70^2 = 27.7 (the target 60 kg would give 20.8).
+    await tester.ensureVisible(find.byKey(const Key('bmi_based_on')));
+    expect(find.text('27.7'), findsOneWidget);
+    expect(find.text(trL10n.bmiBasedOn('80', '170')), findsOneWidget);
+
+    // A new current weight entered in "My details" updates the BMI.
+    await tester.ensureVisible(find.byKey(const Key('bmi_personalize')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('bmi_personalize')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('details_current')), '75');
+    await tester.tap(find.byKey(const Key('details_save')));
+    await tester.pumpAndSettle();
+    expect(BodyProgressStore.progress.value.currentWeight, 75);
+    expect(BodyProgressStore.progress.value.targetWeightKg, 60);
+    expect(find.text('26.0'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

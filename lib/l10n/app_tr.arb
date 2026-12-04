@@ -615,6 +615,7 @@
   },
   "progressHeight": "Boy",
   "progressTargetWeight": "Hedef kilo",
+  "progressCurrentWeight": "Güncel kilo",
   "progressRangeError": "{min} ile {max} {unit} arasında bir değer gir.",
   "@progressRangeError": {
     "placeholders": {
@@ -839,6 +840,18 @@
   "bmiPersonalizeTitle": "Sana özel değerlendirme",
   "bmiPersonalizeBody": "Cinsiyetini ve doğum yılını eklersen vücut yağ oranını cinsiyetine göre hesaplayalım.",
   "bmiNeedHeight": "VKİ'ni hesaplamak için boyunu ekle.",
+  "bmiNeedWeight": "VKİ'ni hesaplamak için güncel kilonu ekle.",
+  "bmiBasedOn": "Güncel kilon ({weight} kg) ve boyunla ({height} cm) hesaplandı.",
+  "@bmiBasedOn": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
+    }
+  },
   "bmiBodyFat": "Tahmini vücut yağı",
   "bmiBodyFatFor": "{sex} için",
   "@bmiBodyFatFor": {
