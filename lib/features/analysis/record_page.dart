@@ -15,6 +15,15 @@ import 'analysis_progress_page.dart';
 
 enum _RecordState { preparing, ready, countdown, recording, error }
 
+/// File extension for a camera recording. Browsers record WebM (Chrome,
+/// Android) or MP4 (Safari) and name the file without an extension.
+String recordingExtension(String? mimeType) {
+  final mime = (mimeType ?? '').toLowerCase();
+  if (mime.contains('webm')) return 'webm';
+  if (mime.contains('quicktime')) return 'mov';
+  return 'mp4';
+}
+
 /// Width / height of an upright preview, whichever way the camera reports
 /// its size (phones report the sensor's landscape size, browsers the
 /// stream's real, often portrait, size).
@@ -179,12 +188,14 @@ class _RecordPageState extends State<RecordPage> {
       final file = await controller.stopVideoRecording();
       final bytes = await file.readAsBytes();
       if (!mounted) return;
-      final name = file.name.isNotEmpty ? file.name : 'recording.mp4';
+      final name = file.name.isNotEmpty ? file.name : 'recording';
       final sets = [
         ...widget.previousSets,
         SetVideo(
           bytes: bytes,
-          fileName: name.contains('.') ? name : '$name.mp4',
+          fileName: name.contains('.')
+              ? name
+              : '$name.${recordingExtension(file.mimeType)}',
         ),
       ];
       final another =

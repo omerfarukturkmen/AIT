@@ -21,6 +21,7 @@ from datetime import timedelta
 
 import ai_analyzer
 import models
+import video_convert
 from database import SessionLocal
 from models import utcnow
 
@@ -188,11 +189,13 @@ def _run_analysis(analysis_id: int) -> None:
 
         started = time.time()
         try:
-            result = ai_analyzer.analyze_video(
-                video_path(video),
-                analysis.exercise_type,
-                progress_callback=lambda f: _set_progress(analysis_id, f),
-            )
+            # Browser recordings (WebM) are re-encoded to MP4 first.
+            with video_convert.analyzable(video_path(video)) as path:
+                result = ai_analyzer.analyze_video(
+                    path,
+                    analysis.exercise_type,
+                    progress_callback=lambda f: _set_progress(analysis_id, f),
+                )
             if result.get("status") != "success":
                 _fail(analysis, ANALYSIS_FAILED)
             else:

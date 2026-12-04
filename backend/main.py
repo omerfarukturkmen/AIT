@@ -195,10 +195,26 @@ _upload_limiter = RateLimiter("upload", max_requests=10, window_seconds=600)
 _ISO_BMFF_BOXES = {b"ftyp", b"moov", b"mdat", b"wide", b"free", b"skip", b"pnot"}
 
 
-def _looks_like_video(header: bytes, extension: str) -> bool:
+# WebM/Matroska starts with the EBML magic number.
+_EBML_MAGIC = b"\x1a\x45\xdf\xa3"
+ALLOWED_VIDEO_EXTENSIONS = (".mp4", ".mov", ".avi", ".webm")
+FORMATS_TEXT = "mp4, mov, avi, webm"
+
+
+def _stored_extension(header: bytes, extension: str) -> str | None:
+    """Extension to store the upload under, or None if it is not a video.
+
+    The content must match the extension, with one exception: browsers record
+    the camera as WebM, and an app may name that file .mp4; WebM content is
+    kept as .webm whatever its name.
+    """
+    if header[:4] == _EBML_MAGIC:
+        return ".webm"
+    if extension == ".webm":
+        return None
     if extension == ".avi":
-        return header[:4] == b"RIFF" and header[8:12] == b"AVI "
-    return len(header) >= 8 and header[4:8] in _ISO_BMFF_BOXES
+        return ".avi" if header[:4] == b"RIFF" and header[8:12] == b"AVI " else None
+    return extension if len(header) >= 8 and header[4:8] in _ISO_BMFF_BOXES else None
 
 
 # Sets of one exercise uploaded together (see upload_video).
@@ -261,10 +277,10 @@ async def upload_video(
         )
 
     file_extension = os.path.splitext(file.filename)[1].lower()
-    if file_extension not in (".mp4", ".mov", ".avi"):
+    if file_extension not in ALLOWED_VIDEO_EXTENSIONS:
         raise HTTPException(
             status_code=400,
-            detail="Geçersiz video formatı. Desteklenen formatlar: mp4, mov, avi",
+            detail=f"Geçersiz video formatı. Desteklenen formatlar: {FORMATS_TEXT}",
         )
 
     db = SessionLocal()
@@ -299,6 +315,7 @@ async def upload_video(
                 buffer.write(chunk)
 
         rejection = None
+        stored_extension = _stored_extension(header, file_extension)
         if written > MAX_UPLOAD_BYTES:
             rejection = HTTPException(
                 status_code=413,
@@ -306,15 +323,21 @@ async def upload_video(
             )
         elif written == 0:
             rejection = HTTPException(status_code=400, detail="Video dosyası boş.")
-        elif not _looks_like_video(header, file_extension):
+        elif stored_extension is None:
             # The extension alone proves nothing (e.g. a renamed .exe).
             rejection = HTTPException(
                 status_code=415,
-                detail="Dosya geçerli bir video değil. Desteklenen formatlar: mp4, mov, avi",
+                detail=f"Dosya geçerli bir video değil. Desteklenen formatlar: {FORMATS_TEXT}",
             )
         if rejection is not None:
             os.remove(file_path)
             raise rejection
+        if stored_extension != file_extension:
+            # A browser recording named .mp4: keep it under its real type.
+            stored_filename = f"{os.path.splitext(stored_filename)[0]}{stored_extension}"
+            renamed = os.path.join(UPLOAD_FOLDER, stored_filename)
+            os.replace(file_path, renamed)
+            file_path = renamed
 
         logger.info(
             "upload saved file=%s size=%s exercise_type=%s user_id=%s",
