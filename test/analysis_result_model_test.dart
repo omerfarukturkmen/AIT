@@ -287,4 +287,19 @@ void main() {
       contains("doesn't look like the exercise"),
     );
   });
+
+  test('a squat picked for a lunge video (and back) names the other one', () {
+    expect(
+      analysisFailureText(trL10n, 'exercise_looks_like_squat'),
+      contains("squat'a benziyor"),
+    );
+    expect(
+      analysisFailureText(trL10n, 'exercise_looks_like_lunge'),
+      contains("lunge'a benziyor"),
+    );
+    expect(
+      analysisFailureText(enL10n, 'exercise_looks_like_lunge'),
+      contains('looks like a lunge'),
+    );
+  });
 }

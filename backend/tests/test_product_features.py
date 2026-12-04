@@ -723,3 +723,29 @@ def test_pose_track_codes_match_the_codes_the_app_gets():
     assert out["reps"][0]["errors"] == ["insufficient_depth", "too_fast"]
     assert out["events"][0]["code"] == "insufficient_depth"
     assert out["highlight"]["code"] == "insufficient_depth"
+
+
+@pytest.mark.parametrize(
+    "picked,shown,code",
+    [
+        ("lunge", "squat", "exercise_looks_like_squat"),
+        ("squat", "lunge", "exercise_looks_like_lunge"),
+        ("squat", "arms", "exercise_mismatch"),
+    ],
+)
+def test_squat_and_lunge_mixups_name_the_right_exercise(tmp_path, monkeypatch, picked, shown, code):
+    video = tmp_path / "clip.mp4"
+    video.write_bytes(b"x")
+    monkeypatch.setattr(
+        ai_analyzer,
+        "run_video_analysis",
+        lambda **_kw: {"domain_result": {}, "ai_result": {}, "metrics": {"motion": {}}},
+    )
+    monkeypatch.setattr(ai_analyzer.exercise_check, "mismatch", lambda *_a: shown)
+
+    with pytest.raises(ai_analyzer.AnalysisError) as caught:
+        ai_analyzer.analyze_video(str(video), picked)
+
+    assert caught.value.code == code
+    assert caught.value.status_code == 422
+    assert caught.value.user_message  # Turkish text for older apps

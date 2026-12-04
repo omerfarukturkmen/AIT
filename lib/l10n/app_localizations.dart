@@ -290,6 +290,18 @@ abstract class AppLocalizations {
   /// **'Video seçtiğin harekete benzemiyor. Ana sayfada doğru hareketi seçip videoyu yeniden yükle.'**
   String get analysisErrorExerciseMismatch;
 
+  /// No description provided for @analysisErrorLooksLikeSquat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu video lunge\'a değil squat\'a benziyor. Ana sayfada Squat\'ı seçip videoyu yeniden yükle.'**
+  String get analysisErrorLooksLikeSquat;
+
+  /// No description provided for @analysisErrorLooksLikeLunge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu video squat\'a değil lunge\'a benziyor. Ana sayfada Lunge\'ı seçip videoyu yeniden yükle.'**
+  String get analysisErrorLooksLikeLunge;
+
   /// No description provided for @analysisErrorUnreadable.
   ///
   /// In tr, this message translates to:

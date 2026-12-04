@@ -117,6 +117,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'The video doesn\'t look like the exercise you chose. Pick the right exercise on the home screen and upload the video again.';
 
   @override
+  String get analysisErrorLooksLikeSquat =>
+      'This video looks like a squat, not a lunge. Pick Squat on the home screen and upload the video again.';
+
+  @override
+  String get analysisErrorLooksLikeLunge =>
+      'This video looks like a lunge, not a squat. Pick Lunge on the home screen and upload the video again.';
+
+  @override
   String get analysisErrorUnreadable =>
       'The video couldn\'t be opened or is incomplete. The file may be damaged; record it again with your phone\'s camera and upload it.';
 
