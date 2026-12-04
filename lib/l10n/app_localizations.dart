@@ -821,7 +821,7 @@ abstract class AppLocalizations {
   /// No description provided for @issueHipHinge.
   ///
   /// In tr, this message translates to:
-  /// **'İnerken kalçadan yeterince bükülmedin.'**
+  /// **'Kalçan yeterince geride değildi.'**
   String get issueHipHinge;
 
   /// No description provided for @issueHipHingeFix.
@@ -829,6 +829,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'İnişe kalçanı geriye iterek başla.'**
   String get issueHipHingeFix;
+
+  /// No description provided for @issueHeelRise.
+  ///
+  /// In tr, this message translates to:
+  /// **'Topukların yerden kalktı.'**
+  String get issueHeelRise;
+
+  /// No description provided for @issueHeelRiseFix.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağırlığını topuklarına ver, topuklarını yere bastır.'**
+  String get issueHeelRiseFix;
 
   /// No description provided for @issueKneeValgus.
   ///

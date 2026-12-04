@@ -53,6 +53,7 @@ void main() {
       'torso_lean',
       'excessive_forward_lean',
       'hip_flexion_mismatch',
+      'heel_rise',
       'hips_sagging',
       'hips_not_aligned',
       'hips_too_high',

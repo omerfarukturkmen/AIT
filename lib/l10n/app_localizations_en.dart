@@ -411,10 +411,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get issueTorsoLeanFix => 'Keep your chest up and look ahead.';
 
   @override
-  String get issueHipHinge => 'You didn\'t hinge at the hips on the way down.';
+  String get issueHipHinge => 'Your hips didn\'t go back far enough.';
 
   @override
   String get issueHipHingeFix => 'Start the descent by pushing your hips back.';
+
+  @override
+  String get issueHeelRise => 'Your heels came off the floor.';
+
+  @override
+  String get issueHeelRiseFix =>
+      'Keep your weight on your heels and press them into the floor.';
 
   @override
   String get issueKneeValgus => 'Your knees caved inward.';
