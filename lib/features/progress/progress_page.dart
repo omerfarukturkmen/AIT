@@ -38,10 +38,15 @@ class ProgressPage extends StatelessWidget {
           title: l10n.progressPageTitle,
           subtitle: l10n.progressPageSubtitle,
           children: [
-            const _ScoreTrend(),
-            _WeightSection(body: body),
-            if (body.currentWeight != null || body.heightCm != null)
+            // Body first: height and current weight give the BMI; the
+            // target and weekly weigh-ins show how close the goal is.
+            if (body.heightCm == null || body.currentWeight == null)
+              _BodySetupCard(body: body)
+            else ...[
               _BmiCard(body: body),
+              _WeightSection(body: body),
+            ],
+            const _ScoreTrend(),
             _MeasurementsSection(body: body),
             const SizedBox(height: Gap.xl),
             Row(
@@ -214,7 +219,19 @@ class _WeightSection extends StatelessWidget {
                       minHeight: 8,
                     ),
                   ),
+                  const SizedBox(height: Gap.sm),
+                  Text(
+                    (body.targetWeightKg! - current).abs() < 0.05
+                        ? l10n.progressGoalReached
+                        : l10n.progressToGoal(
+                            _kg((body.targetWeightKg! - current).abs()),
+                          ),
+                    key: const Key('goal_remaining'),
+                    style: context.text.titleSmall,
+                  ),
                 ],
+                const SizedBox(height: Gap.lg),
+                _WeighInRow(lastDate: body.weights.last.date),
                 if (body.weights.length > 1) ...[
                   const SizedBox(height: Gap.xl),
                   TrendChart(
@@ -267,6 +284,207 @@ String sexName(AppLocalizations l10n, Sex sex) => switch (sex) {
   Sex.female => l10n.sexFemale,
   Sex.male => l10n.sexMale,
 };
+
+/// When the last weigh-in was, and the button for this week's weight.
+/// After a week without one it asks for the weekly weigh-in.
+class _WeighInRow extends StatelessWidget {
+  final DateTime lastDate;
+
+  const _WeighInRow({required this.lastDate});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final now = DateTime.now();
+    final days = DateTime(now.year, now.month, now.day)
+        .difference(DateTime(lastDate.year, lastDate.month, lastDate.day))
+        .inDays
+        .clamp(0, 9999);
+    final due = days >= 7;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Icon(
+              due ? Icons.notification_important_outlined : Icons.event_note,
+              size: 18,
+              color: due ? context.tokens.warning : context.tokens.textTertiary,
+            ),
+            const SizedBox(width: Gap.sm),
+            Expanded(
+              child: Text(
+                due ? l10n.progressWeighInDue : l10n.progressLastWeighIn(days),
+                key: const Key('last_weigh_in'),
+                style: context.text.bodySmall,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: Gap.sm),
+        FilledButton.tonalIcon(
+          key: const Key('weigh_in'),
+          onPressed: () => _addWeight(context),
+          icon: const Icon(Icons.monitor_weight_outlined),
+          label: Text(l10n.progressAddWeightThisWeek),
+        ),
+      ],
+    );
+  }
+}
+
+/// First visit: height, current weight and (optional) target in one card.
+/// Saving computes the BMI from the current weight.
+class _BodySetupCard extends StatefulWidget {
+  final BodyProgress body;
+
+  const _BodySetupCard({required this.body});
+
+  @override
+  State<_BodySetupCard> createState() => _BodySetupCardState();
+}
+
+class _BodySetupCardState extends State<_BodySetupCard> {
+  final _formKey = GlobalKey<FormState>();
+  late final _height = TextEditingController(
+    text: widget.body.heightCm == null ? '' : _kg(widget.body.heightCm!),
+  );
+  late final _current = TextEditingController(
+    text: widget.body.currentWeight == null
+        ? ''
+        : _kg(widget.body.currentWeight!),
+  );
+  late final _target = TextEditingController(
+    text: widget.body.targetWeightKg == null
+        ? ''
+        : _kg(widget.body.targetWeightKg!),
+  );
+
+  @override
+  void dispose() {
+    _height.dispose();
+    _current.dispose();
+    _target.dispose();
+    super.dispose();
+  }
+
+  static double? _parse(String text) =>
+      double.tryParse(text.trim().replaceAll(',', '.'));
+
+  String? Function(String?) _validator(
+    double min,
+    double max,
+    String unit, {
+    required bool required,
+  }) {
+    return (value) {
+      final l10n = context.l10n;
+      if (value == null || value.trim().isEmpty) {
+        return required ? l10n.progressRequired : null;
+      }
+      final number = _parse(value);
+      if (number == null || number < min || number > max) {
+        return l10n.progressRangeError(_kg(min), _kg(max), unit);
+      }
+      return null;
+    };
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    await BodyProgressStore.setProfile(
+      heightCm: _parse(_height.text),
+      targetWeightKg: _parse(_target.text),
+    );
+    final current = _parse(_current.text)!;
+    final previous = widget.body.currentWeight;
+    if (previous == null || (current - previous).abs() >= 0.05) {
+      await BodyProgressStore.addWeight(current);
+    }
+  }
+
+  Widget _field(
+    String key,
+    TextEditingController controller,
+    String label,
+    String unit,
+    String? Function(String?) validator,
+  ) {
+    return TextFormField(
+      key: Key(key),
+      controller: controller,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+      decoration: InputDecoration(labelText: label, suffixText: unit),
+      validator: validator,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(title: l10n.bmiTitle),
+        AppCard(
+          key: const Key('body_setup'),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l10n.bodySetupTitle, style: context.text.titleMedium),
+                const SizedBox(height: Gap.xs),
+                Text(l10n.bodySetupBody, style: context.text.bodySmall),
+                const SizedBox(height: Gap.lg),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _field(
+                        'setup_height',
+                        _height,
+                        l10n.progressHeight,
+                        'cm',
+                        _validator(80, 250, 'cm', required: true),
+                      ),
+                    ),
+                    const SizedBox(width: Gap.md),
+                    Expanded(
+                      child: _field(
+                        'setup_current',
+                        _current,
+                        l10n.progressCurrentWeight,
+                        'kg',
+                        _validator(20, 400, 'kg', required: true),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Gap.md),
+                _field(
+                  'setup_target',
+                  _target,
+                  l10n.progressTargetWeightOptional,
+                  'kg',
+                  _validator(20, 400, 'kg', required: false),
+                ),
+                const SizedBox(height: Gap.lg),
+                FilledButton.icon(
+                  key: const Key('setup_save'),
+                  onPressed: _save,
+                  icon: const Icon(Icons.calculate_outlined),
+                  label: Text(l10n.bodySetupSave),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 /// BMI with WHO category and scale, plus a sex- and age-specific body-fat
 /// estimate when the user has entered those details.

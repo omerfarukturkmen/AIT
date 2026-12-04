@@ -1229,6 +1229,49 @@ class AppLocalizationsTr extends AppLocalizations {
   String get progressCurrentWeight => 'Güncel kilo';
 
   @override
+  String get bodySetupTitle => 'VKİ\'ni hesaplayalım';
+
+  @override
+  String get bodySetupBody =>
+      'Boyunu ve şu anki kilonu gir; VKİ şu anki kilona göre hesaplanır. Hedef kilonu da eklersen her hafta kilonu yazdıkça hedefe ne kadar yaklaştığını görürsün.';
+
+  @override
+  String get bodySetupSave => 'Kaydet ve hesapla';
+
+  @override
+  String get progressTargetWeightOptional => 'Hedef kilo (isteğe bağlı)';
+
+  @override
+  String get progressRequired => 'Bu alan gerekli.';
+
+  @override
+  String progressToGoal(String kg) {
+    return 'Hedefe $kg kg kaldı';
+  }
+
+  @override
+  String get progressGoalReached => 'Hedef kilona ulaştın! 🎉';
+
+  @override
+  String progressLastWeighIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Son tartı: $days gün önce',
+      one: 'Son tartı: dün',
+      zero: 'Son tartı: bugün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get progressWeighInDue =>
+      'Haftalık tartı zamanı: bu haftaki kilonu yaz.';
+
+  @override
+  String get progressAddWeightThisWeek => 'Bu haftaki kilonu gir';
+
+  @override
   String progressRangeError(String min, String max, String unit) {
     return '$min ile $max $unit arasında bir değer gir.';
   }
