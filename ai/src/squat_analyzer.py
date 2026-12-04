@@ -10,6 +10,7 @@ import cv2
 
 from angle_utils import build_squat_frame_metrics, get_landmark_point
 from frontal_view import FrontalSquatTracker, knee_tracking_errors
+from squat_side_form import frame_sample, side_form_issues
 
 # --- Hysteresis knee-angle thresholds (degrees) ---
 STANDING_ENTER = 155.0
@@ -104,6 +105,7 @@ ERROR_MESSAGES: dict[str, str] = {
     "hip_flexion_mismatch": "Bend at the hips as you descend",
     "knee_valgus": "Dizlerini iceri kapatma, ayak parmaklarinla ayni yone it.",
     "knee_lateral_shift": "Dizlerin bir yana kayiyor, agirligini iki ayagina esit ver.",
+    "heel_rise": "Topuklarini yerden kaldirma, agirligini topuklarina ver.",
 }
 
 # Knee-tracking errors (front camera) make the rep count as faulty even when
@@ -190,6 +192,8 @@ class SquatAnalyzer:
 
         self._rep_start_frame: int | None = None
         self._rep_bottom_frame: int | None = None
+        # Feet / hips per analyzed frame, judged at the end (squat_side_form).
+        self._side_samples: dict[int, dict[str, Any]] = {}
         self._session_max_knee: float | None = None
         self._session_min_knee: float | None = None
         self._selected_side: str = "unavailable"
@@ -1226,6 +1230,7 @@ class SquatAnalyzer:
             self._confirmed_state = "standing"
 
         self._apply_session_tempo()
+        self._apply_side_form()
         self._sanitize_session_errors()
         self._sync_form_fields()
         self._sync_rep_counters()
@@ -1277,6 +1282,44 @@ class SquatAnalyzer:
                 msg = ERROR_MESSAGES[code]
                 if msg not in self._session_feedback:
                     self._session_feedback.append(msg)
+
+    def record_side_sample(
+        self,
+        landmarks: Any,
+        world_landmarks: Any,
+        image_width: int,
+        image_height: int,
+        knee_angle: float | None,
+    ) -> None:
+        """Keeps this frame's feet and hips for the end-of-video side checks."""
+        sample = frame_sample(
+            landmarks, world_landmarks, image_width, image_height, knee_angle
+        )
+        if sample is not None:
+            self._side_samples[self.frame_index] = sample
+
+    def _apply_side_form(self) -> None:
+        """Heels lifting / hips not going back, against the user's own reps."""
+        try:
+            issues = side_form_issues(self.rep_history, self._side_samples, self.fps)
+        except (KeyError, TypeError, ValueError):
+            return
+        added: set[str] = set()
+        for pos, code in issues.items():
+            rep = self.rep_history[pos]
+            errors = rep.setdefault("errors", [])
+            if code in errors:
+                continue
+            errors.append(code)
+            msg = ERROR_MESSAGES[code]
+            if msg not in rep.setdefault("feedback", []):
+                rep["feedback"].append(msg)
+            added.add(code)
+        for code in sorted(added):
+            self._unique_append(self._session_errors, code)
+            msg = ERROR_MESSAGES[code]
+            if msg not in self._session_feedback:
+                self._session_feedback.append(msg)
 
     def _session_knee_stats(self) -> dict[str, float | None]:
         mins = [
@@ -1850,6 +1893,13 @@ def process_squat_frame(
             torso_lean=squat_metrics.get("torso_lean"),
             fps=effective_fps,
             landmark_visibility_ok=True,
+        )
+        analyzer.record_side_sample(
+            landmarks,
+            world_landmarks,
+            image_width,
+            image_height,
+            squat_metrics.get("average"),
         )
         analysis = _attach_frame_context(
             analysis,

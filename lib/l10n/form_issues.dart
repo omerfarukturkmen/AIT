@@ -54,6 +54,7 @@ FormIssue formIssue(AppLocalizations l10n, String code) {
       l10n.issueHipHinge,
       l10n.issueHipHingeFix,
     ),
+    'heel_rise' => FormIssue(l10n.issueHeelRise, l10n.issueHeelRiseFix),
     'hips_sagging' || 'hips_not_aligned' || 'plank_hips_sagging' => FormIssue(
       l10n.issueHipsSagging,
       l10n.issueHipsSaggingFix,

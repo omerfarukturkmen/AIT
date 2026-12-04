@@ -409,10 +409,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get issueTorsoLeanFix => 'Göğsünü açık tut ve bakışını ileriye ver.';
 
   @override
-  String get issueHipHinge => 'İnerken kalçadan yeterince bükülmedin.';
+  String get issueHipHinge => 'Kalçan yeterince geride değildi.';
 
   @override
   String get issueHipHingeFix => 'İnişe kalçanı geriye iterek başla.';
+
+  @override
+  String get issueHeelRise => 'Topukların yerden kalktı.';
+
+  @override
+  String get issueHeelRiseFix =>
+      'Ağırlığını topuklarına ver, topuklarını yere bastır.';
 
   @override
   String get issueKneeValgus => 'Dizlerin içeri çöktü.';

@@ -63,6 +63,7 @@ ISSUE_PARTS: dict[str, list[str]] = {
     "lunge_knee_valgus": ["legs"],
     "knee_lateral_shift": ["legs"],
     "lunge_knee_past_toes": ["legs"],
+    "heel_rise": ["legs"],
     # torso / back
     "torso_lean": ["torso"],
     "excessive_forward_lean": ["torso"],

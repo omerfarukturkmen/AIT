@@ -43,6 +43,8 @@ _ERROR_SEVERITY: dict[str, float] = {
     "torso_lean": 10.0,
     "knee_valgus": 18.0,
     "knee_lateral_shift": 16.0,
+    "heel_rise": 8.0,
+    "hip_flexion_mismatch": 8.0,
 }
 
 
