@@ -307,11 +307,14 @@ class GlassTabPage extends StatelessWidget {
             SliverSafeArea(
               bottom: false,
               sliver: SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
+                // A pushed page has no bottom bar below it: keep clear of
+                // the home indicator.
+                padding: EdgeInsets.fromLTRB(
                   Gap.lg,
                   Gap.md,
                   Gap.lg,
-                  Gap.xxl,
+                  Gap.xxl +
+                      (canPop ? MediaQuery.paddingOf(context).bottom : 0),
                 ),
                 sliver: SliverToBoxAdapter(
                   child: Center(
@@ -386,8 +389,8 @@ class GlassPageHeader extends StatelessWidget {
           ],
           if (canPop)
             const Padding(
-              padding: EdgeInsets.only(bottom: Gap.sm),
-              child: BackButton(),
+              padding: EdgeInsets.only(bottom: Gap.md),
+              child: GlassBackButton(),
             ),
           Container(
             width: 22,
@@ -439,6 +442,370 @@ class GlassPageHeader extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Back arrow on a small frosted square, for glass pages opened over a tab.
+/// Still a [BackButton], so it pops the route the same way.
+class GlassBackButton extends StatelessWidget {
+  const GlassBackButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(14);
+    return ClipRRect(
+      borderRadius: r,
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: r,
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x40FFFFFF), Color(0x1FFFFFFF)],
+            ),
+            border: Border.all(color: const Color(0x59FFFFFF)),
+          ),
+          child: const SizedBox(
+            width: 48,
+            height: 48,
+            child: Center(child: BackButton(color: Colors.white)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Full-width main action on the glass: black metal with a lime label, like
+/// the record button on the home page.
+class GlassPrimaryButton extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onPressed;
+
+  const GlassPrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final style = FilledButton.styleFrom(
+      backgroundColor: Colors.transparent,
+      foregroundColor: AppTheme.lime,
+      shape: const StadiumBorder(),
+      elevation: 0,
+      shadowColor: Colors.transparent,
+      textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+    );
+    return DecoratedBox(
+      decoration: const ShapeDecoration(
+        shape: StadiumBorder(side: BorderSide(color: Color(0x33FFFFFF))),
+        gradient: GlassTone.blackMetal,
+        shadows: [
+          BoxShadow(
+            color: Color(0x40000000),
+            blurRadius: 16,
+            offset: Offset(0, 8),
+            spreadRadius: -6,
+          ),
+        ],
+      ),
+      child: SizedBox(
+        height: 52,
+        child: icon == null
+            ? FilledButton(
+                style: style,
+                onPressed: onPressed,
+                child: Text(label, textAlign: TextAlign.center),
+              )
+            : FilledButton.icon(
+                style: style,
+                onPressed: onPressed,
+                icon: Icon(icon, color: AppTheme.lime),
+                label: Text(label, textAlign: TextAlign.center),
+              ),
+      ),
+    );
+  }
+}
+
+/// Neon lime pill with black text, for an inviting action inside a panel
+/// ("Add measurement").
+class GlassLimeButton extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onPressed;
+
+  const GlassLimeButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final style = FilledButton.styleFrom(
+      backgroundColor: AppTheme.lime,
+      foregroundColor: GlassTone.ink,
+      shape: const StadiumBorder(),
+      minimumSize: const Size(0, 50),
+      padding: const EdgeInsets.symmetric(horizontal: Gap.xl),
+      elevation: 0,
+      textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.lime.withValues(alpha: 0.45),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+            spreadRadius: -6,
+          ),
+        ],
+      ),
+      child: icon == null
+          ? FilledButton(style: style, onPressed: onPressed, child: Text(label))
+          : FilledButton.icon(
+              style: style,
+              onPressed: onPressed,
+              icon: Icon(icon),
+              label: Text(label),
+            ),
+    );
+  }
+}
+
+/// Rounded white edge around a glass text field. Not an outline border, so
+/// the label sits inside the field, above the value, instead of on the edge.
+class GlassFieldBorder extends InputBorder {
+  final double radius;
+
+  const GlassFieldBorder({
+    super.borderSide = const BorderSide(color: GlassTone.glassEdge),
+    this.radius = 18,
+  });
+
+  @override
+  bool get isOutline => false;
+
+  @override
+  GlassFieldBorder copyWith({BorderSide? borderSide}) => GlassFieldBorder(
+    borderSide: borderSide ?? this.borderSide,
+    radius: radius,
+  );
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.all(borderSide.width);
+
+  @override
+  ShapeBorder scale(double t) =>
+      GlassFieldBorder(borderSide: borderSide.scale(t), radius: radius * t);
+
+  @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) {
+    if (a is GlassFieldBorder) {
+      return GlassFieldBorder(
+        borderSide: BorderSide.lerp(a.borderSide, borderSide, t),
+        radius: radius,
+      );
+    }
+    return super.lerpFrom(a, t);
+  }
+
+  @override
+  ShapeBorder? lerpTo(ShapeBorder? b, double t) {
+    if (b is GlassFieldBorder) {
+      return GlassFieldBorder(
+        borderSide: BorderSide.lerp(borderSide, b.borderSide, t),
+        radius: radius,
+      );
+    }
+    return super.lerpTo(b, t);
+  }
+
+  RRect _shape(Rect rect) =>
+      RRect.fromRectAndRadius(rect, Radius.circular(radius));
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      Path()..addRRect(_shape(rect).deflate(borderSide.width));
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      Path()..addRRect(_shape(rect));
+
+  @override
+  void paintInterior(
+    Canvas canvas,
+    Rect rect,
+    Paint paint, {
+    TextDirection? textDirection,
+  }) {
+    canvas.drawRRect(_shape(rect), paint);
+  }
+
+  @override
+  bool get preferPaintInterior => true;
+
+  @override
+  void paint(
+    Canvas canvas,
+    Rect rect, {
+    double? gapStart,
+    double gapExtent = 0.0,
+    double gapPercentage = 0.0,
+    TextDirection? textDirection,
+  }) {
+    if (borderSide.style == BorderStyle.none) return;
+    canvas.drawRRect(
+      _shape(rect).deflate(borderSide.width / 2),
+      borderSide.toPaint(),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is GlassFieldBorder &&
+      other.borderSide == borderSide &&
+      other.radius == radius;
+
+  @override
+  int get hashCode => Object.hash(borderSide, radius);
+}
+
+/// Theme for forms on the glass: frosted fields with a white edge and the
+/// label inside, a lime edge while focused, bold values, black buttons with
+/// lime labels and lime selected segments. Wrap a form, dialog or sheet in
+/// `Theme(data: glassFormTheme(Theme.of(context)), ...)`.
+ThemeData glassFormTheme(ThemeData base) {
+  final error = base.colorScheme.error;
+  return base.copyWith(
+    textTheme: base.textTheme.copyWith(
+      // Text fields draw their value in bodyLarge.
+      bodyLarge: base.textTheme.bodyLarge?.copyWith(
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        color: GlassTone.ink,
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: const Color(0x8CFFFFFF),
+      floatingLabelBehavior: FloatingLabelBehavior.always,
+      contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      labelStyle: const TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        color: GlassTone.muted,
+      ),
+      floatingLabelStyle: WidgetStateTextStyle.resolveWith(
+        (states) => TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: states.contains(WidgetState.error)
+              ? error
+              : states.contains(WidgetState.focused)
+              ? AppTheme.limeDeep
+              : GlassTone.muted,
+        ),
+      ),
+      suffixStyle: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        color: GlassTone.ink,
+      ),
+      hintStyle: const TextStyle(color: GlassTone.muted),
+      errorStyle: TextStyle(fontSize: 12, color: error),
+      errorMaxLines: 3,
+      border: const GlassFieldBorder(),
+      enabledBorder: const GlassFieldBorder(),
+      focusedBorder: const GlassFieldBorder(
+        borderSide: BorderSide(color: AppTheme.lime, width: 2),
+      ),
+      errorBorder: GlassFieldBorder(borderSide: BorderSide(color: error)),
+      focusedErrorBorder: GlassFieldBorder(
+        borderSide: BorderSide(color: error, width: 2),
+      ),
+    ),
+    textSelectionTheme: const TextSelectionThemeData(
+      cursorColor: GlassTone.ink,
+      selectionColor: Color(0x80D4FF00),
+      selectionHandleColor: GlassTone.ink,
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppTheme.lime
+              : const Color(0x8CFFFFFF),
+        ),
+        foregroundColor: const WidgetStatePropertyAll(GlassTone.ink),
+        iconColor: const WidgetStatePropertyAll(GlassTone.ink),
+        side: const WidgetStatePropertyAll(
+          BorderSide(color: GlassTone.glassEdge),
+        ),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: GlassTone.ink,
+        foregroundColor: AppTheme.lime,
+        shape: const StadiumBorder(),
+        minimumSize: const Size(0, 50),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: GlassTone.ink,
+        shape: const StadiumBorder(),
+        textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+      ),
+    ),
+  );
+}
+
+/// Frosted surface for a dialog or bottom sheet on the glass pages: more
+/// opaque than a panel, as it sits on the dimmed page. One blur only.
+class GlassSheet extends StatelessWidget {
+  final Widget child;
+  final BorderRadius borderRadius;
+
+  const GlassSheet({
+    super.key,
+    required this.child,
+    this.borderRadius = const BorderRadius.all(Radius.circular(26)),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: borderRadius,
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: borderRadius,
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xF5FFFFFF), Color(0xEBF1F3F6), Color(0xE0E2E5EA)],
+              stops: [0, 0.5, 1],
+            ),
+            border: Border.all(color: GlassTone.glassEdge),
+          ),
+          child: Material(type: MaterialType.transparency, child: child),
+        ),
       ),
     );
   }

@@ -136,8 +136,14 @@ void main() {
               expect(find.text(l10n.historyCount(3)), findsOneWidget);
             }
             if (page == 'progress') {
+              // Light mode titles the BMI card on the glass; dark mode has
+              // the capitalised section header.
               expect(
-                find.text(displayUpper(l10n.bmiTitle, locale)),
+                find.text(
+                  theme == ThemeMode.light
+                      ? l10n.bmiTitle
+                      : displayUpper(l10n.bmiTitle, locale),
+                ),
                 findsOneWidget,
               );
             }
@@ -199,10 +205,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('quick_progress')));
     await tester.pumpAndSettle();
-    expect(
-      find.text(displayUpper(trL10n.bmiTitle, const Locale('tr'))),
-      findsOneWidget,
-    );
+    // The glass page (light mode) titles the BMI card itself.
+    expect(find.text(trL10n.bmiTitle), findsOneWidget);
+    expect(find.byType(GlassBackButton), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -716,6 +721,117 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('set_2')), findsOneWidget);
     expect(find.byKey(const Key('session_fatigue')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('light progress: glass cards, real score chart and the note '
+      'fit a small phone', (tester) async {
+    setScreenSize(tester, const Size(320, 568));
+    await tester.pumpWidget(wrapApp(const ProgressPage()));
+    await tester.pumpAndSettle();
+    expect(find.byType(PageScaffold), findsNothing);
+    expect(find.text(trL10n.bmiTitle), findsOneWidget);
+    // 69.5 / 1.68^2 = 24.6, from the latest weigh-in.
+    expect(find.text('24.6'), findsOneWidget);
+    expect(find.byKey(const Key('goal_remaining')), findsOneWidget);
+    // Three scored analyses: the chart, not the empty state.
+    expect(find.byKey(const Key('score_chart')), findsOneWidget);
+    expect(find.text(trL10n.progressScoreEmptyTitle), findsNothing);
+    expect(find.byKey(const Key('measurements_list')), findsOneWidget);
+    expect(find.text('78 cm'), findsOneWidget);
+    expect(find.text(trL10n.progressLocalNote), findsOneWidget);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('light progress, first visit in English: empty states, range '
+      'errors and a comma decimal', (tester) async {
+    BodyProgressStore.progress.value = BodyProgress.empty;
+    AnalysisHistoryStore.results.value = [];
+    setScreenSize(tester, const Size(320, 568));
+    await tester.pumpWidget(
+      wrapApp(const ProgressPage(), locale: const Locale('en')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('body_setup')), findsOneWidget);
+    expect(find.text(enL10n.progressScoreEmptyTitle), findsOneWidget);
+    expect(find.byKey(const Key('measurements_empty')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('setup_height')), '30');
+    await tester.enterText(find.byKey(const Key('setup_current')), '70,5');
+    await tester.ensureVisible(find.byKey(const Key('setup_save')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('setup_save')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(enL10n.progressRangeError('80', '250', 'cm')),
+      findsOneWidget,
+    );
+    expect(BodyProgressStore.progress.value.heightCm, isNull);
+
+    await tester.enterText(find.byKey(const Key('setup_height')), '170');
+    await tester.ensureVisible(find.byKey(const Key('setup_save')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('setup_save')));
+    await tester.pumpAndSettle();
+    expect(BodyProgressStore.progress.value.heightCm, 170);
+    expect(BodyProgressStore.progress.value.currentWeight, 70.5);
+    expect(BodyProgressStore.progress.value.targetWeightKg, isNull);
+    expect(find.byKey(const Key('body_setup')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('light progress: weigh-in and a new measurement go through '
+      'the glass dialogs', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(wrapApp(const ProgressPage()));
+    await tester.pumpAndSettle();
+    final dialogField = find.descendant(
+      of: find.byType(Dialog),
+      matching: find.byType(TextFormField),
+    );
+
+    await tester.ensureVisible(find.byKey(const Key('weigh_in')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('weigh_in')));
+    await tester.pumpAndSettle();
+    expect(find.byType(GlassSheet), findsOneWidget);
+    await tester.enterText(dialogField, '68');
+    await tester.tap(find.text(trL10n.commonSave));
+    await tester.pumpAndSettle();
+    expect(BodyProgressStore.progress.value.currentWeight, 68);
+    expect(BodyProgressStore.progress.value.weights.length, 3);
+
+    await tester.ensureVisible(find.text('${trL10n.commonAdd} ›'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('${trL10n.commonAdd} ›'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('measure_hip')));
+    await tester.pumpAndSettle();
+    await tester.enterText(dialogField, '96');
+    await tester.tap(find.text(trL10n.commonSave));
+    await tester.pumpAndSettle();
+    expect(
+      BodyProgressStore.progress.value.measurements.last.type,
+      MeasurementType.hip,
+    );
+    expect(find.text('96 cm'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dark mode keeps the standard progress page', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(
+      wrapApp(const ProgressPage(), themeMode: ThemeMode.dark),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(PageScaffold), findsOneWidget);
+    expect(find.byType(FrostPanel), findsNothing);
+    expect(
+      find.text(displayUpper(trL10n.bmiTitle, const Locale('tr'))),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
