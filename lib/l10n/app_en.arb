@@ -467,6 +467,8 @@
   "profilePhotoChoose": "Choose a photo",
   "profilePhotoRemove": "Remove photo",
   "profilePhotoEdit": "Change profile photo",
+  "profileSubtitle": "Your account details, stats and achievements in one place.",
+  "profileAccountSettings": "Account settings",
   "achievementUnlocked": "unlocked",
   "achievementLocked": "locked",
   "achievementFirstTitle": "First step",

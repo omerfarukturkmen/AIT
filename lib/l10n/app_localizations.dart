@@ -2900,6 +2900,18 @@ abstract class AppLocalizations {
   /// **'Profil fotoğrafını değiştir'**
   String get profilePhotoEdit;
 
+  /// No description provided for @profileSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap bilgilerin, istatistiklerin ve başarıların burada.'**
+  String get profileSubtitle;
+
+  /// No description provided for @profileAccountSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap ayarları'**
+  String get profileAccountSettings;
+
   /// No description provided for @achievementUnlocked.
   ///
   /// In tr, this message translates to:

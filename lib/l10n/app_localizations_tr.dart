@@ -1655,6 +1655,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get profilePhotoEdit => 'Profil fotoğrafını değiştir';
 
   @override
+  String get profileSubtitle =>
+      'Hesap bilgilerin, istatistiklerin ve başarıların burada.';
+
+  @override
+  String get profileAccountSettings => 'Hesap ayarları';
+
+  @override
   String get achievementUnlocked => 'kazanıldı';
 
   @override

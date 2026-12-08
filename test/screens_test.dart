@@ -25,6 +25,7 @@ import 'package:flutter_application_1/models/set_video.dart';
 import 'package:flutter_application_1/features/settings/settings_page.dart';
 import 'package:flutter_application_1/l10n/form_issues.dart';
 import 'package:flutter_application_1/models/analysis_result_model.dart';
+import 'package:flutter_application_1/models/auth_session_model.dart';
 import 'package:flutter_application_1/widgets/common.dart';
 import 'package:flutter_application_1/widgets/glass.dart';
 import 'package:flutter_application_1/widgets/page_scaffold.dart';
@@ -509,6 +510,58 @@ void main() {
     expect(find.byKey(const Key('photo_choose')), findsOneWidget);
     // No photo yet, so there is nothing to remove.
     expect(find.byKey(const Key('photo_remove')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('light profile is glass and fits long names on a small phone', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(320, 640));
+    AuthStore.session.value = const AuthSession(
+      accessToken: 'test-token',
+      user: AuthUser(
+        id: 7,
+        email: 'cok.uzun.bir.eposta.adresi.ornegi@uzun-alan-adi.example.com',
+        fullName: 'Ayşe Gülşen Yılmazoğlu Karadenizli Uzunsoyadlıoğulları',
+        emailVerified: false,
+      ),
+    );
+    await tester.pumpWidget(wrapApp(const ProfilePage()));
+    await tester.pumpAndSettle();
+    expect(find.byType(MetalBackdrop), findsOneWidget);
+    expect(find.byKey(const Key('profile_stars')), findsOneWidget);
+    expect(find.text(trL10n.profileNotVerified), findsOneWidget);
+    for (final title in [
+      trL10n.achievementFirstTitle,
+      trL10n.achievementTenTitle,
+      trL10n.achievementNinetyTitle,
+      trL10n.achievementCleanTitle,
+      trL10n.achievementBothTitle,
+      trL10n.achievementStreakTitle,
+    ]) {
+      expect(find.text(title), findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
+
+    // The shortcut opens the existing settings page.
+    final settings = find.byKey(const Key('profile_settings'));
+    await tester.ensureVisible(settings);
+    await tester.pumpAndSettle();
+    await tester.tap(settings);
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dark profile keeps the standard page', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(
+      wrapApp(const ProfilePage(), themeMode: ThemeMode.dark),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(PageScaffold), findsOneWidget);
+    expect(find.byType(MetalBackdrop), findsNothing);
+    expect(find.byKey(const Key('profile_stars')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

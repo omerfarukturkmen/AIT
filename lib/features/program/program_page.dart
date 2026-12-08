@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../app.dart';
-import '../../core/state/navigation_store.dart';
 import '../../core/state/selected_exercise_store.dart';
 import '../../core/state/workout_program_store.dart';
 import '../../core/theme/app_theme.dart';
@@ -463,156 +462,21 @@ class _GlassProgram extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Not ModalRoute.canPop: an open drawer also makes that true.
-    final route = ModalRoute.of(context);
-    final canPop = route != null && !route.isFirst;
-    final showBrandBar =
-        !canPop &&
-        MediaQuery.sizeOf(context).width < PageScaffold.wideBreakpoint;
-
-    return Scaffold(
-      backgroundColor: GlassTone.ground,
-      body: MetalBackdrop(
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverSafeArea(
-              bottom: false,
-              sliver: SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  Gap.lg,
-                  Gap.md,
-                  Gap.lg,
-                  Gap.xxl,
-                ),
-                sliver: SliverToBoxAdapter(
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: GlassTone.maxWidth,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _GlassHeader(
-                            showBrandBar: showBrandBar,
-                            canPop: canPop,
-                          ),
-                          const SizedBox(height: Gap.lg),
-                          // Not const: these read the program store and
-                          // must rebuild with it.
-                          _GlassWeekSummary(),
-                          GlassSectionLabel(
-                            context.l10n.programWeekCalendar,
-                            color: _onMetal,
-                          ),
-                          _GlassWeekStrip(),
-                          const SizedBox(height: Gap.lg),
-                          for (final workout in workouts) ...[
-                            _GlassWorkoutCard(workout: workout),
-                            const SizedBox(height: Gap.md),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Logo and menu on the dark top of the backdrop, the lime dash, the title
-/// and the subtitle, as on the home page.
-class _GlassHeader extends StatelessWidget {
-  final bool showBrandBar;
-  final bool canPop;
-
-  const _GlassHeader({required this.showBrandBar, required this.canPop});
-
-  @override
-  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    // Dark theme on the antracite top: white AIT, lime COACH, white icons.
-    return Theme(
-      data: AppTheme.dark(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (showBrandBar) ...[
-            Row(
-              children: [
-                const BrandMark(size: 30),
-                const SizedBox(width: Gap.sm),
-                const Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Wordmark(size: 20),
-                  ),
-                ),
-                if (NavigationStore.hasMenu) const MenuButton(),
-              ],
-            ),
-            const SizedBox(height: Gap.lg),
-          ],
-          if (canPop)
-            const Padding(
-              padding: EdgeInsets.only(bottom: Gap.sm),
-              child: BackButton(),
-            ),
-          Container(
-            width: 22,
-            height: 3,
-            decoration: BoxDecoration(
-              color: AppTheme.lime,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(height: Gap.sm),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        l10n.programTitle,
-                        style: context.text.headlineMedium?.copyWith(
-                          fontSize: 30,
-                          height: 1.08,
-                          color: Colors.white,
-                          shadows: const [
-                            Shadow(color: Color(0x40000000), blurRadius: 12),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      l10n.programSubtitle,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        height: 1.4,
-                        color: Color(0xDDFFFFFF),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              // Wide screens have no brand bar: the menu sits by the title.
-              if (!canPop && !showBrandBar && NavigationStore.hasMenu)
-                const MenuButton(),
-            ],
-          ),
+    return GlassTabPage(
+      title: l10n.programTitle,
+      subtitle: l10n.programSubtitle,
+      children: [
+        // Not const: these read the program store and must rebuild with it.
+        _GlassWeekSummary(),
+        GlassSectionLabel(l10n.programWeekCalendar, color: _onMetal),
+        _GlassWeekStrip(),
+        const SizedBox(height: Gap.lg),
+        for (final workout in workouts) ...[
+          _GlassWorkoutCard(workout: workout),
+          const SizedBox(height: Gap.md),
         ],
-      ),
+      ],
     );
   }
 }

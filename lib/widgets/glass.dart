@@ -2,7 +2,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../core/state/navigation_store.dart';
 import '../core/theme/app_theme.dart';
+import 'common.dart';
 import 'page_scaffold.dart';
 
 /// Light-mode glass look shared by the tab pages (home, program): a brushed
@@ -147,6 +149,11 @@ class FrostPanel extends StatelessWidget {
   final Color borderColor;
   final double borderWidth;
 
+  /// Blurs what lies behind the panel. Each blur is an extra layer to draw,
+  /// so small tiles in a long list turn it off and keep only the frosted
+  /// fill, which looks the same on the smooth lower part of the backdrop.
+  final bool blur;
+
   const FrostPanel({
     super.key,
     required this.child,
@@ -155,6 +162,7 @@ class FrostPanel extends StatelessWidget {
     this.radius = GlassTone.radius,
     this.borderColor = GlassTone.glassEdge,
     this.borderWidth = 1,
+    this.blur = true,
   });
 
   @override
@@ -174,31 +182,33 @@ class FrostPanel extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: r,
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: r,
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xB8FFFFFF),
-                  Color(0x80F3F5F8),
-                  Color(0x5CE2E5EA),
-                ],
-                stops: [0, 0.5, 1],
-              ),
-              border: Border.all(color: borderColor, width: borderWidth),
-            ),
-            child: Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                onTap: onTap,
-                child: Padding(padding: padding, child: child),
-              ),
-            ),
-          ),
+        child: blur
+            ? BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                child: _surface(r),
+              )
+            : _surface(r),
+      ),
+    );
+  }
+
+  Widget _surface(BorderRadius r) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: r,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xB8FFFFFF), Color(0x80F3F5F8), Color(0x5CE2E5EA)],
+          stops: [0, 0.5, 1],
+        ),
+        border: Border.all(color: borderColor, width: borderWidth),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(padding: padding, child: child),
         ),
       ),
     );
@@ -258,6 +268,176 @@ class GlassSectionLabel extends StatelessWidget {
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Light-mode tab page on the metal backdrop: the logo and menu on the dark
+/// top, the lime dash, the title and subtitle, then [children] on a phone
+/// width column that scrolls above the bottom bar.
+class GlassTabPage extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final List<Widget> children;
+
+  const GlassTabPage({
+    super.key,
+    required this.title,
+    required this.children,
+    this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // Not ModalRoute.canPop: an open drawer also makes that true.
+    final route = ModalRoute.of(context);
+    final canPop = route != null && !route.isFirst;
+    final showBrandBar =
+        !canPop &&
+        MediaQuery.sizeOf(context).width < PageScaffold.wideBreakpoint;
+
+    return Scaffold(
+      backgroundColor: GlassTone.ground,
+      body: MetalBackdrop(
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverSafeArea(
+              bottom: false,
+              sliver: SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  Gap.lg,
+                  Gap.md,
+                  Gap.lg,
+                  Gap.xxl,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: GlassTone.maxWidth,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          GlassPageHeader(
+                            title: title,
+                            subtitle: subtitle,
+                            showBrandBar: showBrandBar,
+                            canPop: canPop,
+                          ),
+                          const SizedBox(height: Gap.lg),
+                          ...children,
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Logo and menu on the dark top of the backdrop, the lime dash, the title
+/// and the subtitle, as on the home page.
+class GlassPageHeader extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final bool showBrandBar;
+  final bool canPop;
+
+  const GlassPageHeader({
+    super.key,
+    required this.title,
+    required this.showBrandBar,
+    required this.canPop,
+    this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // Dark theme on the antracite top: white AIT, lime COACH, white icons.
+    return Theme(
+      data: AppTheme.dark(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (showBrandBar) ...[
+            Row(
+              children: [
+                const BrandMark(size: 30),
+                const SizedBox(width: Gap.sm),
+                const Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Wordmark(size: 20),
+                  ),
+                ),
+                if (NavigationStore.hasMenu) const MenuButton(),
+              ],
+            ),
+            const SizedBox(height: Gap.lg),
+          ],
+          if (canPop)
+            const Padding(
+              padding: EdgeInsets.only(bottom: Gap.sm),
+              child: BackButton(),
+            ),
+          Container(
+            width: 22,
+            height: 3,
+            decoration: BoxDecoration(
+              color: AppTheme.lime,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(height: Gap.sm),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        style: context.text.headlineMedium?.copyWith(
+                          fontSize: 30,
+                          height: 1.08,
+                          color: Colors.white,
+                          shadows: const [
+                            Shadow(color: Color(0x40000000), blurRadius: 12),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        subtitle!,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: Color(0xDDFFFFFF),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              // Wide screens have no brand bar: the menu sits by the title.
+              if (!canPop && !showBrandBar && NavigationStore.hasMenu)
+                const MenuButton(),
+            ],
+          ),
         ],
       ),
     );

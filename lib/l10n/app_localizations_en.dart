@@ -1658,6 +1658,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePhotoEdit => 'Change profile photo';
 
   @override
+  String get profileSubtitle =>
+      'Your account details, stats and achievements in one place.';
+
+  @override
+  String get profileAccountSettings => 'Account settings';
+
+  @override
   String get achievementUnlocked => 'unlocked';
 
   @override

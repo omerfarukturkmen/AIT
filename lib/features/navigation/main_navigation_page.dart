@@ -80,10 +80,8 @@ class MainNavigationPage extends StatelessWidget {
           key: NavigationStore.shellKey,
           endDrawer: const AppMenuDrawer(),
           // Light mode: the strip behind the floating bar matches the
-          // metal backdrop of the glass pages (home, program).
-          backgroundColor:
-              (tab == AppTab.home || tab == AppTab.program) &&
-                  Theme.of(context).brightness == Brightness.light
+          // metal backdrop of the glass tab pages (home, program, profile).
+          backgroundColor: Theme.of(context).brightness == Brightness.light
               ? GlassTone.navStrip
               : null,
           body: body,
