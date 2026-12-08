@@ -724,8 +724,7 @@ class _LimeIcon extends StatelessWidget {
   }
 }
 
-/// The exercise's own filming tip, with a sketch of the phone, its view and
-/// the person on the right. Decorative only.
+/// The exercise's own filming tip.
 class _GlassFilmingTip extends StatelessWidget {
   final ExerciseId exercise;
 
@@ -740,12 +739,8 @@ class _GlassFilmingTip extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          // Narrow phones: a smaller icon and sketch keep the text readable.
+          // Narrow phones: a smaller icon keeps the text readable.
           final small = constraints.maxWidth < 300;
-          final sketchWidth = (constraints.maxWidth * 0.34).clamp(
-            small ? 80.0 : 96.0,
-            132.0,
-          );
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -779,168 +774,12 @@ class _GlassFilmingTip extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 6),
-              ExcludeSemantics(
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size(sketchWidth, sketchWidth * 0.68),
-                    painter: _FilmingSketch(lying: exercise.filmedFromFloor),
-                  ),
-                ),
-              ),
             ],
           );
         },
       ),
     );
   }
-}
-
-extension on ExerciseId {
-  /// Push-ups and planks are filmed with the phone on the floor.
-  bool get filmedFromFloor =>
-      this == ExerciseId.pushUp || this == ExerciseId.plank;
-}
-
-/// Line drawing: a phone on a tripod (or on the floor), a lime cone for its
-/// view and an outlined athlete, squatting (or in a plank), with lime hips
-/// and knees.
-class _FilmingSketch extends CustomPainter {
-  final bool lying;
-
-  const _FilmingSketch({required this.lying});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    Offset at(double x, double y) => Offset(x * w, y * h);
-
-    final outline = Paint()
-      ..color = Colors.white.withValues(alpha: 0.92)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.3
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final body = Paint()..color = const Color(0x33202A38);
-    final lime = Paint()..color = AppTheme.lime;
-    final limeLine = Paint()
-      ..color = AppTheme.lime
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..strokeJoin = StrokeJoin.round;
-
-    // A limb as a rounded outline from a to b.
-    void limb(Offset a, Offset b, double width) {
-      final d = b - a;
-      canvas
-        ..save()
-        ..translate(a.dx, a.dy)
-        ..rotate(d.direction);
-      final shape = RRect.fromLTRBR(
-        -width / 2,
-        -width / 2,
-        d.distance + width / 2,
-        width / 2,
-        Radius.circular(width / 2),
-      );
-      canvas
-        ..drawRRect(shape, body)
-        ..drawRRect(shape, outline)
-        ..restore();
-    }
-
-    // Floor under the person.
-    canvas.drawLine(
-      at(0.5, 0.97),
-      at(1, 0.97),
-      Paint()
-        ..color = Colors.white.withValues(alpha: 0.7)
-        ..strokeWidth = 1.2,
-    );
-
-    final Rect phone;
-    final Offset lens;
-    if (lying) {
-      phone = Rect.fromLTWH(0.02 * w, 0.82 * h, 0.15 * w, 0.12 * h);
-      lens = at(0.16, 0.86);
-    } else {
-      phone = Rect.fromLTWH(0.07 * w, 0.26 * h, 0.09 * w, 0.3 * h);
-      lens = at(0.15, 0.4);
-      final top = at(0.115, 0.58);
-      final legs = Paint()
-        ..color = Colors.white.withValues(alpha: 0.85)
-        ..strokeWidth = 1.2
-        ..strokeCap = StrokeCap.round;
-      canvas
-        ..drawLine(at(0.115, 0.56), top, legs)
-        ..drawLine(top, at(0.03, 0.97), legs)
-        ..drawLine(top, at(0.2, 0.97), legs)
-        ..drawLine(top, at(0.115, 0.97), legs);
-    }
-
-    // The camera's view.
-    final cone = Path()
-      ..moveTo(lens.dx, lens.dy)
-      ..lineTo(0.6 * w, lying ? 0.48 * h : 0.1 * h)
-      ..lineTo(0.6 * w, 0.95 * h)
-      ..close();
-    canvas.drawPath(
-      cone,
-      Paint()
-        ..shader = LinearGradient(
-          colors: [
-            AppTheme.lime.withValues(alpha: 0.6),
-            AppTheme.lime.withValues(alpha: 0.05),
-          ],
-        ).createShader(Rect.fromLTRB(lens.dx, 0, 0.62 * w, h)),
-    );
-
-    final phoneShape = RRect.fromRectAndRadius(phone, const Radius.circular(3));
-    canvas
-      ..drawRRect(phoneShape, Paint()..color = const Color(0x4DD4FF00))
-      ..drawRRect(phoneShape, limeLine);
-
-    final List<Offset> joints;
-    if (lying) {
-      // Plank: forearms on the floor, a straight body, toes down.
-      final shoulder = at(0.68, 0.66);
-      final elbow = at(0.68, 0.93);
-      final hip = at(0.84, 0.72);
-      final knee = at(0.92, 0.78);
-      final ankle = at(0.99, 0.86);
-      limb(shoulder, elbow, 0.08 * h);
-      limb(elbow, at(0.6, 0.93), 0.07 * h);
-      limb(knee, ankle, 0.08 * h);
-      limb(hip, knee, 0.1 * h);
-      limb(shoulder, hip, 0.14 * h);
-      canvas
-        ..drawCircle(at(0.62, 0.6), 0.075 * h, body)
-        ..drawCircle(at(0.62, 0.6), 0.075 * h, outline);
-      joints = [hip, knee];
-    } else {
-      // Squat, side view facing the phone: hips back, thighs level, chest
-      // up, arms reaching forward.
-      final shoulder = at(0.78, 0.33);
-      final hip = at(0.9, 0.6);
-      final knee = at(0.72, 0.63);
-      final ankle = at(0.77, 0.93);
-      limb(ankle, at(0.66, 0.95), 0.05 * h);
-      limb(knee, ankle, 0.08 * h);
-      limb(hip, knee, 0.11 * h);
-      limb(shoulder, hip, 0.15 * h);
-      limb(shoulder, at(0.6, 0.4), 0.06 * h);
-      canvas
-        ..drawCircle(at(0.8, 0.14), 0.085 * h, body)
-        ..drawCircle(at(0.8, 0.14), 0.085 * h, outline);
-      joints = [hip, knee, ankle];
-    }
-    for (final joint in joints) {
-      canvas.drawCircle(joint, math.max(2.2, 0.035 * h), lime);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_FilmingSketch oldDelegate) => oldDelegate.lying != lying;
 }
 
 /// One set: its number, what it holds, and the button to choose a video or
