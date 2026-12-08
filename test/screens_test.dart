@@ -565,6 +565,33 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('light menu: glass panel, photo button and closing', (
+    tester,
+  ) async {
+    // Short phone: the menu content scrolls, the footer stays below it.
+    setScreenSize(tester, const Size(320, 568));
+    await tester.pumpWidget(wrapApp(const MainNavigationPage()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('open_menu')).hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('app_menu')), findsOneWidget);
+    expect(find.text(trL10n.homeGreeting('Ayşe')), findsWidgets);
+    expect(find.text('v$appVersion'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // The photo button reuses the profile page's options.
+    await tester.tap(find.byKey(const Key('menu_photo')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('photo_choose')), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('menu_close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('app_menu')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('"Upload video" opens three set slots', (tester) async {
     setScreenSize(tester, _sizes['phone']!);
     await tester.pumpWidget(wrapApp(const MainNavigationPage()));

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../app.dart';
 import '../../core/state/analysis_history_store.dart';
@@ -20,6 +19,7 @@ import '../auth/verify_email_sheet.dart';
 import '../exercise_detail/exercise_detail_page.dart';
 import '../navigation/app_menu.dart';
 import 'achievements.dart';
+import 'profile_photo.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -152,56 +152,6 @@ class _StarsPill extends StatelessWidget {
   }
 }
 
-/// Lets the user pick a photo from the gallery; it is kept on this device.
-Future<void> _pickProfilePhoto() async {
-  final file = await ImagePicker().pickImage(
-    source: ImageSource.gallery,
-    maxWidth: 512,
-    maxHeight: 512,
-    imageQuality: 85,
-  );
-  if (file == null) return;
-  await ProfilePhotoStore.set(await file.readAsBytes());
-}
-
-/// Choose a new photo, or remove the current one.
-void _showPhotoOptions(BuildContext context, bool hasPhoto) {
-  final l10n = context.l10n;
-  showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    builder: (sheetContext) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            key: const Key('photo_choose'),
-            leading: const Icon(Icons.photo_library_outlined),
-            title: Text(l10n.profilePhotoChoose),
-            onTap: () {
-              Navigator.of(sheetContext).pop();
-              _pickProfilePhoto();
-            },
-          ),
-          if (hasPhoto)
-            ListTile(
-              key: const Key('photo_remove'),
-              leading: Icon(
-                Icons.delete_outline_rounded,
-                color: sheetContext.tokens.danger,
-              ),
-              title: Text(l10n.profilePhotoRemove),
-              onTap: () {
-                Navigator.of(sheetContext).pop();
-                ProfilePhotoStore.remove();
-              },
-            ),
-        ],
-      ),
-    ),
-  );
-}
-
 /// Initials, or the photo the user chose. Tapping it adds, changes or
 /// removes the photo; the photo stays optional.
 class _ProfilePhoto extends StatelessWidget {
@@ -219,7 +169,7 @@ class _ProfilePhoto extends StatelessWidget {
         child: InkWell(
           key: const Key('profile_photo'),
           customBorder: const CircleBorder(),
-          onTap: () => _showPhotoOptions(context, photo != null),
+          onTap: () => showProfilePhotoOptions(context, photo != null),
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -522,7 +472,7 @@ class _GlassProfileCard extends StatelessWidget {
       padding: const EdgeInsets.all(Gap.lg),
       child: Row(
         children: [
-          _GlassProfilePhoto(user: user),
+          GlassProfilePhoto(user: user),
           const SizedBox(width: Gap.lg),
           Expanded(
             child: Column(
@@ -648,90 +598,6 @@ class _GlassStarsPill extends StatelessWidget {
         label: context.l10n.programStars(WorkoutProgramStore.stars),
         background: const Color(0xFFFFF1C7),
         foreground: const Color(0xFF7A4E00),
-      ),
-    );
-  }
-}
-
-/// Initials on pale lime, or the chosen photo, with a black camera button
-/// at the bottom right. Tapping adds, changes or removes the photo.
-class _GlassProfilePhoto extends StatelessWidget {
-  final AuthUser user;
-
-  const _GlassProfilePhoto({required this.user});
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: ProfilePhotoStore.photo,
-      builder: (context, photo, _) => Semantics(
-        button: true,
-        label: context.l10n.profilePhotoEdit,
-        child: InkWell(
-          key: const Key('profile_photo'),
-          customBorder: const CircleBorder(),
-          onTap: () => _showPhotoOptions(context, photo != null),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                width: 76,
-                height: 76,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: GlassTone.limeWash,
-                  border: Border.all(
-                    color: AppTheme.lime.withValues(alpha: 0.7),
-                    width: 1.5,
-                  ),
-                  image: photo == null
-                      ? null
-                      : DecorationImage(
-                          image: MemoryImage(photo),
-                          fit: BoxFit.cover,
-                        ),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x1F000000),
-                      blurRadius: 14,
-                      offset: Offset(0, 6),
-                      spreadRadius: -4,
-                    ),
-                  ],
-                ),
-                alignment: Alignment.center,
-                child: photo == null
-                    ? Text(
-                        user.initials,
-                        style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w800,
-                          color: AppTheme.limeDeep,
-                        ),
-                      )
-                    : null,
-              ),
-              Positioned(
-                right: -2,
-                bottom: -2,
-                child: Container(
-                  width: 30,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: GlassTone.blackMetal,
-                    border: Border.all(color: Colors.white, width: 2),
-                  ),
-                  child: const Icon(
-                    Icons.photo_camera_rounded,
-                    size: 15,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
