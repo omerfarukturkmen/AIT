@@ -499,12 +499,14 @@ class _GlassProgram extends StatelessWidget {
                             canPop: canPop,
                           ),
                           const SizedBox(height: Gap.lg),
-                          const _GlassWeekSummary(),
+                          // Not const: these read the program store and
+                          // must rebuild with it.
+                          _GlassWeekSummary(),
                           GlassSectionLabel(
                             context.l10n.programWeekCalendar,
                             color: _onMetal,
                           ),
-                          const _GlassWeekStrip(),
+                          _GlassWeekStrip(),
                           const SizedBox(height: Gap.lg),
                           for (final workout in workouts) ...[
                             _GlassWorkoutCard(workout: workout),
