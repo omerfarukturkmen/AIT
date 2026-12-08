@@ -1131,5 +1131,13 @@
     }
   },
   "homeLevelBeginner": "Başlangıç",
-  "homeAchievementsTitle": "Başarımlar"
+  "homeAchievementsTitle": "Başarımlar",
+  "programComingSoonTitle": "Çok yakında",
+  "programComingSoonBody": "Bu bölüm ileriki sürümde açılacaktır.",
+  "@programComingSoonTitle": {
+    "description": "Program tab while the feature is not released yet."
+  },
+  "@programComingSoonBody": {
+    "description": "Program tab while the feature is not released yet."
+  }
 }

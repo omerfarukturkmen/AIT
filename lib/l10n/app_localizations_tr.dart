@@ -2067,4 +2067,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get homeAchievementsTitle => 'Başarımlar';
+
+  @override
+  String get programComingSoonTitle => 'Çok yakında';
+
+  @override
+  String get programComingSoonBody => 'Bu bölüm ileriki sürümde açılacaktır.';
 }

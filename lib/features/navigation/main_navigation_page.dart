@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
+import '../../core/features.dart';
 import '../../core/state/navigation_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/state/selected_exercise_store.dart';
@@ -8,6 +9,7 @@ import '../../widgets/common.dart';
 import '../analysis/start_analysis.dart';
 import '../home/home_page.dart';
 import '../profile/profile_page.dart';
+import '../program/program_coming_soon_page.dart';
 import '../program/program_page.dart';
 import 'app_menu.dart';
 
@@ -18,7 +20,11 @@ class MainNavigationPage extends StatelessWidget {
 
   static const double _railBreakpoint = 840;
 
-  static const _pages = [HomePage(), ProgramPage(), ProfilePage()];
+  static const _pages = [
+    HomePage(),
+    Features.program ? ProgramPage() : ProgramComingSoonPage(),
+    ProfilePage(),
+  ];
 
   @override
   Widget build(BuildContext context) {

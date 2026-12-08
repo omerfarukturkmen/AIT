@@ -576,5 +576,7 @@
   "homeWeekShort": "W{number}",
   "homeMinutes": "~{count} min",
   "homeLevelBeginner": "Beginner",
-  "homeAchievementsTitle": "Achievements"
+  "homeAchievementsTitle": "Achievements",
+  "programComingSoonTitle": "Coming soon",
+  "programComingSoonBody": "This section will be available in a future version."
 }

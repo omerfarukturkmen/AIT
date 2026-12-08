@@ -2068,4 +2068,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeAchievementsTitle => 'Achievements';
+
+  @override
+  String get programComingSoonTitle => 'Coming soon';
+
+  @override
+  String get programComingSoonBody =>
+      'This section will be available in a future version.';
 }

@@ -3559,6 +3559,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Başarımlar'**
   String get homeAchievementsTitle;
+
+  /// Program tab while the feature is not released yet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok yakında'**
+  String get programComingSoonTitle;
+
+  /// Program tab while the feature is not released yet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bölüm ileriki sürümde açılacaktır.'**
+  String get programComingSoonBody;
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/features.dart';
 import 'package:flutter_application_1/core/state/analysis_history_store.dart';
 import 'package:flutter_application_1/core/state/app_settings_store.dart';
 import 'package:flutter_application_1/core/state/auth_store.dart';
@@ -120,6 +121,10 @@ void main() {
             NavigationStore.go(tab);
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull, reason: '$tab');
+            if (tab == AppTab.program && !Features.program) {
+              // Not released yet: the tab says it opens in a later version.
+              expect(find.text(l10n.programComingSoonBody), findsOneWidget);
+            }
           }
 
           // Progress, history and settings open from the right-hand menu.
