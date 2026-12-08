@@ -1678,6 +1678,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyStatAverage => 'Average score';
 
   @override
+  String get settingsSubtitle =>
+      'Manage your app preferences and account settings.';
+
+  @override
+  String get settingsAppearanceBody => 'Choose the app theme.';
+
+  @override
+  String get settingsLanguageBody => 'Choose the app language.';
+
+  @override
   String get achievementUnlocked => 'unlocked';
 
   @override

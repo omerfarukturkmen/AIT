@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/state/analysis_history_store.dart';
 import 'package:flutter_application_1/core/state/app_settings_store.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_application_1/core/state/body_progress_store.dart';
 import 'package:flutter_application_1/core/state/navigation_store.dart';
 import 'package:flutter_application_1/core/state/selected_exercise_store.dart';
 import 'package:flutter_application_1/core/state/workout_program_store.dart';
+import 'package:flutter_application_1/core/theme/app_theme.dart';
 import 'package:flutter_application_1/features/history/history_page.dart';
 import 'package:flutter_application_1/features/profile/profile_page.dart';
 import 'package:flutter_application_1/features/progress/progress_page.dart';
@@ -997,6 +999,106 @@ void main() {
     expect(BodyProgressStore.progress.value.currentWeight, 75);
     expect(BodyProgressStore.progress.value.targetWeightKg, 60);
     expect(find.text('26.0'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('light settings: glass cards, account, legal and version on '
+      'a small phone', (tester) async {
+    setScreenSize(tester, const Size(320, 568));
+    await tester.pumpWidget(wrapApp(const SettingsPage()));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.text(trL10n.settingsSubtitle), findsOneWidget);
+    expect(find.byKey(const Key('settings_theme')), findsOneWidget);
+    expect(find.byKey(const Key('settings_language')), findsOneWidget);
+    expect(find.text('ayse@example.com'), findsOneWidget);
+    expect(find.text(trL10n.profileVerified), findsOneWidget);
+    expect(find.byIcon(Icons.verified_rounded), findsOneWidget);
+    for (final document in LegalDocument.values) {
+      expect(find.byKey(Key('legal_${document.name}')), findsOneWidget);
+    }
+    expect(find.text('v$appVersion'), findsOneWidget);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('light settings: voice switch, and sign-out and deletion '
+      'still ask first', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(wrapApp(const SettingsPage()));
+    await tester.pumpAndSettle();
+
+    final voice = AppSettingsStore.settings.value.voiceFeedbackEnabled;
+    await tester.tap(find.byKey(const Key('voice_switch')));
+    await tester.pumpAndSettle();
+    expect(AppSettingsStore.settings.value.voiceFeedbackEnabled, !voice);
+
+    await tester.ensureVisible(find.byKey(const Key('settings_sign_out')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('settings_sign_out')));
+    await tester.pumpAndSettle();
+    expect(find.byType(GlassSheet), findsOneWidget);
+    expect(find.text(trL10n.settingsSignOutBody), findsOneWidget);
+    await tester.tap(find.byKey(const Key('confirm_cancel')));
+    await tester.pumpAndSettle();
+    expect(AuthStore.session.value, isNotNull);
+
+    // Deletion: a red action behind the same confirmation; cancelling keeps
+    // the account and the session.
+    await tester.ensureVisible(
+      find.byKey(const Key('settings_delete_account')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('settings_delete_account')));
+    await tester.pumpAndSettle();
+    expect(find.text(trL10n.settingsDeleteBody), findsOneWidget);
+    final action = tester.widget<FilledButton>(
+      find.byKey(const Key('confirm_action')),
+    );
+    expect(
+      action.style?.backgroundColor?.resolve({}),
+      AppTheme.light().colorScheme.error,
+    );
+    await tester.tap(find.byKey(const Key('confirm_cancel')));
+    await tester.pumpAndSettle();
+    expect(AuthStore.session.value, isNotNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('light settings: unverified e-mail offers verification', (
+    tester,
+  ) async {
+    signInForTest(emailVerified: false);
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(wrapApp(const SettingsPage()));
+    await tester.pumpAndSettle();
+    expect(find.text(trL10n.profileNotVerified), findsOneWidget);
+    expect(find.byKey(const Key('settings_verify')), findsOneWidget);
+    expect(find.byIcon(Icons.verified_rounded), findsNothing);
+  });
+
+  testWidgets('light settings: no reminder switch where reminders cannot '
+      'run', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(wrapApp(const SettingsPage()));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('reminders_unsupported')), findsOneWidget);
+    expect(find.byKey(const Key('reminders_switch')), findsNothing);
+    expect(find.text(trL10n.settingsRemindersWebBody), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('dark mode keeps the standard settings page', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(
+      wrapApp(const SettingsPage(), themeMode: ThemeMode.dark),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.byType(SegmentedButton<ThemeMode>), findsOneWidget);
+    expect(find.byKey(const Key('settings_theme')), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

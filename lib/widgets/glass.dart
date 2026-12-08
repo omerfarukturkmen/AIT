@@ -944,3 +944,178 @@ class GlassEmptyState extends StatelessWidget {
     );
   }
 }
+
+/// One option of a [GlassSegmented].
+class GlassSegment<T> {
+  final T value;
+  final String label;
+  final IconData? icon;
+
+  const GlassSegment({required this.value, required this.label, this.icon});
+}
+
+/// Rounded segmented control on the glass, in the Apple style: a metallic
+/// grey track and a lime thumb that slides to the selected option.
+class GlassSegmented<T> extends StatelessWidget {
+  final List<GlassSegment<T>> segments;
+  final T selected;
+  final ValueChanged<T> onChanged;
+
+  const GlassSegmented({
+    super.key,
+    required this.segments,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  static const _thumbFill = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFFF3FFB8), Color(0xFFDDF75A)],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final count = segments.length;
+    final index = math.max(
+      0,
+      segments.indexWhere((s) => s.value == selected),
+    );
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    const shape = StadiumBorder();
+
+    return DecoratedBox(
+      decoration: const ShapeDecoration(
+        shape: StadiumBorder(side: BorderSide(color: GlassTone.glassEdge)),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x59C9CCD2), Color(0x4DA3A7AF)],
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(3),
+        child: SizedBox(
+          height: 42,
+          child: Stack(
+            children: [
+              AnimatedAlign(
+                duration: reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 240),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment(
+                  count == 1 ? 0 : -1 + 2 * index / (count - 1),
+                  0,
+                ),
+                child: FractionallySizedBox(
+                  widthFactor: 1 / count,
+                  heightFactor: 1,
+                  child: DecoratedBox(
+                    decoration: ShapeDecoration(
+                      shape: StadiumBorder(
+                        side: BorderSide(
+                          color: AppTheme.lime.withValues(alpha: 0.9),
+                        ),
+                      ),
+                      gradient: _thumbFill,
+                      shadows: [
+                        BoxShadow(
+                          color: AppTheme.lime.withValues(alpha: 0.35),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                          spreadRadius: -4,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  for (final segment in segments)
+                    Expanded(
+                      child: Semantics(
+                        button: true,
+                        selected: segment.value == selected,
+                        child: Material(
+                          type: MaterialType.transparency,
+                          shape: shape,
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            customBorder: shape,
+                            onTap: segment.value == selected
+                                ? null
+                                : () => onChanged(segment.value),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: Gap.sm,
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  if (segment.icon != null) ...[
+                                    Icon(
+                                      segment.icon,
+                                      size: 18,
+                                      color: GlassTone.ink,
+                                    ),
+                                    const SizedBox(width: 6),
+                                  ],
+                                  Flexible(
+                                    child: Text(
+                                      segment.label,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: segment.value == selected
+                                            ? FontWeight.w700
+                                            : FontWeight.w600,
+                                        color: GlassTone.ink,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// On/off switch on the glass: an antracite track with a lime thumb when
+/// on, neutral grey when off. Material's own switch, so the animation,
+/// dragging and accessibility stay as they are.
+class GlassSwitch extends StatelessWidget {
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  const GlassSwitch({super.key, required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return Switch(
+      value: value,
+      onChanged: onChanged,
+      activeThumbColor: AppTheme.lime,
+      activeTrackColor: const Color(0xFF1F2125),
+      inactiveThumbColor: const Color(0xFFF4F5F7),
+      inactiveTrackColor: const Color(0xFFB9BCC2),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? const Color(0xFF1F2125)
+            : const Color(0x80FFFFFF),
+      ),
+    );
+  }
+}

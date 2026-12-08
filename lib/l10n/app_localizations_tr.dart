@@ -1674,6 +1674,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get historyStatAverage => 'Ortalama puan';
 
   @override
+  String get settingsSubtitle =>
+      'Uygulama tercihlerini ve hesap ayarlarını yönet.';
+
+  @override
+  String get settingsAppearanceBody => 'Uygulama temasını seç.';
+
+  @override
+  String get settingsLanguageBody => 'Uygulama dilini seç.';
+
+  @override
   String get achievementUnlocked => 'kazanıldı';
 
   @override

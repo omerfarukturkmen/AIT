@@ -2936,6 +2936,24 @@ abstract class AppLocalizations {
   /// **'Ortalama puan'**
   String get historyStatAverage;
 
+  /// No description provided for @settingsSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama tercihlerini ve hesap ayarlarını yönet.'**
+  String get settingsSubtitle;
+
+  /// No description provided for @settingsAppearanceBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama temasını seç.'**
+  String get settingsAppearanceBody;
+
+  /// No description provided for @settingsLanguageBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama dilini seç.'**
+  String get settingsLanguageBody;
+
   /// No description provided for @achievementUnlocked.
   ///
   /// In tr, this message translates to:
