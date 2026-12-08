@@ -8,6 +8,8 @@ import '../../core/services/auth_service.dart';
 import '../../core/state/auth_store.dart';
 import '../../core/state/user_data.dart';
 import '../../core/theme/app_theme.dart';
+import '../../widgets/glass.dart';
+import '../../widgets/glow_card.dart';
 import '../auth/auth_validators.dart';
 import '../auth/widgets/auth_feedback.dart';
 import '../auth/widgets/auth_text_field.dart';
@@ -22,10 +24,25 @@ class DeleteAccountSheet extends StatefulWidget {
   const DeleteAccountSheet({super.key});
 
   static Future<bool> show(BuildContext context) async {
+    // Light theme: the frosted sheet of the glass pages.
+    final glass = !context.isDark;
     final deleted = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => const DeleteAccountSheet(),
+      backgroundColor: glass ? Colors.transparent : null,
+      elevation: glass ? 0 : null,
+      builder: (context) => glass
+          ? Theme(
+              data: glassFormTheme(Theme.of(context)),
+              child: const GlassSheet(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                child: Padding(
+                  padding: EdgeInsets.only(top: Gap.xl),
+                  child: DeleteAccountSheet(),
+                ),
+              ),
+            )
+          : const DeleteAccountSheet(),
     );
     return deleted == true;
   }

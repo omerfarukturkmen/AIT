@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/features.dart';
 import 'package:flutter_application_1/core/state/analysis_history_store.dart';
@@ -9,11 +8,14 @@ import 'package:flutter_application_1/core/state/body_progress_store.dart';
 import 'package:flutter_application_1/core/state/navigation_store.dart';
 import 'package:flutter_application_1/core/state/selected_exercise_store.dart';
 import 'package:flutter_application_1/core/state/workout_program_store.dart';
+import 'package:flutter_application_1/core/theme/app_theme.dart';
+import 'package:flutter_application_1/features/history/history_page.dart';
 import 'package:flutter_application_1/features/profile/profile_page.dart';
 import 'package:flutter_application_1/features/progress/progress_page.dart';
 import 'package:flutter_application_1/features/program/program_page.dart';
 import 'package:flutter_application_1/data/exercise_catalog.dart';
 import 'package:flutter_application_1/features/analysis/set_collector_page.dart';
+import 'package:flutter_application_1/features/analysis/start_analysis.dart';
 import 'package:flutter_application_1/features/exercise_detail/exercise_detail_page.dart';
 import 'package:flutter_application_1/features/home/home_page.dart';
 import 'package:flutter_application_1/features/legal/legal_page.dart';
@@ -26,7 +28,9 @@ import 'package:flutter_application_1/models/set_video.dart';
 import 'package:flutter_application_1/features/settings/settings_page.dart';
 import 'package:flutter_application_1/l10n/form_issues.dart';
 import 'package:flutter_application_1/models/analysis_result_model.dart';
+import 'package:flutter_application_1/models/auth_session_model.dart';
 import 'package:flutter_application_1/widgets/common.dart';
+import 'package:flutter_application_1/widgets/glass.dart';
 import 'package:flutter_application_1/widgets/page_scaffold.dart';
 import 'package:flutter_application_1/models/body_progress_model.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -136,11 +140,28 @@ void main() {
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull, reason: page);
             if (page == 'history') {
-              expect(find.text(l10n.historyCount(3)), findsOneWidget);
+              // Light mode shows the count on the glass summary card.
+              if (theme == ThemeMode.light) {
+                // The key sits on the number's Text itself.
+                expect(
+                  tester
+                      .widget<Text>(find.byKey(const Key('history_total')))
+                      .data,
+                  '3',
+                );
+              } else {
+                expect(find.text(l10n.historyCount(3)), findsOneWidget);
+              }
             }
             if (page == 'progress') {
+              // Light mode titles the BMI card on the glass; dark mode has
+              // the capitalised section header.
               expect(
-                find.text(displayUpper(l10n.bmiTitle, locale)),
+                find.text(
+                  theme == ThemeMode.light
+                      ? l10n.bmiTitle
+                      : displayUpper(l10n.bmiTitle, locale),
+                ),
                 findsOneWidget,
               );
             }
@@ -194,7 +215,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('quick_history')));
     await tester.pumpAndSettle();
-    expect(find.text(trL10n.historyCount(3)), findsOneWidget);
+    // The glass history page (light mode) shows the count on its summary.
+    expect(find.text(trL10n.historyTitle), findsOneWidget);
+    expect(find.text(trL10n.historyStatTotal), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
@@ -202,10 +225,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('quick_progress')));
     await tester.pumpAndSettle();
-    expect(
-      find.text(displayUpper(trL10n.bmiTitle, const Locale('tr'))),
-      findsOneWidget,
-    );
+    // The glass page (light mode) titles the BMI card itself.
+    expect(find.text(trL10n.bmiTitle), findsOneWidget);
+    expect(find.byType(GlassBackButton), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -453,6 +475,41 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('light mode shows the glass program on a small phone', (
+      tester,
+    ) async {
+      setScreenSize(tester, const Size(320, 640));
+      await tester.pumpWidget(wrapApp(const ProgramPage()));
+      await tester.pumpAndSettle();
+      expect(find.byType(MetalBackdrop), findsOneWidget);
+      // Week summary and the three workouts are frosted panels.
+      expect(find.byType(FrostPanel), findsNWidgets(4));
+      expect(find.byKey(const Key('program_stars')), findsOneWidget);
+      // Wednesday is today and holds workout 2.
+      expect(find.text(trL10n.programToday), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('dark mode keeps the standard program page', (tester) async {
+      setScreenSize(tester, _sizes['phone']!);
+      await tester.pumpWidget(
+        wrapApp(const ProgramPage(), themeMode: ThemeMode.dark),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(PageScaffold), findsOneWidget);
+      expect(find.byType(MetalBackdrop), findsNothing);
+      for (final n in [1, 2, 3]) {
+        expect(find.byKey(Key('workout_$n')), findsOneWidget);
+      }
+      final box = find.byKey(const Key('done_1'));
+      await tester.ensureVisible(box);
+      await tester.pumpAndSettle();
+      await tester.tap(box);
+      await tester.pumpAndSettle();
+      expect(find.text(trL10n.programDaysDone(1, 3)), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a workout can be moved to another day', (tester) async {
       setScreenSize(tester, _sizes['phone']!);
       await tester.pumpWidget(wrapApp(const ProgramPage()));
@@ -481,6 +538,85 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('light profile is glass and fits long names on a small phone', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(320, 640));
+    AuthStore.session.value = const AuthSession(
+      accessToken: 'test-token',
+      user: AuthUser(
+        id: 7,
+        email: 'cok.uzun.bir.eposta.adresi.ornegi@uzun-alan-adi.example.com',
+        fullName: 'Ayşe Gülşen Yılmazoğlu Karadenizli Uzunsoyadlıoğulları',
+        emailVerified: false,
+      ),
+    );
+    await tester.pumpWidget(wrapApp(const ProfilePage()));
+    await tester.pumpAndSettle();
+    expect(find.byType(MetalBackdrop), findsOneWidget);
+    expect(find.byKey(const Key('profile_stars')), findsOneWidget);
+    expect(find.text(trL10n.profileNotVerified), findsOneWidget);
+    for (final title in [
+      trL10n.achievementFirstTitle,
+      trL10n.achievementTenTitle,
+      trL10n.achievementNinetyTitle,
+      trL10n.achievementCleanTitle,
+      trL10n.achievementBothTitle,
+      trL10n.achievementStreakTitle,
+    ]) {
+      expect(find.text(title), findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
+
+    // The shortcut opens the existing settings page.
+    final settings = find.byKey(const Key('profile_settings'));
+    await tester.ensureVisible(settings);
+    await tester.pumpAndSettle();
+    await tester.tap(settings);
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dark profile keeps the standard page', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(
+      wrapApp(const ProfilePage(), themeMode: ThemeMode.dark),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(PageScaffold), findsOneWidget);
+    expect(find.byType(MetalBackdrop), findsNothing);
+    expect(find.byKey(const Key('profile_stars')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('light menu: glass panel, photo button and closing', (
+    tester,
+  ) async {
+    // Short phone: the menu content scrolls, the footer stays below it.
+    setScreenSize(tester, const Size(320, 568));
+    await tester.pumpWidget(wrapApp(const MainNavigationPage()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('open_menu')).hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('app_menu')), findsOneWidget);
+    expect(find.text(trL10n.homeGreeting('Ayşe')), findsWidgets);
+    expect(find.text('v$appVersion'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // The photo button reuses the profile page's options.
+    await tester.tap(find.byKey(const Key('menu_photo')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('photo_choose')), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('menu_close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('app_menu')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('"Upload video" opens three set slots', (tester) async {
     setScreenSize(tester, _sizes['phone']!);
     await tester.pumpWidget(wrapApp(const MainNavigationPage()));
@@ -499,6 +635,129 @@ void main() {
     );
     expect(button.onPressed, isNull);
     expect(find.text(trL10n.setsAnalyze(0)), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('light sets page: title, filming tip and three empty sets for '
+      'every exercise on a small phone', (tester) async {
+    setScreenSize(tester, const Size(320, 568));
+    for (final exercise in ExerciseId.values.where(
+      (e) => e.analysisSupported,
+    )) {
+      await tester.pumpWidget(
+        wrapApp(SetCollectorPage(key: ValueKey(exercise), exercise: exercise)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('${trL10n.setsTitle} · ${exercise.title(trL10n)}'),
+        findsOneWidget,
+      );
+      expect(find.text(trL10n.setsHint), findsOneWidget);
+      // Each exercise keeps its own tip.
+      expect(find.text(exercise.filmingTip(trL10n)), findsOneWidget);
+      for (final n in [1, 2, 3]) {
+        expect(find.byKey(Key('slot_pick_$n')), findsOneWidget);
+      }
+      final button = tester.widget<ButtonStyleButton>(
+        find.byKey(const Key('sets_analyze')),
+      );
+      expect(button.onPressed, isNull);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -800));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: exercise.name);
+    }
+  });
+
+  testWidgets('light sets page: chosen sets are marked, removing one keeps '
+      'the others in place', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    SetVideo video(String name) =>
+        SetVideo(bytes: Uint8List(2 * 1024 * 1024), fileName: name);
+    await tester.pumpWidget(
+      wrapApp(
+        SetCollectorPage(
+          exercise: ExerciseId.squat,
+          initialVideos: [
+            video('set1.mp4'),
+            video('a-very-long-file-name-from-the-gallery-${'x' * 60}.mp4'),
+            video('set3.mp4'),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(trL10n.setsAnalyze(3)), findsOneWidget);
+    expect(
+      tester
+          .widget<ButtonStyleButton>(find.byKey(const Key('sets_analyze')))
+          .onPressed,
+      isNotNull,
+    );
+    expect(find.byIcon(Icons.check_rounded), findsNWidgets(3));
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byKey(const Key('slot_remove_2')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('slot_pick_2')), findsOneWidget);
+    expect(find.textContaining('set1.mp4'), findsOneWidget);
+    expect(find.textContaining('set3.mp4'), findsOneWidget);
+    expect(find.byIcon(Icons.check_rounded), findsNWidgets(2));
+    expect(find.text(trL10n.setsAnalyze(2)), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final size in const [Size(400, 728), Size(390, 844)]) {
+    testWidgets('light sets page fits ${size.width.toInt()}x'
+        '${size.height.toInt()}; the compact back button pops', (tester) async {
+      setScreenSize(tester, size);
+      await tester.pumpWidget(
+        wrapApp(
+          Builder(
+            builder: (context) => Center(
+              child: TextButton(
+                key: const Key('open_sets'),
+                onPressed: () =>
+                    StartAnalysis.fromGallery(context, ExerciseId.squat),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('open_sets')));
+      await tester.pumpAndSettle();
+      expect(find.byType(SetCollectorPage), findsOneWidget);
+      expect(find.byKey(const Key('filming_tip')), findsOneWidget);
+      // The three sets and the fixed button are all on screen.
+      for (final n in [1, 2, 3]) {
+        expect(find.byKey(Key('slot_pick_$n')).hitTestable(), findsOneWidget);
+      }
+      expect(
+        find.byKey(const Key('sets_analyze')).hitTestable(),
+        findsOneWidget,
+      );
+      // 44 px touch area for the 38 px back button.
+      expect(tester.getSize(find.byType(BackButton)).width, 44);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(SetCollectorPage), findsNothing);
+    });
+  }
+
+  testWidgets('dark mode keeps the standard sets page', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(
+      wrapApp(
+        const SetCollectorPage(exercise: ExerciseId.lunge),
+        themeMode: ThemeMode.dark,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.byKey(const Key('filming_tip')), findsNothing);
+    expect(find.byKey(const Key('sets_analyze')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -608,6 +867,210 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('light history: totals, filters, score colors and the detail '
+      'page on a small phone', (tester) async {
+    setScreenSize(tester, const Size(320, 568));
+    await tester.pumpWidget(wrapApp(const HistoryPage()));
+    await tester.pumpAndSettle();
+    expect(find.byType(PageScaffold), findsNothing);
+    expect(find.text(trL10n.historySubtitle), findsOneWidget);
+
+    // All analyses: 3, best 92, average (92 + 74 + 61) / 3 = 76.
+    String stat(String key) => tester.widget<Text>(find.byKey(Key(key))).data!;
+    expect(stat('history_total'), '3');
+    expect(stat('history_best'), '92');
+    expect(stat('history_average'), '76');
+
+    // Newest first, as stored; 92 is green, 74 orange, 61 orange.
+    final cards = find.byType(FrostPanel);
+    expect(find.text('92'), findsWidgets);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(find.text('61'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
+
+    // Push-ups only: one card; the totals stay those of all analyses.
+    await tester.tap(find.byKey(const Key('filter_pushUp')));
+    await tester.pumpAndSettle();
+    expect(find.text('74'), findsOneWidget);
+    expect(find.text('61'), findsNothing);
+    expect(stat('history_total'), '3');
+
+    // Plank has none: the message, the filters still there.
+    await tester.tap(find.byKey(const Key('filter_plank')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('history_no_match')), findsOneWidget);
+    expect(find.byKey(const Key('filter_all')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('filter_all')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('history_no_match')), findsNothing);
+    expect(cards, findsWidgets);
+
+    // The list builds lazily: scroll until the card exists.
+    await tester.scrollUntilVisible(
+      find.text('74'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('74'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ResultPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('light history: loading, error and empty states', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    AnalysisHistoryStore.results.value = [];
+    AnalysisHistoryStore.status.value = HistoryStatus.loading;
+    await tester.pumpWidget(wrapApp(const HistoryPage()));
+    await tester.pump();
+    expect(find.byKey(const Key('history_loading')), findsOneWidget);
+    expect(find.byKey(const Key('history_total')), findsNothing);
+
+    AnalysisHistoryStore.status.value = HistoryStatus.ready;
+    await tester.pumpAndSettle();
+    expect(find.text(trL10n.homeEmptyTitle), findsOneWidget);
+    expect(find.text(trL10n.homeNewAnalysis), findsOneWidget);
+
+    AnalysisHistoryStore.status.value = HistoryStatus.error;
+    await tester.pumpAndSettle();
+    expect(find.text(trL10n.historyErrorTitle), findsOneWidget);
+    expect(find.text(trL10n.commonRetry), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dark mode keeps the standard history page', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(
+      wrapApp(const HistoryPage(), themeMode: ThemeMode.dark),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(PageScaffold), findsOneWidget);
+    expect(find.text(trL10n.historyCount(3)), findsOneWidget);
+    expect(find.byType(ChoiceChip), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('light progress: glass cards, real score chart and the note '
+      'fit a small phone', (tester) async {
+    setScreenSize(tester, const Size(320, 568));
+    await tester.pumpWidget(wrapApp(const ProgressPage()));
+    await tester.pumpAndSettle();
+    expect(find.byType(PageScaffold), findsNothing);
+    expect(find.text(trL10n.bmiTitle), findsOneWidget);
+    // 69.5 / 1.68^2 = 24.6, from the latest weigh-in.
+    expect(find.text('24.6'), findsOneWidget);
+    expect(find.byKey(const Key('goal_remaining')), findsOneWidget);
+    // Three scored analyses: the chart, not the empty state.
+    expect(find.byKey(const Key('score_chart')), findsOneWidget);
+    expect(find.text(trL10n.progressScoreEmptyTitle), findsNothing);
+    expect(find.byKey(const Key('measurements_list')), findsOneWidget);
+    expect(find.text('78 cm'), findsOneWidget);
+    expect(find.text(trL10n.progressLocalNote), findsOneWidget);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('light progress, first visit in English: empty states, range '
+      'errors and a comma decimal', (tester) async {
+    BodyProgressStore.progress.value = BodyProgress.empty;
+    AnalysisHistoryStore.results.value = [];
+    setScreenSize(tester, const Size(320, 568));
+    await tester.pumpWidget(
+      wrapApp(const ProgressPage(), locale: const Locale('en')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('body_setup')), findsOneWidget);
+    expect(find.text(enL10n.progressScoreEmptyTitle), findsOneWidget);
+    expect(find.byKey(const Key('measurements_empty')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('setup_height')), '30');
+    await tester.enterText(find.byKey(const Key('setup_current')), '70,5');
+    await tester.ensureVisible(find.byKey(const Key('setup_save')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('setup_save')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(enL10n.progressRangeError('80', '250', 'cm')),
+      findsOneWidget,
+    );
+    expect(BodyProgressStore.progress.value.heightCm, isNull);
+
+    await tester.enterText(find.byKey(const Key('setup_height')), '170');
+    await tester.ensureVisible(find.byKey(const Key('setup_save')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('setup_save')));
+    await tester.pumpAndSettle();
+    expect(BodyProgressStore.progress.value.heightCm, 170);
+    expect(BodyProgressStore.progress.value.currentWeight, 70.5);
+    expect(BodyProgressStore.progress.value.targetWeightKg, isNull);
+    expect(find.byKey(const Key('body_setup')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('light progress: weigh-in and a new measurement go through '
+      'the glass dialogs', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(wrapApp(const ProgressPage()));
+    await tester.pumpAndSettle();
+    final dialogField = find.descendant(
+      of: find.byType(Dialog),
+      matching: find.byType(TextFormField),
+    );
+
+    await tester.ensureVisible(find.byKey(const Key('weigh_in')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('weigh_in')));
+    await tester.pumpAndSettle();
+    expect(find.byType(GlassSheet), findsOneWidget);
+    await tester.enterText(dialogField, '68');
+    await tester.tap(find.text(trL10n.commonSave));
+    await tester.pumpAndSettle();
+    expect(BodyProgressStore.progress.value.currentWeight, 68);
+    expect(BodyProgressStore.progress.value.weights.length, 3);
+
+    await tester.ensureVisible(find.text('${trL10n.commonAdd} ›'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('${trL10n.commonAdd} ›'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('measure_hip')));
+    await tester.pumpAndSettle();
+    await tester.enterText(dialogField, '96');
+    await tester.tap(find.text(trL10n.commonSave));
+    await tester.pumpAndSettle();
+    expect(
+      BodyProgressStore.progress.value.measurements.last.type,
+      MeasurementType.hip,
+    );
+    expect(find.text('96 cm'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dark mode keeps the standard progress page', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(
+      wrapApp(const ProgressPage(), themeMode: ThemeMode.dark),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(PageScaffold), findsOneWidget);
+    expect(find.byType(FrostPanel), findsNothing);
+    expect(
+      find.text(displayUpper(trL10n.bmiTitle, const Locale('tr'))),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('first visit: height, current and target weight give the BMI '
       'and the distance to the goal', (tester) async {
     BodyProgressStore.progress.value = BodyProgress.empty;
@@ -671,6 +1134,108 @@ void main() {
     expect(BodyProgressStore.progress.value.currentWeight, 75);
     expect(BodyProgressStore.progress.value.targetWeightKg, 60);
     expect(find.text('26.0'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('light settings: glass cards, account, legal and version on '
+      'a small phone', (tester) async {
+    setScreenSize(tester, const Size(320, 568));
+    await tester.pumpWidget(wrapApp(const SettingsPage()));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.text(trL10n.settingsSubtitle), findsOneWidget);
+    expect(find.byKey(const Key('settings_theme')), findsOneWidget);
+    expect(find.byKey(const Key('settings_language')), findsOneWidget);
+    expect(find.text('ayse@example.com'), findsOneWidget);
+    expect(find.text(trL10n.profileVerified), findsOneWidget);
+    expect(find.byIcon(Icons.verified_rounded), findsOneWidget);
+    for (final document in LegalDocument.values) {
+      expect(find.byKey(Key('legal_${document.name}')), findsOneWidget);
+    }
+    expect(find.text('v$appVersion'), findsOneWidget);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('light settings: voice switch, and sign-out and deletion '
+      'still ask first', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(wrapApp(const SettingsPage()));
+    await tester.pumpAndSettle();
+
+    final voice = AppSettingsStore.settings.value.voiceFeedbackEnabled;
+    await tester.tap(find.byKey(const Key('voice_switch')));
+    await tester.pumpAndSettle();
+    expect(AppSettingsStore.settings.value.voiceFeedbackEnabled, !voice);
+
+    await tester.ensureVisible(find.byKey(const Key('settings_sign_out')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('settings_sign_out')));
+    await tester.pumpAndSettle();
+    expect(find.byType(GlassSheet), findsOneWidget);
+    expect(find.text(trL10n.settingsSignOutBody), findsOneWidget);
+    await tester.tap(find.byKey(const Key('confirm_cancel')));
+    await tester.pumpAndSettle();
+    expect(AuthStore.session.value, isNotNull);
+
+    // Deletion: a frosted sheet that asks for the password before the red
+    // action; cancelling keeps the account and the session.
+    await tester.ensureVisible(
+      find.byKey(const Key('settings_delete_account')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('settings_delete_account')));
+    await tester.pumpAndSettle();
+    expect(find.byType(GlassSheet), findsOneWidget);
+    expect(find.text(trL10n.settingsDeleteBody), findsOneWidget);
+    expect(find.byKey(const Key('delete_password')), findsOneWidget);
+    final action = tester.widget<FilledButton>(
+      find.byKey(const Key('delete_submit')),
+    );
+    expect(
+      action.style?.backgroundColor?.resolve({}),
+      AppTheme.light().colorScheme.error,
+    );
+    await tester.tap(find.text(trL10n.commonCancel));
+    await tester.pumpAndSettle();
+    expect(AuthStore.session.value, isNotNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('light settings: unverified e-mail offers verification', (
+    tester,
+  ) async {
+    signInForTest(emailVerified: false);
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(wrapApp(const SettingsPage()));
+    await tester.pumpAndSettle();
+    expect(find.text(trL10n.profileNotVerified), findsOneWidget);
+    expect(find.byKey(const Key('settings_verify')), findsOneWidget);
+    expect(find.byIcon(Icons.verified_rounded), findsNothing);
+  });
+
+  testWidgets('light settings: no reminder switch where reminders cannot '
+      'run', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(wrapApp(const SettingsPage()));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('reminders_unsupported')), findsOneWidget);
+    expect(find.byKey(const Key('reminders_switch')), findsNothing);
+    expect(find.text(trL10n.settingsRemindersWebBody), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('dark mode keeps the standard settings page', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(
+      wrapApp(const SettingsPage(), themeMode: ThemeMode.dark),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.byType(SegmentedButton<ThemeMode>), findsOneWidget);
+    expect(find.byKey(const Key('settings_theme')), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

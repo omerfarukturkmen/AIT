@@ -2900,6 +2900,66 @@ abstract class AppLocalizations {
   /// **'Profil fotoğrafını değiştir'**
   String get profilePhotoEdit;
 
+  /// No description provided for @profileSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap bilgilerin, istatistiklerin ve başarıların burada.'**
+  String get profileSubtitle;
+
+  /// No description provided for @profileAccountSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap ayarları'**
+  String get profileAccountSettings;
+
+  /// No description provided for @historySubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm analizlerini incele, gelişimini takip et.'**
+  String get historySubtitle;
+
+  /// No description provided for @historyStatTotal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam analiz'**
+  String get historyStatTotal;
+
+  /// No description provided for @historyStatBest.
+  ///
+  /// In tr, this message translates to:
+  /// **'En iyi puan'**
+  String get historyStatBest;
+
+  /// No description provided for @historyStatAverage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ortalama puan'**
+  String get historyStatAverage;
+
+  /// No description provided for @settingsSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama tercihlerini ve hesap ayarlarını yönet.'**
+  String get settingsSubtitle;
+
+  /// No description provided for @settingsAppearanceBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama temasını seç.'**
+  String get settingsAppearanceBody;
+
+  /// No description provided for @settingsLanguageBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama dilini seç.'**
+  String get settingsLanguageBody;
+
+  /// No description provided for @setsFilmingTipTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çekim önerisi'**
+  String get setsFilmingTipTitle;
+
   /// No description provided for @achievementUnlocked.
   ///
   /// In tr, this message translates to:

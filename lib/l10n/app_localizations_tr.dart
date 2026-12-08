@@ -1655,6 +1655,38 @@ class AppLocalizationsTr extends AppLocalizations {
   String get profilePhotoEdit => 'Profil fotoğrafını değiştir';
 
   @override
+  String get profileSubtitle =>
+      'Hesap bilgilerin, istatistiklerin ve başarıların burada.';
+
+  @override
+  String get profileAccountSettings => 'Hesap ayarları';
+
+  @override
+  String get historySubtitle => 'Tüm analizlerini incele, gelişimini takip et.';
+
+  @override
+  String get historyStatTotal => 'Toplam analiz';
+
+  @override
+  String get historyStatBest => 'En iyi puan';
+
+  @override
+  String get historyStatAverage => 'Ortalama puan';
+
+  @override
+  String get settingsSubtitle =>
+      'Uygulama tercihlerini ve hesap ayarlarını yönet.';
+
+  @override
+  String get settingsAppearanceBody => 'Uygulama temasını seç.';
+
+  @override
+  String get settingsLanguageBody => 'Uygulama dilini seç.';
+
+  @override
+  String get setsFilmingTipTitle => 'Çekim önerisi';
+
+  @override
   String get achievementUnlocked => 'kazanıldı';
 
   @override

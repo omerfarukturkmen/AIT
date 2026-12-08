@@ -40,7 +40,7 @@ class _LightHome extends StatelessWidget {
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(
-                        maxWidth: _LightTone.maxWidth,
+                        maxWidth: GlassTone.maxWidth,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -74,233 +74,15 @@ class _LightHome extends StatelessWidget {
         );
 
         return Scaffold(
-          backgroundColor: _LightTone.ground,
-          // Brushed-metal backdrop: a satin silver texture under an
-          // antracite top, a soft light from the upper right, diagonal
-          // reflections and a slight darkening at the edges for depth.
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(
-                  'assets/home/metal_bg.jpg',
-                  fit: BoxFit.cover,
-                  filterQuality: FilterQuality.medium,
-                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                ),
-              ),
-              const Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color(0xF21C1F24),
-                        Color(0xD92A2E35),
-                        Color(0x80434750),
-                        Color(0x14FFFFFF),
-                        Color(0x00FFFFFF),
-                        Color(0x261A1D22),
-                      ],
-                      stops: [0, 0.1, 0.2, 0.32, 0.7, 1],
-                    ),
-                  ),
-                ),
-              ),
-              const Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: Alignment(0.75, -0.3),
-                      radius: 0.95,
-                      colors: [Color(0x40FFFFFF), Color(0x00FFFFFF)],
-                    ),
-                  ),
-                ),
-              ),
-              const Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color(0x00FFFFFF),
-                        Color(0x1AFFFFFF),
-                        Color(0x00FFFFFF),
-                        Color(0x14000000),
-                        Color(0x00FFFFFF),
-                        Color(0x14FFFFFF),
-                        Color(0x00FFFFFF),
-                      ],
-                      stops: [0.3, 0.4, 0.48, 0.56, 0.64, 0.74, 0.84],
-                    ),
-                  ),
-                ),
-              ),
-              const Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      radius: 1.25,
-                      colors: [Color(0x00000000), Color(0x33101215)],
-                      stops: [0.6, 1],
-                    ),
-                  ),
-                ),
-              ),
-              RefreshIndicator(
-                onRefresh: AnalysisHistoryStore.refresh,
-                child: list,
-              ),
-            ],
+          backgroundColor: GlassTone.ground,
+          body: MetalBackdrop(
+            child: RefreshIndicator(
+              onRefresh: AnalysisHistoryStore.refresh,
+              child: list,
+            ),
           ),
         );
       },
-    );
-  }
-}
-
-abstract final class _LightTone {
-  static const Color ground = Color(0xFFB4B8C0);
-  static const Color ink = AppTheme.ink;
-  static const Color muted = Color(0xFF6B6B70);
-  static const Color limeWash = Color(0xFFEDF8B8);
-  static const double radius = 22;
-
-  /// Frosted glass for tiles and buttons: brighter at the top like light
-  /// on a curved surface, letting the metal show through below.
-  static const LinearGradient softFill = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xD9FFFFFF), Color(0x8CF2F4F7), Color(0x73E4E7EC)],
-    stops: [0, 0.55, 1],
-  );
-
-  /// Black with a metallic sheen for the main action.
-  static const LinearGradient blackMetal = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xFF44464B), Color(0xFF1A1B1D), Color(0xFF0A0A0B)],
-    stops: [0, 0.5, 1],
-  );
-
-  /// Thin translucent white edge of the glass.
-  static const Color glassEdge = Color(0xA6FFFFFF);
-
-  /// The design is a phone screen; wider windows keep that width, centred.
-  static const double maxWidth = 480;
-}
-
-/// Frosted white panel with a white hairline and a soft, wide shadow.
-class _Frost extends StatelessWidget {
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-  final VoidCallback? onTap;
-  final double radius;
-
-  const _Frost({
-    super.key,
-    required this.child,
-    this.padding = const EdgeInsets.all(Gap.lg),
-    this.onTap,
-    this.radius = _LightTone.radius,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final r = BorderRadius.circular(radius);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: r,
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x26000000),
-            blurRadius: 28,
-            offset: Offset(0, 14),
-            spreadRadius: -10,
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: r,
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: r,
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xB8FFFFFF),
-                  Color(0x80F3F5F8),
-                  Color(0x5CE2E5EA),
-                ],
-                stops: [0, 0.5, 1],
-              ),
-              border: Border.all(color: _LightTone.glassEdge),
-            ),
-            child: Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                onTap: onTap,
-                child: Padding(padding: padding, child: child),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Small grey capitals above a group, with an optional olive link.
-class _LightLabel extends StatelessWidget {
-  final String title;
-  final String? action;
-  final VoidCallback? onAction;
-
-  const _LightLabel(this.title, {this.action, this.onAction});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: Gap.xl, bottom: Gap.sm),
-      child: Row(
-        children: [
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                displayUpper(title, Localizations.localeOf(context)),
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  letterSpacing: 1.2,
-                  fontWeight: FontWeight.w700,
-                  color: _LightTone.muted,
-                ),
-              ),
-            ),
-          ),
-          if (action != null)
-            InkWell(
-              onTap: onAction,
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: Text(
-                  '$action ›',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.limeDeep,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
     );
   }
 }
@@ -435,7 +217,7 @@ class _LightNewAnalysis extends StatelessWidget {
         .toList();
     return ValueListenableBuilder<ExerciseId>(
       valueListenable: SelectedExerciseStore.selectedExercise,
-      builder: (context, selected, _) => _Frost(
+      builder: (context, selected, _) => FrostPanel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -444,7 +226,7 @@ class _LightNewAnalysis extends StatelessWidget {
               style: context.text.titleLarge?.copyWith(
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
-                color: _LightTone.ink,
+                color: GlassTone.ink,
               ),
             ),
             const SizedBox(height: 4),
@@ -453,7 +235,7 @@ class _LightNewAnalysis extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 12.5,
                 height: 1.4,
-                color: _LightTone.muted,
+                color: GlassTone.muted,
               ),
             ),
             const SizedBox(height: Gap.lg),
@@ -486,7 +268,7 @@ class _LightNewAnalysis extends StatelessWidget {
                 shape: StadiumBorder(
                   side: BorderSide(color: Color(0x33FFFFFF)),
                 ),
-                gradient: _LightTone.blackMetal,
+                gradient: GlassTone.blackMetal,
                 shadows: [
                   BoxShadow(
                     color: Color(0x40000000),
@@ -526,7 +308,7 @@ class _LightNewAnalysis extends StatelessWidget {
             DecoratedBox(
               decoration: const ShapeDecoration(
                 shape: StadiumBorder(),
-                gradient: _LightTone.softFill,
+                gradient: GlassTone.softFill,
                 shadows: [
                   BoxShadow(
                     color: Color(0x1A000000),
@@ -541,9 +323,9 @@ class _LightNewAnalysis extends StatelessWidget {
                 child: OutlinedButton.icon(
                   key: const Key('home_upload'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: _LightTone.ink,
+                    foregroundColor: GlassTone.ink,
                     backgroundColor: Colors.transparent,
-                    side: const BorderSide(color: _LightTone.glassEdge),
+                    side: const BorderSide(color: GlassTone.glassEdge),
                     shape: const StadiumBorder(),
                   ),
                   onPressed: () => StartAnalysis.fromGallery(context, selected),
@@ -586,19 +368,10 @@ class _LightExerciseTile extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: r,
           gradient: selected
-              ? const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0xFF34363A),
-                    Color(0xFF151618),
-                    Color(0xFF0C0C0D),
-                  ],
-                  stops: [0, 0.55, 1],
-                )
-              : _LightTone.softFill,
+              ? GlassTone.selectedFill
+              : GlassTone.softFill,
           border: Border.all(
-            color: selected ? AppTheme.lime : _LightTone.glassEdge,
+            color: selected ? AppTheme.lime : GlassTone.glassEdge,
             width: selected ? 1.6 : 1,
           ),
           boxShadow: selected
@@ -638,7 +411,7 @@ class _LightExerciseTile extends StatelessWidget {
                     Icon(
                       icon,
                       size: 20,
-                      color: selected ? AppTheme.lime : _LightTone.ink,
+                      color: selected ? AppTheme.lime : GlassTone.ink,
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -649,7 +422,7 @@ class _LightExerciseTile extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: selected ? Colors.white : _LightTone.ink,
+                        color: selected ? Colors.white : GlassTone.ink,
                       ),
                     ),
                   ],
@@ -679,7 +452,7 @@ class _LightStreakBanner extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.only(top: Gap.md),
           child: Material(
-            color: _LightTone.limeWash,
+            color: GlassTone.limeWash,
             shape: RoundedRectangleBorder(
               borderRadius: r,
               side: BorderSide(color: AppTheme.lime.withValues(alpha: 0.6)),
@@ -697,7 +470,7 @@ class _LightStreakBanner extends StatelessWidget {
                     const Icon(
                       Icons.local_fire_department_rounded,
                       size: 18,
-                      color: _LightTone.ink,
+                      color: GlassTone.ink,
                     ),
                     const SizedBox(width: Gap.sm),
                     Expanded(
@@ -708,14 +481,14 @@ class _LightStreakBanner extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
-                          color: _LightTone.ink,
+                          color: GlassTone.ink,
                         ),
                       ),
                     ),
                     const Icon(
                       Icons.chevron_right_rounded,
                       size: 20,
-                      color: _LightTone.ink,
+                      color: GlassTone.ink,
                     ),
                   ],
                 ),
@@ -759,14 +532,14 @@ class _LightQuickLinks extends StatelessWidget {
         for (final (i, (key, icon, label, onTap)) in links.indexed) ...[
           if (i > 0) const SizedBox(width: Gap.sm + 2),
           Expanded(
-            child: _Frost(
+            child: FrostPanel(
               key: key,
               onTap: onTap,
               radius: 18,
               padding: const EdgeInsets.symmetric(vertical: Gap.md + 2),
               child: Column(
                 children: [
-                  Icon(icon, size: 22, color: _LightTone.ink),
+                  Icon(icon, size: 22, color: GlassTone.ink),
                   const SizedBox(height: 6),
                   Text(
                     label,
@@ -775,7 +548,7 @@ class _LightQuickLinks extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
-                      color: _LightTone.ink,
+                      color: GlassTone.ink,
                     ),
                   ),
                 ],
@@ -819,8 +592,8 @@ class _LightSummary extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _LightLabel(l10n.homeSummary),
-            _Frost(
+            GlassSectionLabel(l10n.homeSummary),
+            FrostPanel(
               padding: const EdgeInsets.symmetric(vertical: Gap.md + 2),
               child: IntrinsicHeight(
                 child: Row(
@@ -835,14 +608,14 @@ class _LightSummary extends StatelessWidget {
                       Expanded(
                         child: Column(
                           children: [
-                            Icon(icon, size: 18, color: _LightTone.ink),
+                            Icon(icon, size: 18, color: GlassTone.ink),
                             const SizedBox(height: 4),
                             Text(
                               value,
                               style: context.text.displaySmall?.copyWith(
                                 fontSize: 26,
                                 height: 1.1,
-                                color: _LightTone.ink,
+                                color: GlassTone.ink,
                               ),
                             ),
                             Text(
@@ -851,7 +624,7 @@ class _LightSummary extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 11.5,
-                                color: _LightTone.muted,
+                                color: GlassTone.muted,
                               ),
                             ),
                           ],
@@ -882,7 +655,7 @@ class _LightLatest extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _LightLabel(l10n.homeLatest),
+              GlassSectionLabel(l10n.homeLatest),
               EmptyState(
                 icon: Icons.insights_rounded,
                 title: l10n.homeEmptyTitle,
@@ -901,12 +674,12 @@ class _LightLatest extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _LightLabel(
+            GlassSectionLabel(
               l10n.homeLatest,
               action: l10n.commonSeeAll,
               onAction: () => AppMenu.open(context, MenuPage.history),
             ),
-            _Frost(
+            FrostPanel(
               padding: const EdgeInsets.all(Gap.md),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => ResultPage(result: result)),
@@ -917,7 +690,7 @@ class _LightLatest extends StatelessWidget {
                     width: 38,
                     height: 38,
                     decoration: BoxDecoration(
-                      color: _LightTone.limeWash,
+                      color: GlassTone.limeWash,
                       borderRadius: BorderRadius.circular(11),
                       border: Border.all(
                         color: AppTheme.lime.withValues(alpha: 0.7),
@@ -926,7 +699,7 @@ class _LightLatest extends StatelessWidget {
                     child: Icon(
                       result.exercise.icon,
                       size: 20,
-                      color: _LightTone.ink,
+                      color: GlassTone.ink,
                     ),
                   ),
                   const SizedBox(width: Gap.md),
@@ -939,7 +712,7 @@ class _LightLatest extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w700,
-                            color: _LightTone.ink,
+                            color: GlassTone.ink,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -949,7 +722,7 @@ class _LightLatest extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 11.5,
-                            color: _LightTone.muted,
+                            color: GlassTone.muted,
                           ),
                         ),
                       ],
@@ -961,7 +734,7 @@ class _LightLatest extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: _LightTone.limeWash,
+                      color: GlassTone.limeWash,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -1002,12 +775,12 @@ class _LightToday extends StatelessWidget {
     );
     final isRest = workout == null;
     final done = !isRest && WorkoutProgramStore.isCompleted(workout.number);
-    final r = BorderRadius.circular(_LightTone.radius);
+    final r = BorderRadius.circular(GlassTone.radius);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _LightLabel(l10n.homeToday),
+        GlassSectionLabel(l10n.homeToday),
         DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: r,
@@ -1139,7 +912,7 @@ class _LightLibrary extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _LightLabel(l10n.homeLibrary),
+        GlassSectionLabel(l10n.homeLibrary),
         SizedBox(
           height: 96,
           child: ListView.separated(
@@ -1151,7 +924,7 @@ class _LightLibrary extends StatelessWidget {
               final e = ExerciseId.values[i];
               return SizedBox(
                 width: 112,
-                child: _Frost(
+                child: FrostPanel(
                   radius: 18,
                   padding: const EdgeInsets.all(Gap.md),
                   onTap: () => Navigator.of(context).push(
@@ -1166,10 +939,10 @@ class _LightLibrary extends StatelessWidget {
                         width: 26,
                         height: 26,
                         decoration: BoxDecoration(
-                          color: _LightTone.limeWash,
+                          color: GlassTone.limeWash,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Icon(e.icon, size: 16, color: _LightTone.ink),
+                        child: Icon(e.icon, size: 16, color: GlassTone.ink),
                       ),
                       const Spacer(),
                       Text(
@@ -1179,7 +952,7 @@ class _LightLibrary extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: _LightTone.ink,
+                          color: GlassTone.ink,
                         ),
                       ),
                       Text(
@@ -1193,7 +966,7 @@ class _LightLibrary extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                           color: e.analysisSupported
                               ? AppTheme.limeDeep
-                              : _LightTone.muted,
+                              : GlassTone.muted,
                         ),
                       ),
                     ],
@@ -1215,7 +988,7 @@ class _LightVerifyBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return _Frost(
+    return FrostPanel(
       padding: const EdgeInsets.fromLTRB(Gap.lg, Gap.sm, Gap.sm, Gap.sm),
       child: Row(
         children: [
@@ -1231,13 +1004,13 @@ class _LightVerifyBanner extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 12.5,
                 height: 1.4,
-                color: _LightTone.muted,
+                color: GlassTone.muted,
               ),
             ),
           ),
           TextButton(
             onPressed: () => VerifyEmailSheet.show(context),
-            style: TextButton.styleFrom(foregroundColor: _LightTone.ink),
+            style: TextButton.styleFrom(foregroundColor: GlassTone.ink),
             child: Text(l10n.verifyAction),
           ),
         ],

@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +20,7 @@ import '../../models/analysis_result_model.dart';
 import '../../models/auth_session_model.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/common.dart';
+import '../../widgets/glass.dart';
 import '../../widgets/glow_card.dart';
 import '../../widgets/page_scaffold.dart';
 import '../analysis/start_analysis.dart';
