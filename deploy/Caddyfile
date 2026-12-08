@@ -14,6 +14,10 @@
 {$WEB_DOMAIN} {
 	encode gzip
 	root * /srv/web
+	# Files that name the current version are rechecked on every visit, so a
+	# new release reaches browsers at once instead of an old cached copy.
+	@entry path / /index.html /flutter_bootstrap.js /flutter_service_worker.js /main.dart.js /manifest.json /version.json
+	header @entry Cache-Control "no-cache"
 	try_files {path} /index.html
 	file_server
 }
