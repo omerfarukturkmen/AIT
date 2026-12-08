@@ -177,7 +177,7 @@ void main() {
 
     setScreenSize(tester, _sizes['phone']!);
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byKey(const Key('phone_nav')), findsOneWidget);
   });
 
   testWidgets('home shortcuts open history and progress', (tester) async {

@@ -1003,5 +1003,133 @@
   "bodyFatFitness": "Fit",
   "bodyFatAverage": "Ortalama",
   "bodyFatHigh": "Yüksek",
-  "detailsSaved": "Bilgilerin kaydedildi."
+  "detailsSaved": "Bilgilerin kaydedildi.",
+  "brandTagline": "AI Training Intelligence",
+  "homeDayStreak": "{count, plural, =1{1 günlük seri} other{{count} günlük seri}}",
+  "@homeDayStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWeeklyGoal": "Haftalık hedef: %{percent}",
+  "@homeWeeklyGoal": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNewAnalysisShort": "Hareketini kaydet, anında form analizi al.",
+  "homeMoreExercises": "Diğer",
+  "homePerformanceScore": "Performans skoru",
+  "homeMetricValidReps": "Geçerli tekrar",
+  "homeMetricCleanForm": "Temiz form",
+  "homeTrend": "Performans trendi",
+  "homeCoachTitle": "AI Koç yorumu",
+  "homeCoachEmpty": "İlk analizini yap; AI koçun formunu burada yorumlasın.",
+  "homeCoachFirst": "İlk {exercise} analizin hazır. Birkaç analiz daha yap, gelişimini burada yorumlayalım.",
+  "@homeCoachFirst": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCoachUp": "{exercise} skorun önceki ortalamana göre {diff} puan yükseldi.",
+  "@homeCoachUp": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "diff": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCoachDown": "{exercise} skorun önceki ortalamana göre {diff} puan düştü.",
+  "@homeCoachDown": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "diff": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCoachSame": "{exercise} skorun önceki ortalamanla aynı seviyede.",
+  "@homeCoachSame": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCoachFocus": "Odak: {fix}",
+  "@homeCoachFocus": {
+    "placeholders": {
+      "fix": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCoachClean": "Son setinde form hatası yok, böyle devam!",
+  "homeProgramAll": "Tüm programa git",
+  "homeExerciseCount": "{count, plural, =1{1 egzersiz} other{{count} egzersiz}}",
+  "@homeExerciseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWeekActivity": "Bu haftaki aktiviten",
+  "homeWeekActivityCount": "{count, plural, =1{1 analiz} other{{count} analiz}} · {done}/{total} antrenman",
+  "@homeWeekActivityCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeLatestTitle": "Son analiz: {exercise}",
+  "@homeLatestTitle": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      }
+    }
+  },
+  "navAnalyses": "Analizler",
+  "homeTagline": "Bugün formunu bir adım daha ileri taşıyalım.",
+  "homePerformanceInfo": "Analizlerinin ortalama puanı",
+  "homeMetricTechnique": "Teknik",
+  "homeMetricStrength": "Kuvvet",
+  "homeMetricEndurance": "Dayanıklılık",
+  "homeWeekShort": "H{number}",
+  "@homeWeekShort": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "homeMinutes": "~{count} dk",
+  "@homeMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeLevelBeginner": "Başlangıç",
+  "homeAchievementsTitle": "Başarımlar"
 }

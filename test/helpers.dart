@@ -29,6 +29,12 @@ Widget wrapApp(
       GlobalWidgetsLocalizations.delegate,
       GlobalCupertinoLocalizations.delegate,
     ],
+    // Looping effects (the breathing record button) stop, as they do when
+    // the system asks for reduced motion, so pumpAndSettle can settle.
+    builder: (context, app) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(disableAnimations: true),
+      child: app!,
+    ),
     home: child,
   );
 }

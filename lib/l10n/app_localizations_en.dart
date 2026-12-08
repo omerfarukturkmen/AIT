@@ -1928,4 +1928,144 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailsSaved => 'Your details were saved.';
+
+  @override
+  String get brandTagline => 'AI Training Intelligence';
+
+  @override
+  String homeDayStreak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-day streak',
+      one: '1-day streak',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeWeeklyGoal(int percent) {
+    return 'Weekly goal: $percent%';
+  }
+
+  @override
+  String get homeNewAnalysisShort =>
+      'Record your movement and get instant form analysis.';
+
+  @override
+  String get homeMoreExercises => 'More';
+
+  @override
+  String get homePerformanceScore => 'Performance score';
+
+  @override
+  String get homeMetricValidReps => 'Valid reps';
+
+  @override
+  String get homeMetricCleanForm => 'Clean form';
+
+  @override
+  String get homeTrend => 'Performance trend';
+
+  @override
+  String get homeCoachTitle => 'AI coach note';
+
+  @override
+  String get homeCoachEmpty =>
+      'Do your first analysis and your AI coach will comment on your form here.';
+
+  @override
+  String homeCoachFirst(String exercise) {
+    return 'Your first $exercise analysis is ready. Do a few more and we will track your progress here.';
+  }
+
+  @override
+  String homeCoachUp(String exercise, int diff) {
+    return 'Your $exercise score is $diff points above your previous average.';
+  }
+
+  @override
+  String homeCoachDown(String exercise, int diff) {
+    return 'Your $exercise score is $diff points below your previous average.';
+  }
+
+  @override
+  String homeCoachSame(String exercise) {
+    return 'Your $exercise score matches your previous average.';
+  }
+
+  @override
+  String homeCoachFocus(String fix) {
+    return 'Focus: $fix';
+  }
+
+  @override
+  String get homeCoachClean => 'No form issues in your last set, keep it up!';
+
+  @override
+  String get homeProgramAll => 'Open program';
+
+  @override
+  String homeExerciseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count exercises',
+      one: '1 exercise',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeWeekActivity => 'This week\'s activity';
+
+  @override
+  String homeWeekActivityCount(int count, int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count analyses',
+      one: '1 analysis',
+    );
+    return '$_temp0 · $done/$total workouts';
+  }
+
+  @override
+  String homeLatestTitle(String exercise) {
+    return 'Latest analysis: $exercise';
+  }
+
+  @override
+  String get navAnalyses => 'Analyses';
+
+  @override
+  String get homeTagline => 'Let\'s take your form one step further today.';
+
+  @override
+  String get homePerformanceInfo => 'Average score of your analyses';
+
+  @override
+  String get homeMetricTechnique => 'Technique';
+
+  @override
+  String get homeMetricStrength => 'Strength';
+
+  @override
+  String get homeMetricEndurance => 'Endurance';
+
+  @override
+  String homeWeekShort(int number) {
+    return 'W$number';
+  }
+
+  @override
+  String homeMinutes(int count) {
+    return '~$count min';
+  }
+
+  @override
+  String get homeLevelBeginner => 'Beginner';
+
+  @override
+  String get homeAchievementsTitle => 'Achievements';
 }

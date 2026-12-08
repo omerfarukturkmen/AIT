@@ -3367,6 +3367,198 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bilgilerin kaydedildi.'**
   String get detailsSaved;
+
+  /// No description provided for @brandTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI Training Intelligence'**
+  String get brandTagline;
+
+  /// No description provided for @homeDayStreak.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{1 günlük seri} other{{count} günlük seri}}'**
+  String homeDayStreak(int count);
+
+  /// No description provided for @homeWeeklyGoal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık hedef: %{percent}'**
+  String homeWeeklyGoal(int percent);
+
+  /// No description provided for @homeNewAnalysisShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hareketini kaydet, anında form analizi al.'**
+  String get homeNewAnalysisShort;
+
+  /// No description provided for @homeMoreExercises.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer'**
+  String get homeMoreExercises;
+
+  /// No description provided for @homePerformanceScore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Performans skoru'**
+  String get homePerformanceScore;
+
+  /// No description provided for @homeMetricValidReps.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli tekrar'**
+  String get homeMetricValidReps;
+
+  /// No description provided for @homeMetricCleanForm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Temiz form'**
+  String get homeMetricCleanForm;
+
+  /// No description provided for @homeTrend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Performans trendi'**
+  String get homeTrend;
+
+  /// No description provided for @homeCoachTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI Koç yorumu'**
+  String get homeCoachTitle;
+
+  /// No description provided for @homeCoachEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk analizini yap; AI koçun formunu burada yorumlasın.'**
+  String get homeCoachEmpty;
+
+  /// No description provided for @homeCoachFirst.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk {exercise} analizin hazır. Birkaç analiz daha yap, gelişimini burada yorumlayalım.'**
+  String homeCoachFirst(String exercise);
+
+  /// No description provided for @homeCoachUp.
+  ///
+  /// In tr, this message translates to:
+  /// **'{exercise} skorun önceki ortalamana göre {diff} puan yükseldi.'**
+  String homeCoachUp(String exercise, int diff);
+
+  /// No description provided for @homeCoachDown.
+  ///
+  /// In tr, this message translates to:
+  /// **'{exercise} skorun önceki ortalamana göre {diff} puan düştü.'**
+  String homeCoachDown(String exercise, int diff);
+
+  /// No description provided for @homeCoachSame.
+  ///
+  /// In tr, this message translates to:
+  /// **'{exercise} skorun önceki ortalamanla aynı seviyede.'**
+  String homeCoachSame(String exercise);
+
+  /// No description provided for @homeCoachFocus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odak: {fix}'**
+  String homeCoachFocus(String fix);
+
+  /// No description provided for @homeCoachClean.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son setinde form hatası yok, böyle devam!'**
+  String get homeCoachClean;
+
+  /// No description provided for @homeProgramAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm programa git'**
+  String get homeProgramAll;
+
+  /// No description provided for @homeExerciseCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{1 egzersiz} other{{count} egzersiz}}'**
+  String homeExerciseCount(int count);
+
+  /// No description provided for @homeWeekActivity.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu haftaki aktiviten'**
+  String get homeWeekActivity;
+
+  /// No description provided for @homeWeekActivityCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{1 analiz} other{{count} analiz}} · {done}/{total} antrenman'**
+  String homeWeekActivityCount(int count, int done, int total);
+
+  /// No description provided for @homeLatestTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son analiz: {exercise}'**
+  String homeLatestTitle(String exercise);
+
+  /// No description provided for @navAnalyses.
+  ///
+  /// In tr, this message translates to:
+  /// **'Analizler'**
+  String get navAnalyses;
+
+  /// No description provided for @homeTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün formunu bir adım daha ileri taşıyalım.'**
+  String get homeTagline;
+
+  /// No description provided for @homePerformanceInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Analizlerinin ortalama puanı'**
+  String get homePerformanceInfo;
+
+  /// No description provided for @homeMetricTechnique.
+  ///
+  /// In tr, this message translates to:
+  /// **'Teknik'**
+  String get homeMetricTechnique;
+
+  /// No description provided for @homeMetricStrength.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kuvvet'**
+  String get homeMetricStrength;
+
+  /// No description provided for @homeMetricEndurance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dayanıklılık'**
+  String get homeMetricEndurance;
+
+  /// No description provided for @homeWeekShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'H{number}'**
+  String homeWeekShort(int number);
+
+  /// No description provided for @homeMinutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'~{count} dk'**
+  String homeMinutes(int count);
+
+  /// No description provided for @homeLevelBeginner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç'**
+  String get homeLevelBeginner;
+
+  /// No description provided for @homeAchievementsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başarımlar'**
+  String get homeAchievementsTitle;
 }
 
 class _AppLocalizationsDelegate

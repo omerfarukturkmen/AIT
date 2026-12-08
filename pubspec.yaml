@@ -45,6 +45,8 @@ flutter:
   generate: true
   assets:
     - assets/brand/ait_icon.png
+    # Home screen pictures, cut from the design mock-up.
+    - assets/home/
   # Anton (SIL OFL 1.1, assets/fonts/OFL.txt): the AIT COACH wordmark,
   # headings and big numbers.
   fonts:
