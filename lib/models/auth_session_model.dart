@@ -4,11 +4,16 @@ class AuthUser {
   final String fullName;
   final bool emailVerified;
 
+  /// False for Google/Apple accounts that never set a password: they confirm
+  /// account deletion with an e-mailed code instead.
+  final bool hasPassword;
+
   const AuthUser({
     required this.id,
     required this.email,
     required this.fullName,
     this.emailVerified = false,
+    this.hasPassword = true,
   });
 
   String get firstName => fullName.trim().split(RegExp(r'\s+')).first;
@@ -28,6 +33,7 @@ class AuthUser {
     email: email,
     fullName: fullName,
     emailVerified: emailVerified ?? this.emailVerified,
+    hasPassword: hasPassword,
   );
 
   factory AuthUser.fromJson(Map<String, dynamic> json) {
@@ -36,6 +42,7 @@ class AuthUser {
       email: json['email'] as String? ?? '',
       fullName: json['full_name'] as String? ?? '',
       emailVerified: json['email_verified'] as bool? ?? false,
+      hasPassword: json['has_password'] as bool? ?? true,
     );
   }
 
@@ -44,6 +51,7 @@ class AuthUser {
     'email': email,
     'full_name': fullName,
     'email_verified': emailVerified,
+    'has_password': hasPassword,
   };
 }
 

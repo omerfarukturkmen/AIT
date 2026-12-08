@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
-import '../../core/app_exception.dart';
-import '../../core/services/auth_service.dart';
 import '../../core/services/workout_reminders.dart';
 import '../../core/state/app_settings_store.dart';
 import '../../core/state/auth_store.dart';
 import '../../core/state/navigation_store.dart';
-import '../../core/state/user_data.dart';
 import '../../core/state/workout_program_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/auth_session_model.dart';
@@ -17,6 +14,7 @@ import '../auth/auth_page.dart';
 import '../auth/password_reset_page.dart';
 import '../auth/verify_email_sheet.dart';
 import '../legal/legal_page.dart';
+import 'delete_account_sheet.dart';
 
 const String appVersion = '1.0.0';
 
@@ -210,28 +208,12 @@ class _AccountSection extends StatelessWidget {
     if (context.mounted) _toSignIn(context);
   }
 
+  /// The sheet asks for the password or an e-mailed code and deletes.
   Future<void> _deleteAccount(BuildContext context) async {
     final l10n = context.l10n;
-    final session = AuthStore.session.value;
-    if (session == null) return;
-    final ok = await _confirm(
-      context,
-      title: l10n.settingsDeleteTitle,
-      body: l10n.settingsDeleteBody,
-      action: l10n.settingsDeleteAction,
-      destructive: true,
-    );
-    if (!ok || !context.mounted) return;
-
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await AuthService.deleteAccount(session.accessToken);
-      await UserData.deleteForCurrentUser();
-      await AuthStore.signOut();
-      if (context.mounted) _toSignIn(context, l10n.settingsDeleted);
-    } on AppException catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(error.message(l10n))));
-    }
+    if (AuthStore.session.value == null) return;
+    final deleted = await DeleteAccountSheet.show(context);
+    if (deleted && context.mounted) _toSignIn(context, l10n.settingsDeleted);
   }
 
   @override

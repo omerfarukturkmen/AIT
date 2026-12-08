@@ -147,9 +147,26 @@ class AuthService {
     }
   }
 
+  /// E-mails the code that confirms account deletion.
+  static Future<void> requestAccountDeletionCode(String accessToken) =>
+      _request('POST', '/auth/account-deletion/request', token: accessToken);
+
   /// Permanently deletes the account with all videos and analyses (KVKK).
-  static Future<void> deleteAccount(String accessToken) =>
-      _request('DELETE', '/auth/me', token: accessToken);
+  /// The server also needs proof that the owner asks: the [password] or the
+  /// e-mailed [code].
+  static Future<void> deleteAccount(
+    String accessToken, {
+    String? password,
+    String? code,
+  }) => _request(
+    'DELETE',
+    '/auth/me',
+    token: accessToken,
+    body: {'password': ?password, 'code': ?code?.trim()},
+    badRequestKind: code != null
+        ? ErrorKind.invalidCode
+        : ErrorKind.invalidCredentials,
+  );
 
   static Future<Map<String, dynamic>> _request(
     String method,

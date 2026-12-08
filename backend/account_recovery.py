@@ -1,4 +1,5 @@
-"""Password reset and e-mail verification with short e-mailed codes.
+"""Password reset, e-mail verification and account deletion with short
+e-mailed codes.
 
 Codes are 6 digits, stored only as an HMAC, valid for 15 minutes and
 invalidated after 5 wrong attempts. Codes (not links) work the same on
@@ -27,6 +28,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 PASSWORD_RESET = "password_reset"
 EMAIL_VERIFICATION = "email_verification"
+ACCOUNT_DELETION = "account_deletion"
 CODE_TTL = timedelta(minutes=15)
 MAX_CODE_ATTEMPTS = 5
 # A new code does not cancel the one before it: an e-mail that arrives late
@@ -38,6 +40,7 @@ _reset_request_email_limiter = RateLimiter("reset-request-email", 3, 3600)
 _reset_confirm_limiter = RateLimiter("reset-confirm", 10, 900)
 _verify_request_limiter = RateLimiter("verify-request", 3, 3600)
 _verify_confirm_limiter = RateLimiter("verify-confirm", 10, 900)
+_deletion_request_limiter = RateLimiter("deletion-request", 3, 3600)
 
 GENERIC_RESET_REPLY = (
     "Bu e-posta adresiyle kayıtlı bir hesap varsa doğrulama kodu gönderildi."
@@ -135,6 +138,12 @@ def _code_email(code: str, purpose: str) -> tuple[str, str]:
         subject = "AIT şifre sıfırlama kodu / Password reset code"
         intro_tr = "Şifreni sıfırlamak için kodun"
         intro_en = "Your password reset code is"
+    elif purpose == ACCOUNT_DELETION:
+        subject = "AIT hesap silme kodu / Account deletion code"
+        intro_tr = (
+            "Hesabını ve tüm verilerini kalıcı olarak silmek için kodun"
+        )
+        intro_en = "Your code to permanently delete your account and all its data is"
     else:
         subject = "AIT e-posta doğrulama kodu / E-mail verification code"
         intro_tr = "E-posta adresini doğrulamak için kodun"
@@ -272,3 +281,19 @@ def confirm_email_verification(
     user.email_verified = True
     db.commit()
     return {"message": "E-posta adresin doğrulandı.", "email_verified": True}
+
+
+@router.post("/account-deletion/request", status_code=202)
+def request_account_deletion_code(
+    background: BackgroundTasks,
+    user: models.User = Depends(auth.get_current_user),
+    db: Session = Depends(auth.get_db),
+):
+    """E-mails the code that confirms "delete my account". Needed by Google
+    and Apple accounts, which have no password, and by anyone who forgot it."""
+    if not mailer.is_configured():
+        raise HTTPException(status_code=503, detail=MAIL_UNAVAILABLE)
+    _deletion_request_limiter.check(str(user.id))
+    user = db.get(models.User, user.id)
+    send_code(db, user, ACCOUNT_DELETION, background)
+    return {"message": "Hesap silme kodu e-posta adresine gönderildi."}

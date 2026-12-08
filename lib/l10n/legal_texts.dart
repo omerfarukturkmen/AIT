@@ -25,7 +25,7 @@ final Map<String, List<LegalSection>> privacyPolicy = {
     ),
     (
       'Hesabınla saklanan uygulama verileri',
-      'Kilo, boy, hedef kilo, vücut ölçüleri, antrenman programın ve yıldızların, favori egzersizlerin ve isteğe bağlı profil fotoğrafın, telefon değiştirdiğinde ya da web sürümünü kullandığında kaybolmaması için hesabınla birlikte sunucularımızda saklanır. Oturum anahtarın cihazında şifreli olarak tutulur.',
+      'Kilo, boy, hedef kilo, vücut ölçüleri, cinsiyet ve doğum yılın, antrenman programın ve yıldızların, favori egzersizlerin ve isteğe bağlı profil fotoğrafın, telefon değiştirdiğinde ya da web sürümünü kullandığında kaybolmaması için hesabınla birlikte sunucularımızda saklanır. Oturum anahtarın cihazında şifreli olarak tutulur.',
     ),
     (
       'Verileri ne için kullanıyoruz',
@@ -58,8 +58,8 @@ final Map<String, List<LegalSection>> privacyPolicy = {
           '• If you sign in with Google or Apple: the e-mail address, name and account ID verified by that provider.',
     ),
     (
-      'Data that stays on your device',
-      'Weight, height, target weight, body measurements, your workout program and stars, favorite exercises and your optional profile photo are stored with your account on our servers, so they are not lost when you change phones or use the web app. Your session key is stored encrypted on your device.',
+      'App data stored with your account',
+      'Weight, height, target weight, body measurements, sex and birth year, your workout program and stars, favorite exercises and your optional profile photo are stored with your account on our servers, so they are not lost when you change phones or use the web app. Your session key is stored encrypted on your device.',
     ),
     (
       'How we use your data',

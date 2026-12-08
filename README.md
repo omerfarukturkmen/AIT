@@ -113,11 +113,13 @@ geçmişi: `GET /analyses`. Aynı anda kullanıcı başına en fazla 3 analiz ya
   iOS Keychain, Android Keystore, web'de WebCrypto).
 - KVKK: Kullanıcı kendi videosunu (`DELETE /videos/{id}`) veya hesabını tüm
   video ve analizleriyle birlikte (`DELETE /auth/me`, Profil → "Hesabımı Sil")
-  kalıcı olarak silebilir.
+  kalıcı olarak silebilir. Silme için şifre ya da e-postaya gelen kod gerekir;
+  açık oturum tek başına yetmez.
 - `backend/test.db` ve `backend/uploaded_videos/` git'e eklenmemelidir.
 
 Uçlar: `POST /auth/register`, `POST /auth/login`, `GET /auth/me`,
-`POST /auth/logout`, `DELETE /auth/me` (`Authorization: Bearer <token>`). Şifreler PBKDF2-SHA256
+`POST /auth/logout`, `POST /auth/account-deletion/request`,
+`DELETE /auth/me` (gövdede `password` ya da `code`) (`Authorization: Bearer <token>`). Şifreler PBKDF2-SHA256
 ile hash'lenir.
 
 ### Canlıya çıkış (HTTPS)

@@ -251,7 +251,10 @@ def test_signed_token_without_server_session_is_rejected(client):
 
 def test_token_is_not_reusable_after_account_deletion(client):
     _, alice = _signup(client, "alice@example.com")
-    client.delete("/auth/me", headers=alice)
+    deleted = client.request(
+        "DELETE", "/auth/me", headers=alice, json={"password": "guclu1234"}
+    )
+    assert deleted.status_code == 200
 
     db = SessionLocal()
     assert db.query(models.AuthSession).count() == 0

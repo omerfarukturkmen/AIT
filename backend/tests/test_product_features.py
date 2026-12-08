@@ -250,10 +250,81 @@ def test_only_known_and_reasonably_small_documents_are_stored(client):
 def test_deleting_the_account_deletes_app_data(client):
     _, alice = _signup(client, "alice@example.com")
     client.put("/me/state/favorites", headers=alice, json={"data": ["squat"], "updated_at": 1})
-    assert client.delete("/auth/me", headers=alice).status_code == 200
+    deleted = client.request("DELETE", "/auth/me", headers=alice, json={"password": PASSWORD})
+    assert deleted.status_code == 200
     db = SessionLocal()
     assert db.query(models.UserState).count() == 0
     db.close()
+
+
+# --- Account deletion needs the password or an e-mailed code -------------
+
+
+def _delete(client, headers, **body):
+    return client.request("DELETE", "/auth/me", headers=headers, json=body or None)
+
+
+def _account_exists(email_address):
+    db = SessionLocal()
+    try:
+        return db.query(models.User).filter(models.User.username == email_address).count() == 1
+    finally:
+        db.close()
+
+
+def test_open_session_alone_cannot_delete_the_account(client):
+    _, alice = _signup(client, "alice@example.com")
+
+    assert _delete(client, alice).status_code == 400
+    assert _delete(client, alice, password="").status_code == 400
+    assert _delete(client, alice, password="yanlisSifre1").status_code == 400
+    assert _account_exists("alice@example.com")
+    assert client.get("/auth/me", headers=alice).status_code == 200
+
+
+def test_account_is_deleted_with_the_right_password(client):
+    _, alice = _signup(client, "alice@example.com")
+
+    assert _delete(client, alice, password=PASSWORD).status_code == 200
+    assert not _account_exists("alice@example.com")
+
+
+def test_wrong_password_attempts_are_limited(client):
+    _, alice = _signup(client, "alice@example.com")
+    statuses = [
+        _delete(client, alice, password=f"yanlis{i}abc").status_code for i in range(11)
+    ]
+    assert statuses[:10] == [400] * 10
+    assert statuses[10] == 429
+    assert _account_exists("alice@example.com")
+
+
+def test_account_is_deleted_with_an_emailed_code(client):
+    _, alice = _signup(client, "alice@example.com")
+    sent = client.post("/auth/account-deletion/request", headers=alice)
+    code = _latest_code()
+
+    assert sent.status_code == 202
+    wrong = "000000" if code != "000000" else "111111"
+    assert _delete(client, alice, code=wrong).status_code == 400
+    assert _account_exists("alice@example.com")
+    assert _delete(client, alice, code=code).status_code == 200
+    assert not _account_exists("alice@example.com")
+
+
+def test_other_codes_do_not_delete_the_account(client):
+    _, alice = _signup(client, "alice@example.com")
+    verification_code = _latest_code()  # sent at sign-up
+    client.post("/auth/password-reset/request", json={"email": "alice@example.com"})
+    reset_code = _latest_code()
+
+    assert _delete(client, alice, code=verification_code).status_code == 400
+    assert _delete(client, alice, code=reset_code).status_code == 400
+    assert _account_exists("alice@example.com")
+
+
+def test_deletion_code_needs_a_session(client):
+    assert client.post("/auth/account-deletion/request").status_code == 401
 
 
 def test_limits_concurrent_analyses_per_user(client, monkeypatch):
@@ -653,8 +724,9 @@ def test_account_deletion_removes_social_links_and_codes(client, providers):
     session = client.post("/auth/google", json={"id_token": _token()}).json()
     headers = {"Authorization": f"Bearer {session['access_token']}"}
     client.post("/auth/password-reset/request", json={"email": "ayse@gmail.com"})
+    client.post("/auth/account-deletion/request", headers=headers)
 
-    assert client.delete("/auth/me", headers=headers).status_code == 200
+    assert _delete(client, headers, code=_latest_code()).status_code == 200
 
     db = SessionLocal()
     assert db.query(models.SocialIdentity).count() == 0
@@ -749,3 +821,18 @@ def test_squat_and_lunge_mixups_name_the_right_exercise(tmp_path, monkeypatch, p
     assert caught.value.code == code
     assert caught.value.status_code == 422
     assert caught.value.user_message  # Turkish text for older apps
+
+
+def test_social_account_deletes_with_an_emailed_code(client, providers):
+    session = client.post("/auth/google", json={"id_token": _token()}).json()
+    headers = {"Authorization": f"Bearer {session['access_token']}"}
+    assert session["user"]["has_password"] is False
+
+    # No password to give: an empty or made-up one must not pass.
+    assert _delete(client, headers, password="").status_code == 400
+    assert _delete(client, headers, password="herhangi1").status_code == 400
+    assert _account_exists("ayse@gmail.com")
+
+    assert client.post("/auth/account-deletion/request", headers=headers).status_code == 202
+    assert _delete(client, headers, code=_latest_code()).status_code == 200
+    assert not _account_exists("ayse@gmail.com")

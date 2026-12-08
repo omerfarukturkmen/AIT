@@ -1419,7 +1419,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get progressLocalNote =>
-      'Weight and measurements are stored only on this device.';
+      'Your weight and measurements are stored with your account on our servers in Turkey, so they aren\'t lost when you change phones.';
 
   @override
   String get progressScoreTitle => 'Form score';
@@ -1789,6 +1789,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDeleted => 'Your account and all its data were deleted.';
 
   @override
+  String get settingsDeletePasswordPrompt =>
+      'Enter your password to confirm it\'s your account.';
+
+  @override
+  String settingsDeleteCodePrompt(String email) {
+    return 'To confirm it\'s your account, we\'ll send a code to $email.';
+  }
+
+  @override
+  String get settingsDeleteCodeSent =>
+      'We sent the code to your e-mail. It\'s valid for 15 minutes.';
+
+  @override
+  String get settingsDeleteUseCode => 'Forgot your password? E-mail me a code';
+
+  @override
+  String get settingsDeleteUsePassword => 'Confirm with my password';
+
+  @override
   String get settingsLegal => 'Legal';
 
   @override
@@ -1859,7 +1878,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailsBody =>
-      'Used only for your personal calculations and stored only on this device.';
+      'Used only for your personal calculations and stored with your account on our servers in Turkey.';
 
   @override
   String get sexLabel => 'Sex';

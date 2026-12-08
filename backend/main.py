@@ -16,6 +16,9 @@ from contextlib import asynccontextmanager
 from database import SessionLocal
 from account_recovery import router as account_router
 from auth import get_current_user, router as auth_router
+from pydantic import BaseModel, Field
+import account_recovery
+import auth
 from rate_limit import RateLimitExceeded, RateLimiter, client_ip
 from social_auth import router as social_router
 from user_state import router as user_state_router
@@ -560,11 +563,53 @@ def delete_video(
     return {"status": "success", "message": "Video ve analizleri silindi."}
 
 
+class DeleteAccountRequest(BaseModel):
+    """Proof that the account owner, not just someone holding an open
+    session, asks for the deletion: the password, or the code e-mailed by
+    POST /auth/account-deletion/request."""
+
+    password: str | None = Field(default=None, max_length=auth.MAX_PASSWORD_LENGTH)
+    code: str | None = Field(default=None, max_length=6)
+
+
+_delete_account_limiter = RateLimiter("delete-account", 10, 900)
+DELETE_NEEDS_PROOF = (
+    "Hesabını silmek için şifreni veya e-postana gönderilen kodu girmelisin."
+)
+
+
+def _confirm_account_owner(
+    db, user: models.User, request: DeleteAccountRequest | None
+) -> None:
+    """Raises unless the request carries the right password or code."""
+    _delete_account_limiter.check(str(user.id))
+    if request is not None and request.code:
+        if not account_recovery.check_code(
+            db, user, account_recovery.ACCOUNT_DELETION, request.code.strip()
+        ):
+            raise HTTPException(status_code=400, detail=account_recovery.INVALID_CODE)
+        return
+    if request is not None and request.password:
+        if not auth.verify_password(request.password, user.password_hash):
+            logger.warning("account deletion: wrong password user_id=%s", user.id)
+            raise HTTPException(status_code=400, detail="Şifre hatalı.")
+        return
+    raise HTTPException(status_code=400, detail=DELETE_NEEDS_PROOF)
+
+
 @app.delete("/auth/me")
-def delete_account(current_user: models.User = Depends(get_current_user)):
-    """KVKK: deletes the account together with every video and analysis."""
+def delete_account(
+    request: DeleteAccountRequest | None = None,
+    current_user: models.User = Depends(get_current_user),
+):
+    """KVKK: deletes the account together with every video and analysis.
+
+    An open session alone is not enough (a phone left unlocked must not
+    lose everything): the password or an e-mailed code is required."""
     db = SessionLocal()
     try:
+        user = db.get(models.User, current_user.id)
+        _confirm_account_owner(db, user, request)
         videos = (
             db.query(models.Video)
             .filter(models.Video.owner_id == current_user.id)

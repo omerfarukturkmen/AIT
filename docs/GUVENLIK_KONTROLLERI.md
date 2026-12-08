@@ -66,6 +66,24 @@ Testler: `backend/tests/test_auth.py`, `test_api_security.py`,
   `test_only_owner_can_delete_video_and_file_is_removed`,
   `test_delete_account_erases_all_user_data`, `auth_store_test.dart`.
 
+- **Bulunan:** "Hesabımı sil" yalnızca açık oturumla çalışıyordu: kilidi açık
+  bırakılan bir telefonda ya da çalınan bir oturumla hesap ve tüm videolar
+  geri dönüşsüz silinebiliyordu.
+- **Yapılan:** `DELETE /auth/me` artık gövdede şifre (`{"password": …}`) ya
+  da e-postaya gönderilen 6 haneli kod (`{"code": …}`) istiyor. Kodu
+  `POST /auth/account-deletion/request` gönderiyor; Google/Apple hesaplarının
+  şifresi olmadığı için onlar ve şifresini unutanlar bu yolu kullanıyor. Kod
+  yalnızca hesap silme için geçerli (doğrulama/sıfırlama kodu işe yaramaz),
+  15 dakika geçerli, 5 hatalı denemede kapanıyor; silme denemeleri kullanıcı
+  başına 15 dakikada 10 ile sınırlı. `GET /auth/me` yanıtındaki
+  `has_password` uygulamanın hangi yolu göstereceğini belirliyor.
+- **Test:** `test_open_session_alone_cannot_delete_the_account`,
+  `test_wrong_password_attempts_are_limited`,
+  `test_account_is_deleted_with_an_emailed_code`,
+  `test_other_codes_do_not_delete_the_account`,
+  `test_social_account_deletes_with_an_emailed_code`,
+  `delete_account_test.dart`.
+
 ## P0 — Şifre ve API anahtarları
 
 - **Bulunan:** Kodda API anahtarı yoktu. Ancak `backend/test.db` (bir

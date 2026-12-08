@@ -1418,7 +1418,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get progressLocalNote =>
-      'Kilo ve ölçü bilgileri yalnızca bu cihazda saklanır.';
+      'Kilo ve ölçü bilgilerin, telefon değiştirdiğinde kaybolmaması için hesabınla birlikte Türkiye\'deki sunucularımızda saklanır.';
 
   @override
   String get progressScoreTitle => 'Form puanı';
@@ -1787,6 +1787,26 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsDeleted => 'Hesabın ve tüm verilerin silindi.';
 
   @override
+  String get settingsDeletePasswordPrompt =>
+      'Hesabın sana ait olduğunu doğrulamak için şifreni gir.';
+
+  @override
+  String settingsDeleteCodePrompt(String email) {
+    return 'Hesabın sana ait olduğunu doğrulamak için $email adresine bir kod göndereceğiz.';
+  }
+
+  @override
+  String get settingsDeleteCodeSent =>
+      'Kod e-posta adresine gönderildi. 15 dakika geçerlidir.';
+
+  @override
+  String get settingsDeleteUseCode =>
+      'Şifremi hatırlamıyorum, e-postama kod gönder';
+
+  @override
+  String get settingsDeleteUsePassword => 'Şifremle onayla';
+
+  @override
   String get settingsLegal => 'Yasal';
 
   @override
@@ -1857,7 +1877,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get detailsBody =>
-      'Bu bilgiler sana özel hesaplamalar için kullanılır ve yalnızca bu cihazda saklanır.';
+      'Bu bilgiler yalnızca sana özel hesaplamalar için kullanılır ve hesabınla birlikte Türkiye\'deki sunucularımızda saklanır.';
 
   @override
   String get sexLabel => 'Cinsiyet';

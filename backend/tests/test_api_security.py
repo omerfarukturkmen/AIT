@@ -229,7 +229,10 @@ def test_delete_account_erases_all_user_data(client):
     alice_file = _upload(client, alice).json()["data"]["filename"]
     _upload(client, bob)
 
-    assert client.delete("/auth/me", headers=alice).status_code == 200
+    deleted = client.request(
+        "DELETE", "/auth/me", headers=alice, json={"password": "guclu1234"}
+    )
+    assert deleted.status_code == 200
 
     assert not os.path.exists(os.path.join(main.UPLOAD_FOLDER, alice_file))
     assert client.get("/auth/me", headers=alice).status_code == 401

@@ -695,7 +695,7 @@
   "detailMistakes": "Sık yapılan hatalar",
   "progressPageTitle": "Gelişim",
   "progressPageSubtitle": "Form puanını, kilonu ve ölçülerini takip et.",
-  "progressLocalNote": "Kilo ve ölçü bilgileri yalnızca bu cihazda saklanır.",
+  "progressLocalNote": "Kilo ve ölçü bilgilerin, telefon değiştirdiğinde kaybolmaması için hesabınla birlikte Türkiye'deki sunucularımızda saklanır.",
   "progressScoreTitle": "Form puanı",
   "progressScoreEmptyTitle": "Trend için en az 2 analiz gerekli",
   "progressScoreEmptyBody": "Birkaç analiz yaptıkça form puanının nasıl değiştiğini burada göreceksin.",
@@ -897,6 +897,18 @@
   "settingsDeleteBody": "Hesabın, yüklediğin tüm videolar ve analiz sonuçların kalıcı olarak silinecek. Bu işlem geri alınamaz.",
   "settingsDeleteAction": "Kalıcı olarak sil",
   "settingsDeleted": "Hesabın ve tüm verilerin silindi.",
+  "settingsDeletePasswordPrompt": "Hesabın sana ait olduğunu doğrulamak için şifreni gir.",
+  "settingsDeleteCodePrompt": "Hesabın sana ait olduğunu doğrulamak için {email} adresine bir kod göndereceğiz.",
+  "@settingsDeleteCodePrompt": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDeleteCodeSent": "Kod e-posta adresine gönderildi. 15 dakika geçerlidir.",
+  "settingsDeleteUseCode": "Şifremi hatırlamıyorum, e-postama kod gönder",
+  "settingsDeleteUsePassword": "Şifremle onayla",
   "settingsLegal": "Yasal",
   "settingsVersion": "AIT sürüm {version}",
   "@settingsVersion": {
@@ -956,7 +968,7 @@
   "menuSettingsBody": "Tema, dil ve hesap",
   "progressMyDetails": "Bilgilerim",
   "detailsTitle": "Kişisel bilgilerin",
-  "detailsBody": "Bu bilgiler sana özel hesaplamalar için kullanılır ve yalnızca bu cihazda saklanır.",
+  "detailsBody": "Bu bilgiler yalnızca sana özel hesaplamalar için kullanılır ve hesabınla birlikte Türkiye'deki sunucularımızda saklanır.",
   "sexLabel": "Cinsiyet",
   "sexFemale": "Kadın",
   "sexMale": "Erkek",

@@ -2507,7 +2507,7 @@ abstract class AppLocalizations {
   /// No description provided for @progressLocalNote.
   ///
   /// In tr, this message translates to:
-  /// **'Kilo ve ölçü bilgileri yalnızca bu cihazda saklanır.'**
+  /// **'Kilo ve ölçü bilgilerin, telefon değiştirdiğinde kaybolmaması için hesabınla birlikte Türkiye\'deki sunucularımızda saklanır.'**
   String get progressLocalNote;
 
   /// No description provided for @progressScoreTitle.
@@ -3140,6 +3140,36 @@ abstract class AppLocalizations {
   /// **'Hesabın ve tüm verilerin silindi.'**
   String get settingsDeleted;
 
+  /// No description provided for @settingsDeletePasswordPrompt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın sana ait olduğunu doğrulamak için şifreni gir.'**
+  String get settingsDeletePasswordPrompt;
+
+  /// No description provided for @settingsDeleteCodePrompt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın sana ait olduğunu doğrulamak için {email} adresine bir kod göndereceğiz.'**
+  String settingsDeleteCodePrompt(String email);
+
+  /// No description provided for @settingsDeleteCodeSent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod e-posta adresine gönderildi. 15 dakika geçerlidir.'**
+  String get settingsDeleteCodeSent;
+
+  /// No description provided for @settingsDeleteUseCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifremi hatırlamıyorum, e-postama kod gönder'**
+  String get settingsDeleteUseCode;
+
+  /// No description provided for @settingsDeleteUsePassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifremle onayla'**
+  String get settingsDeleteUsePassword;
+
   /// No description provided for @settingsLegal.
   ///
   /// In tr, this message translates to:
@@ -3245,7 +3275,7 @@ abstract class AppLocalizations {
   /// No description provided for @detailsBody.
   ///
   /// In tr, this message translates to:
-  /// **'Bu bilgiler sana özel hesaplamalar için kullanılır ve yalnızca bu cihazda saklanır.'**
+  /// **'Bu bilgiler yalnızca sana özel hesaplamalar için kullanılır ve hesabınla birlikte Türkiye\'deki sunucularımızda saklanır.'**
   String get detailsBody;
 
   /// No description provided for @sexLabel.

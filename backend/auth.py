@@ -218,6 +218,9 @@ def _user_payload(user: models.User) -> dict:
         "email": user.username,
         "full_name": user.full_name,
         "email_verified": bool(user.email_verified),
+        # Google/Apple accounts have none; the app then confirms account
+        # deletion with an e-mailed code instead of the password.
+        "has_password": bool(user.password_hash),
     }
 
 
