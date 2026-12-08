@@ -16,6 +16,7 @@ import 'package:flutter_application_1/features/progress/progress_page.dart';
 import 'package:flutter_application_1/features/program/program_page.dart';
 import 'package:flutter_application_1/data/exercise_catalog.dart';
 import 'package:flutter_application_1/features/analysis/set_collector_page.dart';
+import 'package:flutter_application_1/features/analysis/start_analysis.dart';
 import 'package:flutter_application_1/features/exercise_detail/exercise_detail_page.dart';
 import 'package:flutter_application_1/features/home/home_page.dart';
 import 'package:flutter_application_1/features/legal/legal_page.dart';
@@ -701,6 +702,50 @@ void main() {
     expect(find.text(trL10n.setsAnalyze(2)), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  for (final size in const [Size(400, 728), Size(390, 844)]) {
+    testWidgets('light sets page fits ${size.width.toInt()}x'
+        '${size.height.toInt()}; the compact back button pops', (
+      tester,
+    ) async {
+      setScreenSize(tester, size);
+      await tester.pumpWidget(
+        wrapApp(
+          Builder(
+            builder: (context) => Center(
+              child: TextButton(
+                key: const Key('open_sets'),
+                onPressed: () => StartAnalysis.fromGallery(
+                  context,
+                  ExerciseId.squat,
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('open_sets')));
+      await tester.pumpAndSettle();
+      expect(find.byType(SetCollectorPage), findsOneWidget);
+      expect(find.byKey(const Key('filming_tip')), findsOneWidget);
+      // The three sets and the fixed button are all on screen.
+      for (final n in [1, 2, 3]) {
+        expect(find.byKey(Key('slot_pick_$n')).hitTestable(), findsOneWidget);
+      }
+      expect(
+        find.byKey(const Key('sets_analyze')).hitTestable(),
+        findsOneWidget,
+      );
+      // 44 px touch area for the 38 px back button.
+      expect(tester.getSize(find.byType(BackButton)).width, 44);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(SetCollectorPage), findsNothing);
+    });
+  }
 
   testWidgets('dark mode keeps the standard sets page', (tester) async {
     setScreenSize(tester, _sizes['phone']!);

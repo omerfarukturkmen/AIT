@@ -293,10 +293,6 @@ class GlassTabPage extends StatelessWidget {
   /// Pull to refresh, when the page's data can be reloaded.
   final Future<void> Function()? onRefresh;
 
-  /// Fixed under the scrolling content, above the home indicator (a main
-  /// action). The content ends above it, never behind it.
-  final Widget? bottomBar;
-
   const GlassTabPage({
     super.key,
     required this.title,
@@ -304,7 +300,6 @@ class GlassTabPage extends StatelessWidget {
     this.subtitle,
     this.slivers = const [],
     this.onRefresh,
-    this.bottomBar,
   });
 
   @override
@@ -318,9 +313,8 @@ class GlassTabPage extends StatelessWidget {
 
     // A pushed page has no bottom bar below it: keep clear of the home
     // indicator.
-    final bottom = bottomBar != null
-        ? Gap.lg
-        : Gap.xxl + (canPop ? MediaQuery.paddingOf(context).bottom : 0);
+    final bottom =
+        Gap.xxl + (canPop ? MediaQuery.paddingOf(context).bottom : 0);
 
     final scroll = CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -383,43 +377,15 @@ class GlassTabPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: GlassTone.ground,
       body: MetalBackdrop(
-        child: _withBottomBar(
-          onRefresh == null
-              ? scroll
-              : RefreshIndicator(
-                  onRefresh: onRefresh!,
-                  color: GlassTone.ink,
-                  backgroundColor: Colors.white,
-                  child: scroll,
-                ),
-        ),
-      ),
-    );
-  }
-}
-
-extension on GlassTabPage {
-  Widget _withBottomBar(Widget content) {
-    final bar = bottomBar;
-    if (bar == null) return content;
-    return Column(
-      children: [
-        Expanded(child: content),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(Gap.lg, Gap.sm, Gap.lg, Gap.md),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: GlassTone.maxWidth,
-                ),
-                child: bar,
+        child: onRefresh == null
+            ? scroll
+            : RefreshIndicator(
+                onRefresh: onRefresh!,
+                color: GlassTone.ink,
+                backgroundColor: Colors.white,
+                child: scroll,
               ),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
