@@ -26,6 +26,7 @@ import 'package:flutter_application_1/features/settings/settings_page.dart';
 import 'package:flutter_application_1/l10n/form_issues.dart';
 import 'package:flutter_application_1/models/analysis_result_model.dart';
 import 'package:flutter_application_1/widgets/common.dart';
+import 'package:flutter_application_1/widgets/glass.dart';
 import 'package:flutter_application_1/widgets/page_scaffold.dart';
 import 'package:flutter_application_1/models/body_progress_model.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -445,6 +446,41 @@ void main() {
       await tester.tap(find.text(trL10n.programCongratsAction));
       await tester.pumpAndSettle();
       expect(find.text(trL10n.programStars(1)), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('light mode shows the glass program on a small phone', (
+      tester,
+    ) async {
+      setScreenSize(tester, const Size(320, 640));
+      await tester.pumpWidget(wrapApp(const ProgramPage()));
+      await tester.pumpAndSettle();
+      expect(find.byType(MetalBackdrop), findsOneWidget);
+      // Week summary and the three workouts are frosted panels.
+      expect(find.byType(FrostPanel), findsNWidgets(4));
+      expect(find.byKey(const Key('program_stars')), findsOneWidget);
+      // Wednesday is today and holds workout 2.
+      expect(find.text(trL10n.programToday), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('dark mode keeps the standard program page', (tester) async {
+      setScreenSize(tester, _sizes['phone']!);
+      await tester.pumpWidget(
+        wrapApp(const ProgramPage(), themeMode: ThemeMode.dark),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(PageScaffold), findsOneWidget);
+      expect(find.byType(MetalBackdrop), findsNothing);
+      for (final n in [1, 2, 3]) {
+        expect(find.byKey(Key('workout_$n')), findsOneWidget);
+      }
+      final box = find.byKey(const Key('done_1'));
+      await tester.ensureVisible(box);
+      await tester.pumpAndSettle();
+      await tester.tap(box);
+      await tester.pumpAndSettle();
+      expect(find.text(trL10n.programDaysDone(1, 3)), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

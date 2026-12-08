@@ -5,6 +5,7 @@ import '../../core/state/navigation_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/state/selected_exercise_store.dart';
 import '../../widgets/common.dart';
+import '../../widgets/glass.dart';
 import '../analysis/start_analysis.dart';
 import '../home/home_page.dart';
 import '../profile/profile_page.dart';
@@ -79,11 +80,11 @@ class MainNavigationPage extends StatelessWidget {
           key: NavigationStore.shellKey,
           endDrawer: const AppMenuDrawer(),
           // Light mode: the strip behind the floating bar matches the
-          // home page's metal backdrop.
+          // metal backdrop of the glass pages (home, program).
           backgroundColor:
-              tab == AppTab.home &&
+              (tab == AppTab.home || tab == AppTab.program) &&
                   Theme.of(context).brightness == Brightness.light
-              ? const Color(0xFFA9ADB5)
+              ? GlassTone.navStrip
               : null,
           body: body,
           bottomNavigationBar: Theme.of(context).brightness == Brightness.dark
