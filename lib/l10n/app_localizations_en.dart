@@ -1665,6 +1665,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileAccountSettings => 'Account settings';
 
   @override
+  String get historySubtitle =>
+      'Review all your analyses and track your progress.';
+
+  @override
+  String get historyStatTotal => 'Total analyses';
+
+  @override
+  String get historyStatBest => 'Best score';
+
+  @override
+  String get historyStatAverage => 'Average score';
+
+  @override
   String get achievementUnlocked => 'unlocked';
 
   @override

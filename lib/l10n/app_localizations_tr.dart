@@ -1662,6 +1662,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get profileAccountSettings => 'Hesap ayarları';
 
   @override
+  String get historySubtitle => 'Tüm analizlerini incele, gelişimini takip et.';
+
+  @override
+  String get historyStatTotal => 'Toplam analiz';
+
+  @override
+  String get historyStatBest => 'En iyi puan';
+
+  @override
+  String get historyStatAverage => 'Ortalama puan';
+
+  @override
   String get achievementUnlocked => 'kazanıldı';
 
   @override

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -14,6 +15,10 @@ abstract final class GlassTone {
   static const Color ink = AppTheme.ink;
   static const Color muted = Color(0xFF6B6B70);
   static const Color limeWash = Color(0xFFEDF8B8);
+
+  /// Secondary text on the frosted panels, dark enough for the grey glass
+  /// at the top of the backdrop.
+  static const Color body = Color(0xFF46464C);
   static const double radius = 22;
 
   /// Frosted glass for tiles and buttons: brighter at the top like light
@@ -282,11 +287,19 @@ class GlassTabPage extends StatelessWidget {
   final String? subtitle;
   final List<Widget> children;
 
+  /// Built lazily under [children] on the same width, for long lists.
+  final List<Widget> slivers;
+
+  /// Pull to refresh, when the page's data can be reloaded.
+  final Future<void> Function()? onRefresh;
+
   const GlassTabPage({
     super.key,
     required this.title,
     required this.children,
     this.subtitle,
+    this.slivers = const [],
+    this.onRefresh,
   });
 
   @override
@@ -298,50 +311,80 @@ class GlassTabPage extends StatelessWidget {
         !canPop &&
         MediaQuery.sizeOf(context).width < PageScaffold.wideBreakpoint;
 
-    return Scaffold(
-      backgroundColor: GlassTone.ground,
-      body: MetalBackdrop(
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverSafeArea(
-              bottom: false,
-              sliver: SliverPadding(
-                // A pushed page has no bottom bar below it: keep clear of
-                // the home indicator.
-                padding: EdgeInsets.fromLTRB(
-                  Gap.lg,
-                  Gap.md,
-                  Gap.lg,
-                  Gap.xxl +
-                      (canPop ? MediaQuery.paddingOf(context).bottom : 0),
-                ),
-                sliver: SliverToBoxAdapter(
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: GlassTone.maxWidth,
+    // A pushed page has no bottom bar below it: keep clear of the home
+    // indicator.
+    final bottom =
+        Gap.xxl + (canPop ? MediaQuery.paddingOf(context).bottom : 0);
+
+    final scroll = CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        SliverSafeArea(
+          bottom: false,
+          sliver: SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              Gap.lg,
+              Gap.md,
+              Gap.lg,
+              slivers.isEmpty ? bottom : 0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: GlassTone.maxWidth,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      GlassPageHeader(
+                        title: title,
+                        subtitle: subtitle,
+                        showBrandBar: showBrandBar,
+                        canPop: canPop,
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          GlassPageHeader(
-                            title: title,
-                            subtitle: subtitle,
-                            showBrandBar: showBrandBar,
-                            canPop: canPop,
-                          ),
-                          const SizedBox(height: Gap.lg),
-                          ...children,
-                        ],
-                      ),
-                    ),
+                      const SizedBox(height: Gap.lg),
+                      ...children,
+                    ],
                   ),
                 ),
               ),
             ),
-          ],
+          ),
         ),
+        for (final sliver in slivers)
+          SliverSafeArea(
+            top: false,
+            bottom: false,
+            // Same width as the header: phone width, centred on wide screens.
+            sliver: SliverLayoutBuilder(
+              builder: (context, constraints) => SliverPadding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: math.max(
+                    Gap.lg,
+                    (constraints.crossAxisExtent - GlassTone.maxWidth) / 2,
+                  ),
+                ),
+                sliver: sliver,
+              ),
+            ),
+          ),
+        if (slivers.isNotEmpty)
+          SliverToBoxAdapter(child: SizedBox(height: bottom)),
+      ],
+    );
+
+    return Scaffold(
+      backgroundColor: GlassTone.ground,
+      body: MetalBackdrop(
+        child: onRefresh == null
+            ? scroll
+            : RefreshIndicator(
+                onRefresh: onRefresh!,
+                color: GlassTone.ink,
+                backgroundColor: Colors.white,
+                child: scroll,
+              ),
       ),
     );
   }
@@ -806,6 +849,97 @@ class GlassSheet extends StatelessWidget {
           ),
           child: Material(type: MaterialType.transparency, child: child),
         ),
+      ),
+    );
+  }
+}
+
+/// Light lime square behind an icon, as on the home page.
+class GlassIconTile extends StatelessWidget {
+  final IconData icon;
+  final double size;
+  final Color color;
+
+  const GlassIconTile({
+    super.key,
+    required this.icon,
+    this.size = 52,
+    this.color = GlassTone.ink,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: GlassTone.limeWash,
+        borderRadius: BorderRadius.circular(size * 0.3),
+        border: Border.all(color: AppTheme.lime.withValues(alpha: 0.6)),
+      ),
+      child: Icon(icon, size: size * 0.5, color: color),
+    );
+  }
+}
+
+/// Frosted card with a lime icon, a title, a line of text and an optional
+/// lime action, centred.
+class GlassEmptyState extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String message;
+  final String? actionLabel;
+  final IconData? actionIcon;
+  final VoidCallback? onAction;
+
+  const GlassEmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.actionLabel,
+    this.actionIcon,
+    this.onAction,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return FrostPanel(
+      blur: false,
+      padding: const EdgeInsets.fromLTRB(Gap.lg, Gap.xl, Gap.lg, Gap.xl),
+      child: Column(
+        children: [
+          GlassIconTile(icon: icon, size: 56),
+          const SizedBox(height: Gap.md),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 18,
+              height: 1.25,
+              fontWeight: FontWeight.w800,
+              color: GlassTone.ink,
+            ),
+          ),
+          const SizedBox(height: Gap.xs),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 14,
+              height: 1.45,
+              color: GlassTone.body,
+            ),
+          ),
+          if (actionLabel != null) ...[
+            const SizedBox(height: Gap.lg),
+            GlassLimeButton(
+              label: actionLabel!,
+              icon: actionIcon,
+              onPressed: onAction,
+            ),
+          ],
+        ],
       ),
     );
   }

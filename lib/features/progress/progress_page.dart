@@ -1282,7 +1282,7 @@ class _DetailsSheetState extends State<_DetailsSheet> {
 
 /// Secondary text on the frosted panels, dark enough for the grey glass at
 /// the top of the backdrop.
-const Color _glassBody = Color(0xFF46464C);
+const Color _glassBody = GlassTone.body;
 
 const TextStyle _glassBodyStyle = TextStyle(
   fontSize: 13,
@@ -1350,7 +1350,7 @@ class _GlassCardTitle extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _GlassIconTile(icon: icon),
+        GlassIconTile(icon: icon),
         const SizedBox(width: Gap.md),
         Expanded(
           child: Column(
@@ -1376,28 +1376,6 @@ class _GlassCardTitle extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Light lime square behind an icon, as on the home page.
-class _GlassIconTile extends StatelessWidget {
-  final IconData icon;
-  final double size;
-
-  const _GlassIconTile({required this.icon, this.size = 52});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: GlassTone.limeWash,
-        borderRadius: BorderRadius.circular(size * 0.3),
-        border: Border.all(color: AppTheme.lime.withValues(alpha: 0.6)),
-      ),
-      child: Icon(icon, size: size * 0.5, color: GlassTone.ink),
     );
   }
 }
@@ -1450,65 +1428,6 @@ class _GlassHeading extends StatelessWidget {
                 ),
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Frosted card with a lime icon, a title, a line of text and an optional
-/// lime action, centred.
-class _GlassEmptyState extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String message;
-  final String? actionLabel;
-  final IconData? actionIcon;
-  final VoidCallback? onAction;
-
-  const _GlassEmptyState({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.message,
-    this.actionLabel,
-    this.actionIcon,
-    this.onAction,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return FrostPanel(
-      blur: false,
-      padding: const EdgeInsets.fromLTRB(Gap.lg, Gap.xl, Gap.lg, Gap.xl),
-      child: Column(
-        children: [
-          _GlassIconTile(icon: icon, size: 56),
-          const SizedBox(height: Gap.md),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 18,
-              height: 1.25,
-              fontWeight: FontWeight.w800,
-              color: GlassTone.ink,
-            ),
-          ),
-          const SizedBox(height: Gap.xs),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: _glassBodyStyle.copyWith(fontSize: 14, height: 1.45),
-          ),
-          if (actionLabel != null) ...[
-            const SizedBox(height: Gap.lg),
-            GlassLimeButton(
-              label: actionLabel!,
-              icon: actionIcon,
-              onPressed: onAction,
-            ),
-          ],
         ],
       ),
     );
@@ -1765,7 +1684,7 @@ class _GlassWeightSection extends StatelessWidget {
           onAction: () => _editDetails(context, body),
         ),
         if (current == null)
-          _GlassEmptyState(
+          GlassEmptyState(
             icon: Icons.monitor_weight_outlined,
             title: l10n.progressWeightEmptyTitle,
             message: l10n.progressWeightEmptyBody,
@@ -1945,7 +1864,7 @@ class _GlassScoreTrend extends StatelessWidget {
           children: [
             _GlassHeading(l10n.progressScoreTitle),
             if (results.length < 2)
-              _GlassEmptyState(
+              GlassEmptyState(
                 icon: Icons.show_chart_rounded,
                 title: l10n.progressScoreEmptyTitle,
                 message: l10n.progressScoreEmptyBody,
@@ -2000,7 +1919,7 @@ class _GlassMeasurementsSection extends StatelessWidget {
           onAction: () => _addMeasurement(context),
         ),
         if (summary.isEmpty)
-          _GlassEmptyState(
+          GlassEmptyState(
             key: const Key('measurements_empty'),
             icon: Icons.straighten_rounded,
             title: l10n.progressMeasurementsEmptyTitle,
@@ -2187,7 +2106,7 @@ class _GlassMeasurementPicker extends StatelessWidget {
                               onTap: () => Navigator.of(context).pop(type),
                               child: Row(
                                 children: [
-                                  const _GlassIconTile(
+                                  const GlassIconTile(
                                     icon: Icons.straighten_rounded,
                                     size: 40,
                                   ),

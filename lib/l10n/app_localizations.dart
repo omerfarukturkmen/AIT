@@ -2912,6 +2912,30 @@ abstract class AppLocalizations {
   /// **'Hesap ayarları'**
   String get profileAccountSettings;
 
+  /// No description provided for @historySubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm analizlerini incele, gelişimini takip et.'**
+  String get historySubtitle;
+
+  /// No description provided for @historyStatTotal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam analiz'**
+  String get historyStatTotal;
+
+  /// No description provided for @historyStatBest.
+  ///
+  /// In tr, this message translates to:
+  /// **'En iyi puan'**
+  String get historyStatBest;
+
+  /// No description provided for @historyStatAverage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ortalama puan'**
+  String get historyStatAverage;
+
   /// No description provided for @achievementUnlocked.
   ///
   /// In tr, this message translates to:

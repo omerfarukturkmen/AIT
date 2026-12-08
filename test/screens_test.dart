@@ -8,6 +8,7 @@ import 'package:flutter_application_1/core/state/body_progress_store.dart';
 import 'package:flutter_application_1/core/state/navigation_store.dart';
 import 'package:flutter_application_1/core/state/selected_exercise_store.dart';
 import 'package:flutter_application_1/core/state/workout_program_store.dart';
+import 'package:flutter_application_1/features/history/history_page.dart';
 import 'package:flutter_application_1/features/profile/profile_page.dart';
 import 'package:flutter_application_1/features/progress/progress_page.dart';
 import 'package:flutter_application_1/features/program/program_page.dart';
@@ -133,7 +134,18 @@ void main() {
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull, reason: page);
             if (page == 'history') {
-              expect(find.text(l10n.historyCount(3)), findsOneWidget);
+              // Light mode shows the count on the glass summary card.
+              if (theme == ThemeMode.light) {
+                expect(
+                  find.descendant(
+                    of: find.byKey(const Key('history_total')),
+                    matching: find.text('3'),
+                  ),
+                  findsOneWidget,
+                );
+              } else {
+                expect(find.text(l10n.historyCount(3)), findsOneWidget);
+              }
             }
             if (page == 'progress') {
               // Light mode titles the BMI card on the glass; dark mode has
@@ -197,7 +209,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('quick_history')));
     await tester.pumpAndSettle();
-    expect(find.text(trL10n.historyCount(3)), findsOneWidget);
+    // The glass history page (light mode) shows the count on its summary.
+    expect(find.text(trL10n.historyTitle), findsOneWidget);
+    expect(find.text(trL10n.historyStatTotal), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
@@ -721,6 +735,91 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('set_2')), findsOneWidget);
     expect(find.byKey(const Key('session_fatigue')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('light history: totals, filters, score colors and the detail '
+      'page on a small phone', (tester) async {
+    setScreenSize(tester, const Size(320, 568));
+    await tester.pumpWidget(wrapApp(const HistoryPage()));
+    await tester.pumpAndSettle();
+    expect(find.byType(PageScaffold), findsNothing);
+    expect(find.text(trL10n.historySubtitle), findsOneWidget);
+
+    // All analyses: 3, best 92, average (92 + 74 + 61) / 3 = 76.
+    String stat(String key) => tester.widget<Text>(find.byKey(Key(key))).data!;
+    expect(stat('history_total'), '3');
+    expect(stat('history_best'), '92');
+    expect(stat('history_average'), '76');
+
+    // Newest first, as stored; 92 is green, 74 orange, 61 orange.
+    final cards = find.byType(FrostPanel);
+    expect(find.text('92'), findsWidgets);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(find.text('61'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
+
+    // Push-ups only: one card; the totals stay those of all analyses.
+    await tester.tap(find.byKey(const Key('filter_pushUp')));
+    await tester.pumpAndSettle();
+    expect(find.text('74'), findsOneWidget);
+    expect(find.text('61'), findsNothing);
+    expect(stat('history_total'), '3');
+
+    // Plank has none: the message, the filters still there.
+    await tester.tap(find.byKey(const Key('filter_plank')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('history_no_match')), findsOneWidget);
+    expect(find.byKey(const Key('filter_all')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('filter_all')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('history_no_match')), findsNothing);
+    expect(cards, findsWidgets);
+
+    await tester.ensureVisible(find.text('74'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('74'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ResultPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('light history: loading, error and empty states', (
+    tester,
+  ) async {
+    setScreenSize(tester, _sizes['phone']!);
+    AnalysisHistoryStore.results.value = [];
+    AnalysisHistoryStore.status.value = HistoryStatus.loading;
+    await tester.pumpWidget(wrapApp(const HistoryPage()));
+    await tester.pump();
+    expect(find.byKey(const Key('history_loading')), findsOneWidget);
+    expect(find.byKey(const Key('history_total')), findsNothing);
+
+    AnalysisHistoryStore.status.value = HistoryStatus.ready;
+    await tester.pumpAndSettle();
+    expect(find.text(trL10n.homeEmptyTitle), findsOneWidget);
+    expect(find.text(trL10n.homeNewAnalysis), findsOneWidget);
+
+    AnalysisHistoryStore.status.value = HistoryStatus.error;
+    await tester.pumpAndSettle();
+    expect(find.text(trL10n.historyErrorTitle), findsOneWidget);
+    expect(find.text(trL10n.commonRetry), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dark mode keeps the standard history page', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(
+      wrapApp(const HistoryPage(), themeMode: ThemeMode.dark),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(PageScaffold), findsOneWidget);
+    expect(find.text(trL10n.historyCount(3)), findsOneWidget);
+    expect(find.byType(ChoiceChip), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
