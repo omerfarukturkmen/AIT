@@ -1684,6 +1684,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsLanguageBody => 'Uygulama dilini seç.';
 
   @override
+  String get setsFilmingTipTitle => 'Çekim önerisi';
+
+  @override
   String get achievementUnlocked => 'kazanıldı';
 
   @override

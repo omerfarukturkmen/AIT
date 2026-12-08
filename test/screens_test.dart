@@ -634,6 +634,89 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('light sets page: title, filming tip and three empty sets for '
+      'every exercise on a small phone', (tester) async {
+    setScreenSize(tester, const Size(320, 568));
+    for (final exercise in ExerciseId.values.where(
+      (e) => e.analysisSupported,
+    )) {
+      await tester.pumpWidget(
+        wrapApp(SetCollectorPage(key: ValueKey(exercise), exercise: exercise)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('${trL10n.setsTitle} · ${exercise.title(trL10n)}'),
+        findsOneWidget,
+      );
+      expect(find.text(trL10n.setsHint), findsOneWidget);
+      // Each exercise keeps its own tip.
+      expect(find.text(exercise.filmingTip(trL10n)), findsOneWidget);
+      for (final n in [1, 2, 3]) {
+        expect(find.byKey(Key('slot_pick_$n')), findsOneWidget);
+      }
+      final button = tester.widget<ButtonStyleButton>(
+        find.byKey(const Key('sets_analyze')),
+      );
+      expect(button.onPressed, isNull);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -800));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: exercise.name);
+    }
+  });
+
+  testWidgets('light sets page: chosen sets are marked, removing one keeps '
+      'the others in place', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    SetVideo video(String name) =>
+        SetVideo(bytes: Uint8List(2 * 1024 * 1024), fileName: name);
+    await tester.pumpWidget(
+      wrapApp(
+        SetCollectorPage(
+          exercise: ExerciseId.squat,
+          initialVideos: [
+            video('set1.mp4'),
+            video('a-very-long-file-name-from-the-gallery-${'x' * 60}.mp4'),
+            video('set3.mp4'),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(trL10n.setsAnalyze(3)), findsOneWidget);
+    expect(
+      tester
+          .widget<ButtonStyleButton>(find.byKey(const Key('sets_analyze')))
+          .onPressed,
+      isNotNull,
+    );
+    expect(find.byIcon(Icons.check_rounded), findsNWidgets(3));
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byKey(const Key('slot_remove_2')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('slot_pick_2')), findsOneWidget);
+    expect(find.textContaining('set1.mp4'), findsOneWidget);
+    expect(find.textContaining('set3.mp4'), findsOneWidget);
+    expect(find.byIcon(Icons.check_rounded), findsNWidgets(2));
+    expect(find.text(trL10n.setsAnalyze(2)), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dark mode keeps the standard sets page', (tester) async {
+    setScreenSize(tester, _sizes['phone']!);
+    await tester.pumpWidget(
+      wrapApp(
+        const SetCollectorPage(exercise: ExerciseId.lunge),
+        themeMode: ThemeMode.dark,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.byKey(const Key('filming_tip')), findsNothing);
+    expect(find.byKey(const Key('sets_analyze')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('added set videos can be removed before analyzing', (
     tester,
   ) async {

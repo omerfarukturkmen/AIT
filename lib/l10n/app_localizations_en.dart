@@ -1688,6 +1688,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageBody => 'Choose the app language.';
 
   @override
+  String get setsFilmingTipTitle => 'Filming tip';
+
+  @override
   String get achievementUnlocked => 'unlocked';
 
   @override

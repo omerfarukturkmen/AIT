@@ -2954,6 +2954,12 @@ abstract class AppLocalizations {
   /// **'Uygulama dilini seç.'**
   String get settingsLanguageBody;
 
+  /// No description provided for @setsFilmingTipTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çekim önerisi'**
+  String get setsFilmingTipTitle;
+
   /// No description provided for @achievementUnlocked.
   ///
   /// In tr, this message translates to:
