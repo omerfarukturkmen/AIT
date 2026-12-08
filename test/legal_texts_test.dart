@@ -13,8 +13,9 @@ void main() {
         'Veri sorumlusu', // identity of the controller
         'işlenme amaçları', // purposes
         'Toplama yöntemi ve hukuki sebepler', // method and legal grounds
+        'Yurt içi aktarım', // hosting in Turkey
+        'TREAS',
         'Yurt dışı aktarım', // transfers
-        'Hetzner Online GmbH',
         'Resend, Inc.',
         'Saklama süreleri', // retention
         '30 gün',
@@ -36,7 +37,9 @@ void main() {
     final tr = _all(explicitConsent, 'tr');
     expect(tr, contains('açık rıza veriyorum'));
     expect(tr, contains('geri alabileceğimi'));
-    expect(tr, contains('yurt dışına aktarılması'));
+    // Videos and health data stay in Turkey: nothing to consent to abroad.
+    expect(tr, contains('yurt dışına aktarılmaz'));
+    expect(tr, isNot(contains('yurt dışına aktarılması')));
     expect(explicitConsent['en']!.length, explicitConsent['tr']!.length);
   });
 }

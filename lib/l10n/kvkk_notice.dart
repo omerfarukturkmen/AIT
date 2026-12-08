@@ -64,9 +64,8 @@ final Map<String, List<KvkkSection>> kvkkNotice = {
     ),
     (
       '5. Kişisel verilerin aktarılması',
-      'Yurt içi aktarım: Kişisel verileriniz, KVKK 8. maddesine uygun olarak ve yalnızca kanuni bir talep veya yükümlülük bulunması hâlinde yetkili kamu kurum ve kuruluşları ile yargı mercilerine aktarılabilir.\n\n'
-          'Yurt dışı aktarım: Hizmetin sunulabilmesi için aşağıdaki hizmet sağlayıcılarıyla çalışılmaktadır ve bu nedenle kişisel verileriniz yurt dışına aktarılır:\n'
-          '• Hetzner Online GmbH (Almanya; sunucular Finlandiya, Avrupa Birliği): Uygulamanın barındırılması. Hesap bilgileri, videolar, analiz sonuçları, vücut takibi ve uygulama verileri bu sunucularda saklanır.\n'
+      'Yurt içi aktarım: Uygulama, Türkiye\'de (İstanbul) bulunan TREAS (Dokunmatik Ekran Teknolojileri Bilişim İnşaat Tic. Ltd. Şti.) veri merkezindeki sunucularda barındırılır. Hesap bilgileri, videolar, analiz sonuçları, vücut takibi ve uygulama verileri bu sunucularda, yurt içinde saklanır; barındırma hizmeti sağlayıcısı veri işleyen sıfatıyla hareket eder. Bunun dışında kişisel verileriniz, KVKK 8. maddesine uygun olarak ve yalnızca kanuni bir talep veya yükümlülük bulunması hâlinde yetkili kamu kurum ve kuruluşları ile yargı mercilerine aktarılabilir.\n\n'
+          'Yurt dışı aktarım: Videolarınız, sağlık verileriniz ve analiz sonuçlarınız yurt dışına aktarılmaz. Yalnızca aşağıdaki sınırlı durumlarda, hizmetin sunulabilmesi için kişisel verileriniz yurt dışına aktarılır:\n'
           '• Resend, Inc. (Amerika Birleşik Devletleri): E-posta gönderimi. Yalnızca e-posta adresiniz, adınız ve gönderilen doğrulama veya şifre sıfırlama kodu aktarılır.\n'
           '• Google LLC ve Apple Inc. (Amerika Birleşik Devletleri): Yalnızca bu sağlayıcılarla giriş yapmayı seçmeniz hâlinde, kimlik doğrulaması için.\n\n'
           'Bu ülkeler hakkında Kişisel Verileri Koruma Kurulu tarafından ilan edilmiş bir yeterlilik kararı bulunmadığından aktarımlar, KVKK 9. maddesinde öngörülen uygun güvencelerden Kurul tarafından ilan edilen standart sözleşmeler esas alınarak gerçekleştirilir; standart sözleşmeler imzalandıktan sonra beş iş günü içinde Kurum\'a bildirilir.\n\n'
@@ -173,9 +172,8 @@ final Map<String, List<KvkkSection>> kvkkNotice = {
     ),
     (
       '5. Transfers of personal data',
-      'Within Turkey: your personal data may be transferred to competent public authorities and courts only where there is a legal request or obligation, in line with KVKK Article 8.\n\n'
-          'Abroad: the service relies on the following providers, so your personal data is transferred abroad:\n'
-          '• Hetzner Online GmbH (Germany; servers in Finland, European Union): hosting. Account details, videos, analysis results, body tracking and app data are stored on these servers.\n'
+      'Within Turkey: the App is hosted on servers in a data center of TREAS (Dokunmatik Ekran Teknolojileri Bilişim İnşaat Tic. Ltd. Şti.) in Istanbul, Turkey. Account details, videos, analysis results, body tracking and app data are stored on these servers, within Turkey; the hosting provider acts as a data processor. Apart from this, your personal data may be transferred to competent public authorities and courts only where there is a legal request or obligation, in line with KVKK Article 8.\n\n'
+          'Abroad: your videos, health data and analysis results are not transferred abroad. Your personal data is transferred abroad only in the following limited cases, so that the service can be provided:\n'
           '• Resend, Inc. (United States): e-mail delivery. Only your e-mail address, name and the verification or reset code are transferred.\n'
           '• Google LLC and Apple Inc. (United States): only if you choose to sign in with them, for authentication.\n\n'
           'As the Personal Data Protection Board has not announced an adequacy decision for these countries, the transfers rely on the appropriate safeguards of KVKK Article 9, namely the standard contracts announced by the Board; signed standard contracts are notified to the Authority within five business days.\n\n'
@@ -244,7 +242,7 @@ final Map<String, List<KvkkSection>> explicitConsent = {
       '$_c tarafından hazırlanan KVKK Aydınlatma Metni\'ni okudum ve anladım. Bu kapsamda, özgür irademle ve bilgilendirilmiş olarak aşağıdaki işlemlere açık rıza veriyorum:\n\n'
           '1. Vücut görüntümü içeren egzersiz videolarımın, hareket formumun yapay zekâ ile analiz edilmesi amacıyla işlenmesi ve 30 gün boyunca saklanması.\n\n'
           '2. Boy, kilo, hedef kilo, vücut kitle indeksi, tahmini vücut yağ oranı, vücut ölçüleri ile cinsiyet ve doğum yılı gibi sağlık verilerimin vücut takibi ve gelişimimin gösterilmesi amacıyla işlenmesi ve hesabımla birlikte saklanması.\n\n'
-          '3. Bu verilerin, hizmetin sunulabilmesi için Avrupa Birliği\'nde (Finlandiya) bulunan Hetzner Online GmbH sunucularında saklanması suretiyle yurt dışına aktarılması.',
+          'Bu veriler Türkiye\'deki sunucularda saklanır ve yurt dışına aktarılmaz.',
     ),
     (
       'Rızanın geri alınması',
@@ -256,8 +254,8 @@ final Map<String, List<KvkkSection>> explicitConsent = {
       'Explicit Consent Text',
       'I have read and understood the KVKK Privacy Notice prepared by $_c. On this basis I freely give my informed, explicit consent to:\n\n'
           '1. the processing of my exercise videos, which show my body, to analyze my form with artificial intelligence, and their storage for 30 days;\n\n'
-          '2. the processing of my health data such as height, weight, target weight, body mass index, estimated body fat, body measurements, sex and birth year, to track my body and show my progress, and its storage with my account;\n\n'
-          '3. the transfer of this data abroad, by storing it on servers of Hetzner Online GmbH in the European Union (Finland), so that the service can be provided.',
+          '2. the processing of my health data such as height, weight, target weight, body mass index, estimated body fat, body measurements, sex and birth year, to track my body and show my progress, and its storage with my account.\n\n'
+          'This data is stored on servers in Turkey and is not transferred abroad.',
     ),
     (
       'Withdrawing consent',

@@ -37,7 +37,7 @@ final Map<String, List<LegalSection>> privacyPolicy = {
     ),
     (
       'Paylaşım',
-      'Verilerin yalnızca hizmeti çalıştırmak için gereken altyapı sağlayıcılarıyla ve yasal zorunluluk hâlinde yetkili makamlarla paylaşılır. Sunucularımız Avrupa Birliği\'nde (Finlandiya, Hetzner Online GmbH) bulunur; e-postalar Resend (ABD) altyapısıyla gönderilir. Bu nedenle verilerin yurt dışına aktarılır (KVKK m.9).',
+      'Verilerin yalnızca hizmeti çalıştırmak için gereken altyapı sağlayıcılarıyla ve yasal zorunluluk hâlinde yetkili makamlarla paylaşılır. Sunucularımız Türkiye\'de (İstanbul, TREAS) bulunur; hesap bilgilerin, videoların, sağlık ve analiz verilerin yurt içinde saklanır. E-postalar Resend (ABD) altyapısıyla gönderildiğinden yalnızca e-posta adresin, adın ve gönderilen kod yurt dışına aktarılır (KVKK m.9).',
     ),
     (
       'Hakların',
@@ -71,7 +71,7 @@ final Map<String, List<LegalSection>> privacyPolicy = {
     ),
     (
       'Sharing',
-      'Your data is shared only with infrastructure providers needed to run the service and with authorities where required by law. Our servers are in the European Union (Finland, Hetzner Online GmbH); e-mails are sent through Resend (USA). Your data is therefore transferred abroad (KVKK Art. 9).',
+      'Your data is shared only with infrastructure providers needed to run the service and with authorities where required by law. Our servers are in Turkey (Istanbul, TREAS); your account details, videos, health and analysis data are stored within Turkey. E-mails are sent through Resend (USA), so only your e-mail address, name and the code sent are transferred abroad (KVKK Art. 9).',
     ),
     (
       'Your rights',
