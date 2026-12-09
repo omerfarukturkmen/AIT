@@ -749,3 +749,21 @@ def test_squat_and_lunge_mixups_name_the_right_exercise(tmp_path, monkeypatch, p
     assert caught.value.code == code
     assert caught.value.status_code == 422
     assert caught.value.user_message  # Turkish text for older apps
+
+
+def test_apple_android_callback_redirects_to_app(client):
+    response = client.post(
+        "/auth/apple/callback",
+        content="code=abc&id_token=tok.en&user=%7B%22name%22%3A1%7D&extra=x",
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 307
+    location = response.headers["location"]
+    assert location.startswith("intent://callback?")
+    assert "code=abc" in location and "id_token=tok.en" in location
+    assert "user=%7B%22name%22%3A1%7D" in location
+    assert "extra" not in location
+    assert location.endswith(
+        "#Intent;package=com.ait.fitness;scheme=signinwithapple;end"
+    )

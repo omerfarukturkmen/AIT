@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
@@ -36,6 +38,32 @@ class _AuthPageState extends State<AuthPage> {
 
   late AuthMode _mode = widget.initialMode;
   bool _socialInProgress = false;
+  StreamSubscription<Future<AuthSession>>? _googleWebSignIns;
+
+  @override
+  void initState() {
+    super.initState();
+    // Web: Google's own button signs the user in; the session arrives here.
+    if (SocialSignIn.usesGoogleWebButton) {
+      _googleWebSignIns = SocialSignIn.googleWebSignIns().listen(
+        (pending) {
+          if (_socialInProgress) {
+            pending.ignore();
+            return;
+          }
+          _finishSocialSignIn(() => pending);
+        },
+        onError: (Object _) =>
+            _showSocialError(const AppException(ErrorKind.unknown)),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _googleWebSignIns?.cancel();
+    super.dispose();
+  }
 
   void _switchTo(AuthMode mode) => setState(() => _mode = mode);
 
@@ -65,20 +93,33 @@ class _AuthPageState extends State<AuthPage> {
       return;
     }
 
+    await _finishSocialSignIn(() => SocialSignIn.signIn(provider));
+  }
+
+  Future<void> _finishSocialSignIn(
+    Future<AuthSession?> Function() signIn,
+  ) async {
+    if (_socialInProgress) return;
+    final l10n = context.l10n;
     setState(() => _socialInProgress = true);
     try {
-      final session = await SocialSignIn.signIn(provider);
+      final session = await signIn();
       if (session == null || !mounted) return; // cancelled
       await AuthStore.save(session, remember: true);
       if (!mounted) return;
       _onAuthenticated(session, l10n.authWelcomeBack(session.user.firstName));
     } on AppException catch (error) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(error.message(l10n))));
+      _showSocialError(error);
     } finally {
       if (mounted) setState(() => _socialInProgress = false);
     }
+  }
+
+  void _showSocialError(AppException error) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(error.message(context.l10n))));
   }
 
   @override

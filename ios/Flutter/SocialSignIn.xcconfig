@@ -1,0 +1,6 @@
+// Google sign-in on iOS: Google returns to the app through a URL scheme
+// that is the iOS OAuth client id reversed. Replace the value below with
+// the "iOS URL scheme" shown for the iOS client in Google Cloud Console,
+// e.g. com.googleusercontent.apps.123456789012-abcdefg
+// (see docs/SOSYAL_GIRIS_KURULUMU.md).
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.REPLACE-WITH-IOS-CLIENT-ID
