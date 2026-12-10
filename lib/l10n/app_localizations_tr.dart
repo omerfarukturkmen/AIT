@@ -212,6 +212,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get deviceChangeAction => 'Bu cihaza taşı';
 
   @override
+  String get errorDailyLimit =>
+      'Ücretsiz kullanım hakkın bugünlük doldu. Hakların yarın yenilenecek.';
+
+  @override
+  String quotaRemaining(int remaining, int limit) {
+    return 'Bugün $remaining/$limit ücretsiz video hakkın kaldı.';
+  }
+
+  @override
+  String quotaUsedUp(int limit) {
+    return 'Ücretsiz kullanım hakkın bugünlük doldu. Her gün $limit ücretsiz video yükleyebilirsin; hakların yarın yenilenecek.';
+  }
+
+  @override
+  String quotaNotEnough(int remaining, int count) {
+    return 'Bugün $remaining ücretsiz video hakkın kaldı, $count set yükleyemezsin. Set sayısını azalt ya da yarın tekrar dene.';
+  }
+
+  @override
   String get exerciseSquat => 'Squat';
 
   @override

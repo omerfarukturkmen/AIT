@@ -26,6 +26,9 @@ enum ErrorKind {
 
   /// The account moved to another device; this session ended.
   deviceReplaced,
+
+  /// Free plan: today's videos are used up.
+  dailyLimit,
 }
 
 /// Error with a user-safe message in the current language.
@@ -80,6 +83,7 @@ class AppException implements Exception {
     'device_limit' => ErrorKind.deviceLimit,
     'device_replaced' => ErrorKind.deviceReplaced,
     'invalid_code' => ErrorKind.invalidCode,
+    'daily_limit' => ErrorKind.dailyLimit,
     _ => null,
   };
 
@@ -111,6 +115,7 @@ class AppException implements Exception {
       ErrorKind.deviceChangeRequired => l10n.errorDeviceChangeRequired,
       ErrorKind.deviceLimit => l10n.errorDeviceLimit,
       ErrorKind.deviceReplaced => l10n.errorDeviceReplaced,
+      ErrorKind.dailyLimit => l10n.errorDailyLimit,
     };
   }
 

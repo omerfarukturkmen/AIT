@@ -440,6 +440,30 @@ abstract class AppLocalizations {
   /// **'Bu cihaza taşı'**
   String get deviceChangeAction;
 
+  /// No description provided for @errorDailyLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ücretsiz kullanım hakkın bugünlük doldu. Hakların yarın yenilenecek.'**
+  String get errorDailyLimit;
+
+  /// No description provided for @quotaRemaining.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün {remaining}/{limit} ücretsiz video hakkın kaldı.'**
+  String quotaRemaining(int remaining, int limit);
+
+  /// No description provided for @quotaUsedUp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ücretsiz kullanım hakkın bugünlük doldu. Her gün {limit} ücretsiz video yükleyebilirsin; hakların yarın yenilenecek.'**
+  String quotaUsedUp(int limit);
+
+  /// No description provided for @quotaNotEnough.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün {remaining} ücretsiz video hakkın kaldı, {count} set yükleyemezsin. Set sayısını azalt ya da yarın tekrar dene.'**
+  String quotaNotEnough(int remaining, int count);
+
   /// No description provided for @exerciseSquat.
   ///
   /// In tr, this message translates to:

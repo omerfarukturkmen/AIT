@@ -15,6 +15,9 @@ os.environ.setdefault(
 )
 os.environ.setdefault("UPLOAD_FOLDER", os.path.join(_TMP_DIR, "uploads"))
 os.environ.setdefault("DEV_OUTBOX_DIR", os.path.join(_TMP_DIR, "outbox"))
+# Most tests upload more videos than the free plan allows in a day; the
+# quota tests set the real limit themselves.
+os.environ.setdefault("FREE_DAILY_VIDEOS", "1000")
 for _name in ("APP_ENV", "SMTP_HOST", "GOOGLE_CLIENT_IDS", "APPLE_CLIENT_IDS"):
     os.environ.pop(_name, None)
 

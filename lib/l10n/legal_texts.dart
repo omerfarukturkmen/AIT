@@ -86,7 +86,7 @@ final Map<String, List<LegalSection>> termsOfUse = {
   'tr': [
     (
       'Hizmet',
-      'AIT, yüklediğin egzersiz videolarını yapay zekâ ile analiz ederek form puanı ve geri bildirim sunar. Hizmeti kullanarak bu koşulları kabul etmiş olursun.',
+      'AIT, yüklediğin egzersiz videolarını yapay zekâ ile analiz ederek form puanı ve geri bildirim sunar. Ücretsiz kullanımda her gün 2 video yükleyebilirsin; hakların her gün gece yarısı (Türkiye saati) yenilenir, analizi başarısız olan video hakkından düşmez. Hizmeti kullanarak bu koşulları kabul etmiş olursun.',
     ),
     (
       'Sağlık uyarısı',
@@ -109,7 +109,7 @@ final Map<String, List<LegalSection>> termsOfUse = {
   'en': [
     (
       'The service',
-      'AIT analyzes the exercise videos you upload with AI and provides a form score and feedback. By using the service you accept these terms.',
+      'AIT analyzes the exercise videos you upload with AI and provides a form score and feedback. On the free plan you can upload 2 videos a day; they renew every day at midnight (Turkey time), and a video whose analysis fails does not count. By using the service you accept these terms.',
     ),
     (
       'Health notice',

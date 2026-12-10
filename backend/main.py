@@ -19,6 +19,7 @@ from auth import get_current_user, router as auth_router
 from pydantic import BaseModel, Field
 import account_recovery
 import auth
+import quota
 from rate_limit import RateLimitExceeded, RateLimiter, client_ip
 from social_auth import router as social_router
 from user_state import router as user_state_router
@@ -306,6 +307,8 @@ async def upload_video(
                 detail="Aynı anda en fazla 3 analiz yapılabilir. "
                 "Lütfen devam edenlerin bitmesini bekle.",
             )
+        # Free plan: a few videos a day (quota.py).
+        quota.check(db, current_user)
 
         # Never use the client filename on disk (path traversal / overwrites).
         stored_filename = f"{uuid.uuid4().hex}{file_extension}"
@@ -387,6 +390,8 @@ async def upload_video(
             set_index=set_index,
         )
         db.add(analysis)
+        db.flush()
+        quota.record(db, user_id, analysis.id)
         db.commit()
         response = {
             "status": "pending",
@@ -624,6 +629,7 @@ def delete_account(
             models.SocialIdentity,
             models.UserState,
             models.DeviceChange,
+            models.VideoUpload,
         ):
             db.query(table).filter(table.user_id == current_user.id).delete()
         db.query(models.User).filter(models.User.id == current_user.id).delete()
@@ -633,6 +639,16 @@ def delete_account(
 
     logger.info("account deleted user_id=%s", current_user.id)
     return {"status": "success", "message": "Hesabın ve tüm verilerin silindi."}
+
+
+@app.get("/me/video-quota")
+def video_quota(current_user: models.User = Depends(get_current_user)):
+    """Free plan: today's video limit and what is left of it."""
+    db = SessionLocal()
+    try:
+        return quota.status(db, current_user)
+    finally:
+        db.close()
 
 
 @app.get("/user-videos/{user_id}")

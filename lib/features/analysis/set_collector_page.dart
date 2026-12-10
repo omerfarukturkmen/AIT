@@ -5,10 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../app.dart';
+import '../../core/app_exception.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/api_service.dart';
 import '../../data/exercise_catalog.dart';
 import '../../data/video_shrink/video_shrink.dart';
 import '../../models/set_video.dart';
+import '../../models/video_quota.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/glass.dart';
 import '../../widgets/glow_card.dart';
@@ -49,7 +52,44 @@ class _SetCollectorPageState extends State<SetCollectorPage> {
   /// twice before this page is replaced.
   bool _starting = false;
 
+  /// Free plan: videos left today; null until known (or offline, where the
+  /// server still enforces the limit).
+  VideoQuota? _quota;
+
   List<SetVideo> get _videos => _slots.whereType<SetVideo>().toList();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadQuota();
+  }
+
+  Future<void> _loadQuota() async {
+    try {
+      final quota = await ApiService.fetchVideoQuota();
+      if (mounted) setState(() => _quota = quota);
+    } on AppException {
+      // Unknown: the upload itself reports a used-up day.
+    }
+  }
+
+  /// "2 of 2 free videos left today", for free users.
+  Widget? _quotaNote(Color color) {
+    final quota = _quota;
+    if (quota == null || quota.premium) return null;
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Gap.sm),
+      child: Text(
+        quota.remaining == 0
+            ? l10n.quotaUsedUp(quota.dailyLimit)
+            : l10n.quotaRemaining(quota.remaining, quota.dailyLimit),
+        key: const Key('sets_quota'),
+        textAlign: TextAlign.center,
+        style: context.text.bodySmall?.copyWith(color: color),
+      ),
+    );
+  }
 
   Future<void> _pick(int index) async {
     final l10n = context.l10n;
@@ -110,6 +150,23 @@ class _SetCollectorPageState extends State<SetCollectorPage> {
 
   void _analyze() {
     if (_starting) return;
+    // Free plan: say so before uploading anything, rather than after the
+    // first sets went up and the next one is refused.
+    final quota = _quota;
+    final count = _videos.length;
+    if (quota != null && !quota.allows(count)) {
+      final l10n = context.l10n;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            quota.remaining == 0
+                ? l10n.quotaUsedUp(quota.dailyLimit)
+                : l10n.quotaNotEnough(quota.remaining, count),
+          ),
+        ),
+      );
+      return;
+    }
     _starting = true;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
@@ -201,10 +258,17 @@ class _SetCollectorPageState extends State<SetCollectorPage> {
                     constraints: const BoxConstraints(
                       maxWidth: GlassTone.maxWidth,
                     ),
-                    child: _GlassAnalyzeButton(
-                      label: l10n.setsAnalyze(count),
-                      busy: busy,
-                      onPressed: count == 0 || busy ? null : _analyze,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ?_quotaNote(GlassTone.body),
+                        _GlassAnalyzeButton(
+                          label: l10n.setsAnalyze(count),
+                          busy: busy,
+                          onPressed: count == 0 || busy ? null : _analyze,
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -284,14 +348,20 @@ class _SetCollectorPageState extends State<SetCollectorPage> {
                 constraints: const BoxConstraints(
                   maxWidth: PageScaffold.maxContentWidth,
                 ),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    key: const Key('sets_analyze'),
-                    onPressed: count == 0 || _loading != null ? null : _analyze,
-                    icon: const Icon(Icons.insights_rounded),
-                    label: Text(l10n.setsAnalyze(count)),
-                  ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ?_quotaNote(context.tokens.textSecondary),
+                    FilledButton.icon(
+                      key: const Key('sets_analyze'),
+                      onPressed: count == 0 || _loading != null
+                          ? null
+                          : _analyze,
+                      icon: const Icon(Icons.insights_rounded),
+                      label: Text(l10n.setsAnalyze(count)),
+                    ),
+                  ],
                 ),
               ),
             ),

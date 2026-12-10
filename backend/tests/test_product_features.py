@@ -11,7 +11,7 @@ import subprocess
 import sys
 import textwrap
 import time
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import jwt
@@ -27,6 +27,7 @@ from tests.test_api_security import MP4_BYTES, _fake_analysis, _signup, _upload
 import account_recovery  # noqa: E402
 import ai_analyzer  # noqa: E402
 import analysis_jobs  # noqa: E402
+import quota  # noqa: E402
 import auth  # noqa: E402
 import mailer  # noqa: E402
 import main  # noqa: E402
@@ -43,6 +44,7 @@ def client(monkeypatch):
     for table in (
         models.UserState,
         models.DeviceChange,
+        models.VideoUpload,
         models.AnalysisResult,
         models.Video,
         models.AuthSession,
@@ -121,7 +123,7 @@ def test_migrations_upgrade_a_pre_auth_database(tmp_path):
     tables_after = {r[0] for r in con.execute("select name from sqlite_master")}
     assert "user_states" in tables_after
     assert con.execute("select version_num from alembic_version").fetchone() == (
-        "0007_device_binding",
+        "0008_free_video_quota",
     )
     con.close()
 
@@ -1006,3 +1008,105 @@ def test_web_app_may_send_device_headers_and_put(client):
     assert "PUT" in response.headers["access-control-allow-methods"]
     allowed = response.headers["access-control-allow-headers"].lower()
     assert "x-device-id" in allowed and "x-device-code" in allowed
+
+
+# --- Free plan: videos per day ---------------------------------------------
+
+
+@pytest.fixture()
+def free_plan(monkeypatch):
+    monkeypatch.setenv("FREE_DAILY_VIDEOS", "2")
+
+
+def _quota(client, headers):
+    return client.get("/me/video-quota", headers=headers).json()
+
+
+def test_free_users_upload_two_videos_a_day(client, free_plan):
+    _, alice = _signup(client, "alice@example.com")
+    assert _quota(client, alice)["remaining"] == 2
+
+    assert _upload(client, alice).status_code == 202
+    assert _quota(client, alice)["remaining"] == 1
+    assert _upload(client, alice).status_code == 202
+
+    third = _upload(client, alice)
+    assert third.status_code == 403
+    assert third.json()["detail"]["code"] == "daily_limit"
+    assert "yarın" in third.json()["detail"]["message"]
+    status = _quota(client, alice)
+    assert status == {**status, "premium": False, "daily_limit": 2, "used": 2, "remaining": 0}
+
+
+def test_each_user_has_their_own_videos(client, free_plan):
+    _, alice = _signup(client, "alice@example.com")
+    _, bob = _signup(client, "bob@example.com")
+    _upload(client, alice)
+    _upload(client, alice)
+    assert _upload(client, bob).status_code == 202
+
+
+def test_failed_analysis_gives_the_video_back(client, free_plan, monkeypatch):
+    def _too_short(*_args, **_kwargs):
+        raise ai_analyzer.AnalysisError("too short", status_code=422, code="video_too_short")
+
+    monkeypatch.setattr(ai_analyzer, "analyze_video", _too_short)
+    _, alice = _signup(client, "alice@example.com")
+    _upload(client, alice)
+    _upload(client, alice)
+
+    assert _quota(client, alice)["remaining"] == 2
+    assert _upload(client, alice).status_code == 202
+
+
+def test_deleting_a_video_does_not_give_it_back(client, free_plan):
+    _, alice = _signup(client, "alice@example.com")
+    first = _upload(client, alice).json()["data"]["video_id"]
+    _upload(client, alice)
+    assert client.delete(f"/videos/{first}", headers=alice).status_code == 200
+
+    assert _quota(client, alice)["remaining"] == 0
+    assert _upload(client, alice).status_code == 403
+
+
+def test_videos_come_back_the_next_day(client, free_plan):
+    _, alice = _signup(client, "alice@example.com")
+    _upload(client, alice)
+    _upload(client, alice)
+    db = SessionLocal()
+    for row in db.query(models.VideoUpload).all():
+        row.created_at = quota.day_start() - timedelta(minutes=1)
+    db.commit()
+    db.close()
+
+    assert _quota(client, alice)["remaining"] == 2
+    assert _upload(client, alice).status_code == 202
+
+
+def test_the_day_starts_at_midnight_in_turkey():
+    # 20:59 UTC is 23:59 in Turkey: the day began at 21:00 UTC the day before.
+    assert quota.day_start(datetime(2026, 12, 10, 20, 59)) == datetime(2026, 12, 9, 21, 0)
+    # 21:00 UTC is midnight in Turkey: a new day.
+    assert quota.day_start(datetime(2026, 12, 10, 21, 0)) == datetime(2026, 12, 10, 21, 0)
+
+
+def test_premium_members_have_no_daily_limit(client, free_plan):
+    user_id, alice = _signup(client, "alice@example.com")
+    db = SessionLocal()
+    db.get(models.User, user_id).premium_until = models.utcnow() + timedelta(days=30)
+    db.commit()
+    db.close()
+
+    for _ in range(3):
+        assert _upload(client, alice).status_code == 202
+    assert _quota(client, alice)["premium"] is True
+
+
+def test_deleting_the_account_deletes_its_upload_log(client, free_plan):
+    _, alice = _signup(client, "alice@example.com")
+    _upload(client, alice)
+    deleted = client.request("DELETE", "/auth/me", headers=alice, json={"password": PASSWORD})
+    assert deleted.status_code == 200
+    db = SessionLocal()
+    assert db.query(models.VideoUpload).count() == 0
+    db.close()

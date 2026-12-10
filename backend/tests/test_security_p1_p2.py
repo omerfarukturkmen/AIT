@@ -36,6 +36,7 @@ def client(monkeypatch):
     for table in (
         models.UserState,
         models.DeviceChange,
+        models.VideoUpload,
         models.AnalysisResult,
         models.Video,
         models.AuthSession,

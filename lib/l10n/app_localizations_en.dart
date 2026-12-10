@@ -213,6 +213,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceChangeAction => 'Move to this device';
 
   @override
+  String get errorDailyLimit =>
+      'You\'ve used today\'s free videos. They renew tomorrow.';
+
+  @override
+  String quotaRemaining(int remaining, int limit) {
+    return '$remaining of $limit free videos left today.';
+  }
+
+  @override
+  String quotaUsedUp(int limit) {
+    return 'You\'ve used today\'s free videos. You can upload $limit free videos every day; they renew tomorrow.';
+  }
+
+  @override
+  String quotaNotEnough(int remaining, int count) {
+    return 'You have $remaining free videos left today, not enough for $count sets. Pick fewer sets or try again tomorrow.';
+  }
+
+  @override
   String get exerciseSquat => 'Squat';
 
   @override

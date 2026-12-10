@@ -20,8 +20,11 @@ import traceback
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
+from sqlalchemy.orm import object_session
+
 import ai_analyzer
 import models
+import quota
 import video_convert
 import video_limits
 from database import SessionLocal
@@ -200,6 +203,10 @@ def _fail(
     analysis.feedback = message
     analysis.error_code = code
     analysis.completed_at = utcnow()
+    # A failed analysis does not use up a free video (quota.py).
+    session = object_session(analysis)
+    if session is not None:
+        quota.refund(session, analysis.id)
 
 
 def run_analysis(analysis_id: int) -> None:

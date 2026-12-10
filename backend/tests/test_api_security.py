@@ -78,7 +78,13 @@ def _fake_analysis(file_path, exercise_type, **kwargs):
 @pytest.fixture()
 def client(monkeypatch):
     db = SessionLocal()
-    for table in (models.AnalysisResult, models.Video, models.DeviceChange, models.User):
+    for table in (
+        models.AnalysisResult,
+        models.Video,
+        models.DeviceChange,
+        models.VideoUpload,
+        models.User,
+    ):
         db.query(table).delete()
     db.commit()
     db.close()

@@ -67,6 +67,37 @@
   "deviceChangeCodePrompt": "Hesabını bu cihaza taşımak için e-posta adresine gönderdiğimiz kodu gir. Taşıdığında diğer cihazdaki oturumun kapanır.",
   "deviceChangeLimitNote": "Cihaz 30 günde en fazla 2 kez değiştirilebilir.",
   "deviceChangeAction": "Bu cihaza taşı",
+  "errorDailyLimit": "Ücretsiz kullanım hakkın bugünlük doldu. Hakların yarın yenilenecek.",
+  "quotaRemaining": "Bugün {remaining}/{limit} ücretsiz video hakkın kaldı.",
+  "@quotaRemaining": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "quotaUsedUp": "Ücretsiz kullanım hakkın bugünlük doldu. Her gün {limit} ücretsiz video yükleyebilirsin; hakların yarın yenilenecek.",
+  "@quotaUsedUp": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "quotaNotEnough": "Bugün {remaining} ücretsiz video hakkın kaldı, {count} set yükleyemezsin. Set sayısını azalt ya da yarın tekrar dene.",
+  "@quotaNotEnough": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exerciseSquat": "Squat",
   "exercisePushUp": "Şınav",
   "exerciseBicepsCurl": "Biceps curl",

@@ -10,6 +10,7 @@ import '../core/state/auth_store.dart';
 import '../core/state/session_guard.dart';
 import '../models/analysis_result_model.dart';
 import '../models/pose_track.dart';
+import '../models/video_quota.dart';
 import 'exercise_catalog.dart';
 import 'upload/progress_upload.dart';
 
@@ -173,6 +174,18 @@ class ApiService {
       }
       await Future<void>.delayed(pollInterval);
     }
+  }
+
+  /// Free plan: today's video limit and what is left of it.
+  static Future<VideoQuota> fetchVideoQuota() async {
+    final response = await _send(
+      http.get(
+        Uri.parse('${ApiConfig.baseUrl}/me/video-quota'),
+        headers: authHeaders(),
+      ),
+      _requestTimeout,
+    );
+    return VideoQuota.fromJson(_json(response));
   }
 
   /// The signed-in user's completed analyses, newest first.

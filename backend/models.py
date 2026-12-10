@@ -35,6 +35,9 @@ class User(Base):
     # HMAC of the one device the account is registered to (see devices.py);
     # empty until the first sign-in that sends a device id.
     device_hash = Column(String)
+    # Paid membership: unlimited videos until then (UTC). Empty: free plan
+    # with a daily video limit (quota.py).
+    premium_until = Column(DateTime)
 
 
 class AuthSession(Base):
@@ -50,6 +53,22 @@ class AuthSession(Base):
     # Device the session was opened on; it stops working once the account
     # moves to another device.
     device_hash = Column(String)
+
+
+class VideoUpload(Base):
+    """One uploaded video, for the free plan's daily limit (quota.py).
+
+    Kept when the video is deleted, so deleting does not give the use back;
+    refunded when its analysis fails.
+    """
+
+    __tablename__ = "video_uploads"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    analysis_id = Column(Integer, index=True)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    refunded_at = Column(DateTime)
 
 
 class DeviceChange(Base):

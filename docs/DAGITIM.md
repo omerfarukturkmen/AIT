@@ -141,3 +141,15 @@ adres `.env` içindeki `WEB_ORIGINS` ile aynı olmalıdır.
   SQL
   ```
   Bir sonraki girişi yaptığı cihaz kayıtlı cihazı olur.
+- **Ücretsiz kullanım (günlük video hakkı):** Ücretli üyeliği olmayan
+  kullanıcılar günde `FREE_DAILY_VIDEOS` (varsayılan 2) video yükleyebilir;
+  gün Türkiye saatiyle gece yarısı yenilenir, analizi başarısız olan video
+  hakkı geri verir. Ödeme sistemi gelene kadar bir kullanıcıya elle ücretli
+  üyelik tanımlamak için (bitiş tarihi UTC):
+  ```bash
+  docker exec -i deploy-db-1 psql -U ait ait <<'SQL'
+  UPDATE users SET premium_until = now() + interval '30 days'
+  WHERE username = 'kullanici@ornek.com';
+  SQL
+  ```
+  Kaldırmak için `premium_until = NULL`.

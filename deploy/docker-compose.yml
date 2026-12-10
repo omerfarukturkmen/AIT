@@ -24,6 +24,8 @@ services:
       APPLE_ANDROID_PACKAGE: ${APPLE_ANDROID_PACKAGE:-com.ait.fitness}
       # One device per account: moves to a new device allowed in 30 days.
       MAX_DEVICE_CHANGES: ${MAX_DEVICE_CHANGES:-2}
+      # Free plan: videos per day (premium members have no limit).
+      FREE_DAILY_VIDEOS: ${FREE_DAILY_VIDEOS:-2}
       VIDEO_RETENTION_DAYS: ${VIDEO_RETENTION_DAYS:-30}
       # Concurrent video analyses; raise after upgrading the server's CPUs.
       ANALYSIS_WORKERS: ${ANALYSIS_WORKERS:-2}
