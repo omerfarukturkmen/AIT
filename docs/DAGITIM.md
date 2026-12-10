@@ -126,4 +126,18 @@ adres `.env` içindeki `WEB_ORIGINS` ile aynı olmalıdır.
   Birden fazla API kopyası için analizi bir iş kuyruğuna (Celery/RQ) ve hız
   sınırlarını Redis'e taşıyın.
 - **Gizli değerler:** `deploy/.env` git'e eklenmez; `AUTH_SECRET_KEY`
-  değiştirilirse tüm oturumlar kapanır.
+  değiştirilirse tüm oturumlar kapanır ve her hesap kayıtlı cihazında da
+  yeniden e-posta koduyla giriş yapmak zorunda kalır (cihaz kimlikleri bu
+  anahtarla özetlenir).
+- **Tek cihaz kuralı (destek):** Her hesap tek bir kayıtlı cihaza bağlıdır;
+  yeni cihaza geçiş e-posta koduyla olur ve 30 günde `MAX_DEVICE_CHANGES`
+  (varsayılan 2) kez yapılabilir. Telefonu bozulup hakkı dolan bir kullanıcı
+  için, kimliğini doğruladıktan sonra:
+  ```bash
+  docker exec -i deploy-db-1 psql -U ait ait <<'SQL'
+  UPDATE users SET device_hash = NULL WHERE username = 'kullanici@ornek.com';
+  DELETE FROM device_changes WHERE user_id =
+    (SELECT id FROM users WHERE username = 'kullanici@ornek.com');
+  SQL
+  ```
+  Bir sonraki girişi yaptığı cihaz kayıtlı cihazı olur.

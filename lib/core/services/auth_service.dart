@@ -6,6 +6,18 @@ import 'package:http/http.dart' as http;
 import '../../models/auth_session_model.dart';
 import '../api_config.dart';
 import '../app_exception.dart';
+import '../device_id.dart';
+import '../state/session_guard.dart';
+
+/// Asks for the e-mailed code when the account is registered to another
+/// device. [submit] retries the sign-in with the code; [resend] has a new
+/// code sent. Resolves to the sign-in response, or null if the user gives
+/// up.
+typedef DeviceChangePrompt =
+    Future<Map<String, dynamic>?> Function({
+      required Future<Map<String, dynamic>> Function(String code) submit,
+      required Future<void> Function() resend,
+    });
 
 /// Talks to the FastAPI `/auth` endpoints. Request bodies can contain the
 /// password, so they must never be logged.
@@ -19,22 +31,62 @@ class AuthService {
     if (token != null) 'Authorization': 'Bearer $token',
   };
 
+  /// Shows the device-change code sheet; set by the app.
+  static DeviceChangePrompt? deviceChangePrompt;
+
+  /// Sign-in requests carry this device's id: an account works on one
+  /// registered device, and moving it needs an e-mailed code.
+  static Future<Map<String, dynamic>> _signIn(
+    String path,
+    Map<String, dynamic> body, {
+    ErrorKind unauthorizedKind = ErrorKind.unauthorized,
+  }) async {
+    final deviceId = await DeviceId.get();
+    Future<Map<String, dynamic>> attempt([String? code]) => _request(
+      'POST',
+      path,
+      body: body,
+      unauthorizedKind: unauthorizedKind,
+      extraHeaders: {
+        'X-Device-Id': deviceId,
+        if (code != null) 'X-Device-Code': code.trim(),
+      },
+    );
+
+    try {
+      return await attempt();
+    } on AppException catch (error) {
+      final prompt = deviceChangePrompt;
+      if (error.kind != ErrorKind.deviceChangeRequired || prompt == null) {
+        rethrow;
+      }
+      final result = await prompt(
+        submit: attempt,
+        resend: () async {
+          try {
+            await attempt();
+          } on AppException catch (again) {
+            // The expected answer: a new code is on its way.
+            if (again.kind != ErrorKind.deviceChangeRequired) rethrow;
+          }
+        },
+      );
+      if (result == null) rethrow;
+      return result;
+    }
+  }
+
   /// [rememberMe] false asks the backend for a short (12 hour) session.
   static Future<AuthSession> login({
     required String email,
     required String password,
     bool rememberMe = true,
   }) async {
-    final data = await _request(
-      'POST',
-      '/auth/login',
-      body: {
-        'email': email.trim(),
-        'password': password,
-        'remember_me': rememberMe,
-      },
-      unauthorizedKind: ErrorKind.invalidCredentials,
-    );
+    final data = await _signIn('/auth/login', {
+      'email': email.trim(),
+      'password': password,
+      'remember_me': rememberMe,
+    }, unauthorizedKind: ErrorKind.invalidCredentials);
     return AuthSession.fromJson(data);
   }
 
@@ -43,15 +95,11 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    final data = await _request(
-      'POST',
-      '/auth/register',
-      body: {
-        'full_name': fullName.trim(),
-        'email': email.trim(),
-        'password': password,
-      },
-    );
+    final data = await _signIn('/auth/register', {
+      'full_name': fullName.trim(),
+      'email': email.trim(),
+      'password': password,
+    });
     return AuthSession.fromJson(data);
   }
 
@@ -61,10 +109,9 @@ class AuthService {
     required String idToken,
     String? fullName,
   }) async {
-    final data = await _request(
-      'POST',
+    final data = await _signIn(
       '/auth/$provider',
-      body: provider == 'apple'
+      provider == 'apple'
           ? {'identity_token': idToken, 'full_name': ?fullName}
           : {'id_token': idToken},
     );
@@ -78,7 +125,10 @@ class AuthService {
       final data = await _request('GET', '/auth/me', token: accessToken);
       return AuthUser.fromJson(data);
     } on AppException catch (error) {
-      if (error.kind == ErrorKind.unauthorized) return null;
+      if (error.kind == ErrorKind.unauthorized ||
+          error.kind == ErrorKind.deviceReplaced) {
+        return null;
+      }
       rethrow;
     }
   }
@@ -175,12 +225,14 @@ class AuthService {
     String? token,
     ErrorKind unauthorizedKind = ErrorKind.unauthorized,
     ErrorKind badRequestKind = ErrorKind.invalidInput,
+    Map<String, String>? extraHeaders,
   }) async {
     final http.Response response;
     final client = http.Client();
     try {
       final request = http.Request(method, _uri(path))
-        ..headers.addAll(_headers(token));
+        ..headers.addAll(_headers(token))
+        ..headers.addAll(extraHeaders ?? const {});
       if (body != null) request.body = jsonEncode(body);
       response = await http.Response.fromStream(
         await client.send(request).timeout(_timeout),
@@ -204,11 +256,16 @@ class AuthService {
     final status = response.statusCode;
     if (status >= 200 && status < 300) return json;
 
-    final detail = json['detail'] is String ? json['detail'] as String : null;
-    throw switch (status) {
-      401 => AppException(unauthorizedKind, detail),
-      400 => AppException(badRequestKind, detail),
-      _ => AppException.fromStatus(status, detail),
-    };
+    final (detail, code) = AppException.parseDetail(json['detail']);
+    final known = AppException.kindForServerCode(code);
+    final error = known != null
+        ? AppException(known, detail)
+        : switch (status) {
+            401 => AppException(unauthorizedKind, detail),
+            400 => AppException(badRequestKind, detail),
+            _ => AppException.fromStatus(status, detail),
+          };
+    unawaited(SessionGuard.report(error));
+    throw error;
   }
 }

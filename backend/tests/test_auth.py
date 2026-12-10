@@ -6,6 +6,8 @@ import sys
 from pathlib import Path
 
 import pytest
+
+from tests.conftest import DEVICE_HEADERS
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -41,7 +43,7 @@ def client():
     app = FastAPI()
     app.include_router(auth.router)
     app.dependency_overrides[auth.get_db] = override_get_db
-    with TestClient(app) as test_client:
+    with TestClient(app, headers=DEVICE_HEADERS) as test_client:
         test_client.session_factory = TestingSession
         yield test_client
 

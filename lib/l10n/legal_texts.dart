@@ -21,6 +21,7 @@ final Map<String, List<LegalSection>> privacyPolicy = {
           '• Egzersiz videoları: analiz için yüklediğin ya da kaydettiğin videolar. Videolar vücut görüntünü içerir.\n'
           '• Analiz sonuçları: form puanı, tekrar sayısı, açı ölçümleri ve tespit edilen form hataları.\n'
           '• Güvenlik kayıtları: hatalı giriş denemelerinde IP adresi.\n'
+          '• Cihaz kimliği: hesabının kayıtlı olduğu cihazı tanımak için uygulamanın kurulumda ürettiği rastgele bir kimliğin geri döndürülemez özeti ve cihaz değişikliği tarihleri. Cihazına ait başka bir bilgi içermez.\n'
           '• Google veya Apple ile giriş yaparsan bu sağlayıcının doğruladığı e-posta adresi, adın ve hesap kimliği.',
     ),
     (
@@ -55,6 +56,7 @@ final Map<String, List<LegalSection>> privacyPolicy = {
           '• Exercise videos: videos you upload or record for analysis. They contain images of your body.\n'
           '• Analysis results: form score, repetition count, angle measurements and detected form issues.\n'
           '• Security records: your IP address after failed sign-in attempts.\n'
+          '• Device ID: a one-way hash of a random ID the app creates when installed, used to recognise the device your account is registered to, and the dates of device changes. It holds no other information about your device.\n'
           '• If you sign in with Google or Apple: the e-mail address, name and account ID verified by that provider.',
     ),
     (
@@ -92,7 +94,7 @@ final Map<String, List<LegalSection>> termsOfUse = {
     ),
     (
       'Hesabın',
-      'Hesap bilgilerinin doğru olmasından ve şifreni gizli tutmaktan sen sorumlusun. Hesabını dilediğin zaman uygulamadan silebilirsin.',
+      'Hesap bilgilerinin doğru olmasından ve şifreni gizli tutmaktan sen sorumlusun. Üyelik kişiseldir: hesabın tek bir kayıtlı cihazda kullanılabilir ve başkalarıyla paylaşılamaz. Hesabını başka bir cihaza taşımak için e-postana gönderilen kod gerekir; bu en fazla 30 günde 2 kez yapılabilir. Hesabın paylaşıldığını tespit edersek hesabı askıya alabiliriz. Hesabını dilediğin zaman uygulamadan silebilirsin.',
     ),
     (
       'Kabul edilebilir kullanım',
@@ -115,7 +117,7 @@ final Map<String, List<LegalSection>> termsOfUse = {
     ),
     (
       'Your account',
-      'You are responsible for keeping your account details accurate and your password secret. You can delete your account in the app at any time.',
+      'You are responsible for keeping your account details accurate and your password secret. Memberships are personal: your account works on one registered device and may not be shared. Moving it to another device needs a code sent to your e-mail, at most twice in 30 days. If we find that an account is shared, we may suspend it. You can delete your account in the app at any time.',
     ),
     (
       'Acceptable use',

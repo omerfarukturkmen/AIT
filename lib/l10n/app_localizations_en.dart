@@ -183,6 +183,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorUnknown => 'Something went wrong. Please try again.';
 
   @override
+  String get errorDeviceChangeRequired =>
+      'This account is registered to another device. Enter the code we e-mailed you to move it here.';
+
+  @override
+  String get errorDeviceLimit =>
+      'This account has used its device changes for the last 30 days and can\'t move to a new device right now. Memberships are personal. Write to us if you need help.';
+
+  @override
+  String get errorDeviceReplaced =>
+      'Your account moved to another device, so you were signed out here. If this wasn\'t you, change your password now.';
+
+  @override
+  String get deviceChangeTitle => 'New device';
+
+  @override
+  String get deviceChangeBody =>
+      'Memberships are personal and work on one device. This account is currently registered to another device.';
+
+  @override
+  String get deviceChangeCodePrompt =>
+      'Enter the code we e-mailed you to move your account to this device. Your other device will be signed out.';
+
+  @override
+  String get deviceChangeLimitNote =>
+      'You can change devices at most twice in 30 days.';
+
+  @override
+  String get deviceChangeAction => 'Move to this device';
+
+  @override
   String get exerciseSquat => 'Squat';
 
   @override

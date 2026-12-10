@@ -16,6 +16,8 @@ from pathlib import Path
 
 import jwt
 import pytest
+
+from tests.conftest import DEVICE_HEADERS
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 
@@ -25,6 +27,7 @@ from tests.test_api_security import MP4_BYTES, _fake_analysis, _signup, _upload
 import account_recovery  # noqa: E402
 import ai_analyzer  # noqa: E402
 import analysis_jobs  # noqa: E402
+import auth  # noqa: E402
 import mailer  # noqa: E402
 import main  # noqa: E402
 import models  # noqa: E402
@@ -39,6 +42,7 @@ def client(monkeypatch):
     db = SessionLocal()
     for table in (
         models.UserState,
+        models.DeviceChange,
         models.AnalysisResult,
         models.Video,
         models.AuthSession,
@@ -52,7 +56,7 @@ def client(monkeypatch):
     for message in OUTBOX_DIR.glob("*.eml"):
         message.unlink()
     monkeypatch.setattr(ai_analyzer, "analyze_video", _fake_analysis)
-    with TestClient(main.app, raise_server_exceptions=False) as test_client:
+    with TestClient(main.app, raise_server_exceptions=False, headers=DEVICE_HEADERS) as test_client:
         yield test_client
 
 
@@ -117,7 +121,7 @@ def test_migrations_upgrade_a_pre_auth_database(tmp_path):
     tables_after = {r[0] for r in con.execute("select name from sqlite_master")}
     assert "user_states" in tables_after
     assert con.execute("select version_num from alembic_version").fetchone() == (
-        "0006_user_states",
+        "0007_device_binding",
     )
     con.close()
 
@@ -854,3 +858,151 @@ def test_apple_android_callback_redirects_to_app(client):
     assert location.endswith(
         "#Intent;package=com.ait.fitness;scheme=signinwithapple;end"
     )
+
+
+# --- One registered device per account ------------------------------------
+
+PHONE = {"X-Device-Id": "phone-aaaaaaaaaaaaaaaa"}
+TABLET = {"X-Device-Id": "tablet-bbbbbbbbbbbbbbbb"}
+LAPTOP = {"X-Device-Id": "laptop-cccccccccccccccc"}
+
+
+def _login_on(client, device, code=None, email_address="alice@example.com"):
+    headers = dict(device)
+    if code:
+        headers["X-Device-Code"] = code
+    return client.post(
+        "/auth/login",
+        json={"email": email_address, "password": PASSWORD},
+        headers=headers,
+    )
+
+
+def _bearer(response):
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+def _move(client, device):
+    """Signs in on a new device with the e-mailed code."""
+    refused = _login_on(client, device)
+    assert refused.status_code == 403
+    assert refused.json()["detail"]["code"] == "device_change_required"
+    return _login_on(client, device, code=_latest_code())
+
+
+def test_sign_in_needs_a_device_id(client):
+    _signup(client, "alice@example.com")
+    response = client.post(
+        "/auth/login",
+        json={"email": "alice@example.com", "password": PASSWORD},
+        headers={"X-Device-Id": ""},
+    )
+    assert response.status_code == 400
+    assert response.json()["detail"]["code"] == "device_id_missing"
+
+
+def test_account_stays_on_its_registered_device(client):
+    _signup(client, "alice@example.com")  # registers the test device
+    assert _login(client, "alice@example.com").status_code == 200
+
+    other = _login_on(client, PHONE)
+    assert other.status_code == 403
+    assert other.json()["detail"]["code"] == "device_change_required"
+    assert "e-posta" in other.json()["detail"]["message"]
+    # A wrong code does not move the account.
+    wrong = "000000" if _latest_code() != "000000" else "111111"
+    bad = _login_on(client, PHONE, code=wrong)
+    assert bad.status_code == 400
+    assert bad.json()["detail"]["code"] == "invalid_code"
+    assert _login(client, "alice@example.com").status_code == 200
+
+
+def test_moving_to_a_new_device_signs_out_the_old_one(client):
+    _, old = _signup(client, "alice@example.com")
+    assert client.get("/auth/me", headers=old).status_code == 200
+
+    moved = _move(client, PHONE)
+    assert moved.status_code == 200
+    assert client.get("/auth/me", headers=_bearer(moved)).status_code == 200
+
+    kicked = client.get("/auth/me", headers=old)
+    assert kicked.status_code == 401
+    assert kicked.json()["detail"]["code"] == "device_replaced"
+    # The old device needs the code too now.
+    assert _login(client, "alice@example.com").status_code == 403
+
+
+def test_device_changes_are_limited(client):
+    _signup(client, "alice@example.com")
+    assert _move(client, PHONE).status_code == 200
+    assert _move(client, TABLET).status_code == 200
+
+    refused = _login_on(client, LAPTOP)
+    assert refused.status_code == 403
+    assert refused.json()["detail"]["code"] == "device_limit"
+    # The current device still works.
+    assert _login_on(client, TABLET).status_code == 200
+
+
+def test_the_limit_counts_only_the_last_30_days(client):
+    _signup(client, "alice@example.com")
+    _move(client, PHONE)
+    _move(client, TABLET)
+    db = SessionLocal()
+    for change in db.query(models.DeviceChange).all():
+        change.created_at = models.utcnow() - timedelta(days=31)
+    db.commit()
+    db.close()
+
+    assert _move(client, LAPTOP).status_code == 200
+
+
+def test_sessions_from_before_device_registration_end(client):
+    user_id, _ = _signup(client, "alice@example.com")
+    db = SessionLocal()
+    token = auth.create_access_token(db, user_id)  # no device, as before
+    db.close()
+
+    response = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 401
+
+
+def test_social_sign_in_follows_the_device_rule(client, providers):
+    first = client.post("/auth/google", json={"id_token": _token()}, headers=PHONE)
+    assert first.status_code == 200
+
+    other = client.post("/auth/google", json={"id_token": _token()}, headers=TABLET)
+    assert other.status_code == 403
+    assert other.json()["detail"]["code"] == "device_change_required"
+    moved = client.post(
+        "/auth/google",
+        json={"id_token": _token()},
+        headers={**TABLET, "X-Device-Code": _latest_code()},
+    )
+    assert moved.status_code == 200
+    assert client.get("/auth/me", headers=_bearer(first)).status_code == 401
+
+
+def test_device_ids_are_not_stored(client):
+    _signup(client, "alice@example.com")
+    db = SessionLocal()
+    user = db.query(models.User).one()
+    sessions = db.query(models.AuthSession).all()
+    db.close()
+    stored = [user.device_hash, *(s.device_hash for s in sessions)]
+    assert all(value and "test-device" not in value for value in stored)
+
+
+def test_web_app_may_send_device_headers_and_put(client):
+    response = client.options(
+        "/me/state/body",
+        headers={
+            "Origin": "http://localhost:5050",
+            "Access-Control-Request-Method": "PUT",
+            "Access-Control-Request-Headers": "authorization,content-type,x-device-id,x-device-code",
+        },
+    )
+    assert response.status_code == 200
+    assert "PUT" in response.headers["access-control-allow-methods"]
+    allowed = response.headers["access-control-allow-headers"].lower()
+    assert "x-device-id" in allowed and "x-device-code" in allowed

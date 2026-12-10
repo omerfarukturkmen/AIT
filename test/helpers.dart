@@ -16,8 +16,10 @@ Widget wrapApp(
   Widget child, {
   Locale locale = const Locale('tr'),
   ThemeMode themeMode = ThemeMode.light,
+  GlobalKey<NavigatorState>? navigatorKey,
 }) {
   return MaterialApp(
+    navigatorKey: navigatorKey,
     theme: AppTheme.light(),
     darkTheme: AppTheme.dark(),
     themeMode: themeMode,

@@ -84,6 +84,26 @@ Testler: `backend/tests/test_auth.py`, `test_api_security.py`,
   `test_social_account_deletes_with_an_emailed_code`,
   `delete_account_test.dart`.
 
+- **Bulunan:** Tek üyelik birden fazla kişi tarafından aynı anda farklı
+  cihazlarda kullanılabiliyordu (ticari kayıp).
+- **Yapılan:** Her hesap tek bir kayıtlı cihaza bağlı (`backend/devices.py`).
+  Uygulama kurulumda rastgele bir cihaz kimliği üretip güvenli depoda
+  saklıyor ve girişte `X-Device-Id` başlığıyla gönderiyor; sunucu yalnızca
+  HMAC özetini tutuyor. Başka cihazdan giriş, şifre/Google/Apple doğru olsa
+  bile e-postaya gönderilen kodu (`X-Device-Code`) istiyor; kod girilince
+  hesap yeni cihaza taşınıyor ve eski cihazın oturumları bir sonraki
+  isteklerinde `device_replaced` ile kapanıyor. Taşıma 30 günde en fazla 2
+  kez (`MAX_DEVICE_CHANGES`). Bu kuraldan önce açılmış oturumlar geçersiz;
+  herkes bir kez yeniden giriş yapıyor. Web tarayıcı da ayrı cihaz sayılıyor.
+- **Ayrıca bulunan:** CORS `PUT` isteğine izin vermediği için web
+  uygulamasının kilo/program/favori/fotoğraf senkronu (`PUT /me/state`)
+  sessizce başarısız oluyordu; `PUT` ve cihaz başlıkları izinli listeye
+  eklendi.
+- **Test:** `test_account_stays_on_its_registered_device`,
+  `test_moving_to_a_new_device_signs_out_the_old_one`,
+  `test_device_changes_are_limited`, `test_social_sign_in_follows_the_device_rule`,
+  `test_web_app_may_send_device_headers_and_put`, `device_change_test.dart`.
+
 ## P0 — Şifre ve API anahtarları
 
 - **Bulunan:** Kodda API anahtarı yoktu. Ancak `backend/test.db` (bir

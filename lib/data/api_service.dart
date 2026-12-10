@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import '../core/api_config.dart';
 import '../core/app_exception.dart';
 import '../core/state/auth_store.dart';
+import '../core/state/session_guard.dart';
 import '../models/analysis_result_model.dart';
 import '../models/pose_track.dart';
 import 'exercise_catalog.dart';
@@ -32,19 +33,21 @@ class ApiService {
     return {'Authorization': 'Bearer $token'};
   }
 
-  static String? _detail(http.Response response) {
+  static (String?, String?) _detail(http.Response response) {
     try {
       final body = jsonDecode(utf8.decode(response.bodyBytes));
-      final detail = body is Map ? body['detail'] : null;
-      return detail is String ? detail : null;
+      return AppException.parseDetail(body is Map ? body['detail'] : null);
     } on FormatException {
-      return null;
+      return (null, null);
     }
   }
 
   static Map<String, dynamic> _json(http.Response response) {
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw AppException.fromStatus(response.statusCode, _detail(response));
+      final (message, code) = _detail(response);
+      final error = AppException.fromStatus(response.statusCode, message, code);
+      unawaited(SessionGuard.report(error));
+      throw error;
     }
     try {
       return jsonDecode(utf8.decode(response.bodyBytes))

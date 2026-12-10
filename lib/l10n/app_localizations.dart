@@ -392,6 +392,54 @@ abstract class AppLocalizations {
   /// **'Bir şeyler ters gitti. Lütfen tekrar dene.'**
   String get errorUnknown;
 
+  /// No description provided for @errorDeviceChangeRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hesap başka bir cihaza kayıtlı. Bu cihaza taşımak için e-postana gönderilen kodu girmelisin.'**
+  String get errorDeviceChangeRequired;
+
+  /// No description provided for @errorDeviceLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hesap son 30 günde cihaz değiştirme hakkını kullandı; şu an yeni bir cihaza taşınamaz. Üyelik kişiseldir. Yardım için bize yazabilirsin.'**
+  String get errorDeviceLimit;
+
+  /// No description provided for @errorDeviceReplaced.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın başka bir cihaza taşındı, bu cihazdaki oturumun kapandı. Bu sen değilsen hemen şifreni değiştir.'**
+  String get errorDeviceReplaced;
+
+  /// No description provided for @deviceChangeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni cihaz'**
+  String get deviceChangeTitle;
+
+  /// No description provided for @deviceChangeBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üyelik kişiseldir ve tek bir cihazda kullanılabilir. Bu hesap şu an başka bir cihaza kayıtlı.'**
+  String get deviceChangeBody;
+
+  /// No description provided for @deviceChangeCodePrompt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabını bu cihaza taşımak için e-posta adresine gönderdiğimiz kodu gir. Taşıdığında diğer cihazdaki oturumun kapanır.'**
+  String get deviceChangeCodePrompt;
+
+  /// No description provided for @deviceChangeLimitNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz 30 günde en fazla 2 kez değiştirilebilir.'**
+  String get deviceChangeLimitNote;
+
+  /// No description provided for @deviceChangeAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihaza taşı'**
+  String get deviceChangeAction;
+
   /// No description provided for @exerciseSquat.
   ///
   /// In tr, this message translates to:

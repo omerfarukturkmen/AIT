@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'core/app_navigator.dart';
 import 'core/state/app_settings_store.dart';
 import 'core/theme/app_theme.dart';
 import 'features/splash/splash_page.dart';
@@ -15,6 +16,7 @@ class MyApp extends StatelessWidget {
       valueListenable: AppSettingsStore.settings,
       builder: (context, settings, child) {
         return MaterialApp(
+          navigatorKey: AppNavigator.key,
           debugShowCheckedModeBanner: false,
           onGenerateTitle: (context) => AppLocalizations.of(context).appName,
           theme: AppTheme.light(),

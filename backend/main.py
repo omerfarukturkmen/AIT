@@ -186,8 +186,10 @@ app.add_middleware(
     if _allowed_origins
     else r"^http://(localhost|127\.0\.0\.1)(:\d+)?$",
     allow_credentials=False,
-    allow_methods=["GET", "POST", "DELETE"],
-    allow_headers=["Authorization", "Content-Type"],
+    # PUT: app data sync (/me/state). The device headers carry the
+    # one-device-per-account check (devices.py).
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["Authorization", "Content-Type", "X-Device-Id", "X-Device-Code"],
 )
 
 UPLOAD_FOLDER = analysis_jobs.UPLOAD_FOLDER
@@ -621,6 +623,7 @@ def delete_account(
             models.OneTimeCode,
             models.SocialIdentity,
             models.UserState,
+            models.DeviceChange,
         ):
             db.query(table).filter(table.user_id == current_user.id).delete()
         db.query(models.User).filter(models.User.id == current_user.id).delete()

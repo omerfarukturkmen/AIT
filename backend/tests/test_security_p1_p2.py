@@ -12,6 +12,8 @@ from datetime import timedelta
 from pathlib import Path
 
 import pytest
+
+from tests.conftest import DEVICE_HEADERS
 from fastapi.testclient import TestClient
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -33,6 +35,7 @@ def client(monkeypatch):
     db = SessionLocal()
     for table in (
         models.UserState,
+        models.DeviceChange,
         models.AnalysisResult,
         models.Video,
         models.AuthSession,
@@ -42,7 +45,7 @@ def client(monkeypatch):
     db.commit()
     db.close()
     monkeypatch.setattr(ai_analyzer, "analyze_video", _fake_analysis)
-    with TestClient(main.app, raise_server_exceptions=False) as test_client:
+    with TestClient(main.app, raise_server_exceptions=False, headers=DEVICE_HEADERS) as test_client:
         yield test_client
 
 

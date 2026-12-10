@@ -17,6 +17,15 @@ enum ErrorKind {
   analysisFailed,
   server,
   unknown,
+
+  /// The account is registered to another device; a code was e-mailed.
+  deviceChangeRequired,
+
+  /// The account changed devices too often recently.
+  deviceLimit,
+
+  /// The account moved to another device; this session ended.
+  deviceReplaced,
 }
 
 /// Error with a user-safe message in the current language.
@@ -31,7 +40,26 @@ class AppException implements Exception {
 
   const AppException(this.kind, [this.serverDetail, this.code]);
 
-  factory AppException.fromStatus(int status, [String? detail]) {
+  /// The backend's `detail`: a message, or `{code, message}` for errors the
+  /// app handles (the one-device rules).
+  static (String?, String?) parseDetail(Object? detail) {
+    if (detail is String) return (detail, null);
+    if (detail is Map) {
+      final message = detail['message'];
+      final code = detail['code'];
+      return (message is String ? message : null, code is String ? code : null);
+    }
+    return (null, null);
+  }
+
+  /// [serverCode] (from [parseDetail]) picks the kind where it is known.
+  factory AppException.fromStatus(
+    int status, [
+    String? detail,
+    String? serverCode,
+  ]) {
+    final known = kindForServerCode(serverCode);
+    if (known != null) return AppException(known, detail);
     final kind = switch (status) {
       400 => ErrorKind.invalidInput,
       401 => ErrorKind.unauthorized,
@@ -46,6 +74,14 @@ class AppException implements Exception {
     };
     return AppException(kind, status < 500 ? detail : null);
   }
+
+  static ErrorKind? kindForServerCode(String? code) => switch (code) {
+    'device_change_required' => ErrorKind.deviceChangeRequired,
+    'device_limit' => ErrorKind.deviceLimit,
+    'device_replaced' => ErrorKind.deviceReplaced,
+    'invalid_code' => ErrorKind.invalidCode,
+    _ => null,
+  };
 
   String message(AppLocalizations l10n) {
     final known = analysisFailureText(l10n, code);
@@ -72,6 +108,9 @@ class AppException implements Exception {
       ErrorKind.analysisFailed => l10n.errorAnalysisFailed,
       ErrorKind.server => l10n.errorServer,
       ErrorKind.unknown => l10n.errorUnknown,
+      ErrorKind.deviceChangeRequired => l10n.errorDeviceChangeRequired,
+      ErrorKind.deviceLimit => l10n.errorDeviceLimit,
+      ErrorKind.deviceReplaced => l10n.errorDeviceReplaced,
     };
   }
 

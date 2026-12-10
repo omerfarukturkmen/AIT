@@ -32,6 +32,9 @@ class User(Base):
     password_hash = Column(String)
     email_verified = Column(Boolean, nullable=False, default=False)
     created_at = Column(DateTime, default=utcnow)
+    # HMAC of the one device the account is registered to (see devices.py);
+    # empty until the first sign-in that sends a device id.
+    device_hash = Column(String)
 
 
 class AuthSession(Base):
@@ -44,6 +47,19 @@ class AuthSession(Base):
     user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
     created_at = Column(DateTime, nullable=False)
     expires_at = Column(DateTime, nullable=False)
+    # Device the session was opened on; it stops working once the account
+    # moves to another device.
+    device_hash = Column(String)
+
+
+class DeviceChange(Base):
+    """One move of an account to a new device; limits how often it happens."""
+
+    __tablename__ = "device_changes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
 
 
 class OneTimeCode(Base):

@@ -135,7 +135,10 @@ def _b64decode(value: str) -> bytes:
 
 
 def create_access_token(
-    db: Session, user_id: int, ttl: timedelta = REMEMBERED_SESSION_TTL
+    db: Session,
+    user_id: int,
+    ttl: timedelta = REMEMBERED_SESSION_TTL,
+    device_hash: str | None = None,
 ) -> str:
     """Stores a new server-side session and returns its signed token."""
     now = _utcnow()
@@ -143,7 +146,11 @@ def create_access_token(
     jti = secrets.token_urlsafe(24)
     db.add(
         models.AuthSession(
-            jti=jti, user_id=user_id, created_at=now, expires_at=expires_at
+            jti=jti,
+            user_id=user_id,
+            created_at=now,
+            expires_at=expires_at,
+            device_hash=device_hash,
         )
     )
     db.commit()
@@ -225,10 +232,18 @@ def _user_payload(user: models.User) -> dict:
 
 
 def session_response(
-    db: Session, user: models.User, ttl: timedelta = REMEMBERED_SESSION_TTL
+    db: Session,
+    user: models.User,
+    request: Request,
+    ttl: timedelta = REMEMBERED_SESSION_TTL,
 ) -> dict:
+    """Opens a session on the caller's device once the credentials were
+    checked; the account must be registered to that device (devices.py)."""
+    import devices
+
+    device = devices.register_device(db, user, request)
     return {
-        "access_token": create_access_token(db, user.id, ttl),
+        "access_token": create_access_token(db, user.id, ttl, device),
         "token_type": "bearer",
         "expires_in": int(ttl.total_seconds()),
         "user": _user_payload(user),
@@ -285,7 +300,7 @@ def register(
     from account_recovery import send_verification_after_signup
 
     send_verification_after_signup(db, user, background)
-    return session_response(db, user)
+    return session_response(db, user, http_request)
 
 
 def _recent_failures(key: str) -> list[float]:
@@ -328,7 +343,7 @@ def login(
     _failed_logins.pop(limiter_key, None)
     _purge_expired_sessions(db)
     ttl = REMEMBERED_SESSION_TTL if request.remember_me else SHORT_SESSION_TTL
-    return session_response(db, user, ttl)
+    return session_response(db, user, http_request, ttl)
 
 
 def _unauthorized() -> HTTPException:
@@ -357,6 +372,24 @@ def get_current_session(
     )
     if session is None or session.expires_at < _utcnow():
         raise _unauthorized()
+
+    # One device per account: sessions from before device registration, or
+    # of a device the account has since moved away from, end here.
+    user = db.get(models.User, session.user_id)
+    if session.device_hash is None or user is None:
+        raise _unauthorized()
+    if user.device_hash is None or not hmac.compare_digest(
+        user.device_hash, session.device_hash
+    ):
+        import devices
+
+        db.delete(session)
+        db.commit()
+        raise HTTPException(
+            status_code=401,
+            detail={"code": "device_replaced", "message": devices.REPLACED},
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     return session
 
 

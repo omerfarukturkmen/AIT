@@ -6,6 +6,7 @@ import '../../app.dart';
 import '../../core/app_exception.dart';
 import '../../core/services/social_sign_in.dart';
 import '../../core/state/auth_store.dart';
+import '../../core/state/session_guard.dart';
 import '../../core/state/app_settings_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/auth_session_model.dart';
@@ -43,6 +44,20 @@ class _AuthPageState extends State<AuthPage> {
   @override
   void initState() {
     super.initState();
+    // E.g. "your account moved to another device": say why we are here.
+    final notice = SessionGuard.takeNotice();
+    if (notice != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            key: const Key('session_notice'),
+            content: Text(notice.message(context.l10n)),
+            duration: const Duration(seconds: 10),
+          ),
+        );
+      });
+    }
     // Web: Google's own button signs the user in; the session arrives here.
     if (SocialSignIn.usesGoogleWebButton) {
       _googleWebSignIns = SocialSignIn.googleWebSignIns().listen(

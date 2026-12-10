@@ -128,6 +128,7 @@ def sign_in(
     claims: dict,
     name: str | None,
     remember_me: bool,
+    http_request: Request,
 ) -> dict:
     subject = str(claims["sub"])
     identity = (
@@ -172,7 +173,7 @@ def sign_in(
         raise HTTPException(status_code=401, detail="Hesap bulunamadı.")
 
     ttl = auth.REMEMBERED_SESSION_TTL if remember_me else auth.SHORT_SESSION_TTL
-    return auth.session_response(db, user, ttl)
+    return auth.session_response(db, user, http_request, ttl)
 
 
 @router.post("/google")
@@ -183,7 +184,9 @@ def google_sign_in(
 ):
     _social_limiter.check(client_ip(http_request))
     claims = verify_id_token("google", request.id_token)
-    return sign_in(db, "google", claims, claims.get("name"), request.remember_me)
+    return sign_in(
+        db, "google", claims, claims.get("name"), request.remember_me, http_request
+    )
 
 
 @router.post("/apple")
@@ -194,7 +197,9 @@ def apple_sign_in(
 ):
     _social_limiter.check(client_ip(http_request))
     claims = verify_id_token("apple", request.identity_token)
-    return sign_in(db, "apple", claims, request.full_name, request.remember_me)
+    return sign_in(
+        db, "apple", claims, request.full_name, request.remember_me, http_request
+    )
 
 
 # Fields of Apple's form post that the app needs (see the

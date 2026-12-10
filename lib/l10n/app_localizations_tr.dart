@@ -182,6 +182,36 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorUnknown => 'Bir şeyler ters gitti. Lütfen tekrar dene.';
 
   @override
+  String get errorDeviceChangeRequired =>
+      'Bu hesap başka bir cihaza kayıtlı. Bu cihaza taşımak için e-postana gönderilen kodu girmelisin.';
+
+  @override
+  String get errorDeviceLimit =>
+      'Bu hesap son 30 günde cihaz değiştirme hakkını kullandı; şu an yeni bir cihaza taşınamaz. Üyelik kişiseldir. Yardım için bize yazabilirsin.';
+
+  @override
+  String get errorDeviceReplaced =>
+      'Hesabın başka bir cihaza taşındı, bu cihazdaki oturumun kapandı. Bu sen değilsen hemen şifreni değiştir.';
+
+  @override
+  String get deviceChangeTitle => 'Yeni cihaz';
+
+  @override
+  String get deviceChangeBody =>
+      'Üyelik kişiseldir ve tek bir cihazda kullanılabilir. Bu hesap şu an başka bir cihaza kayıtlı.';
+
+  @override
+  String get deviceChangeCodePrompt =>
+      'Hesabını bu cihaza taşımak için e-posta adresine gönderdiğimiz kodu gir. Taşıdığında diğer cihazdaki oturumun kapanır.';
+
+  @override
+  String get deviceChangeLimitNote =>
+      'Cihaz 30 günde en fazla 2 kez değiştirilebilir.';
+
+  @override
+  String get deviceChangeAction => 'Bu cihaza taşı';
+
+  @override
   String get exerciseSquat => 'Squat';
 
   @override

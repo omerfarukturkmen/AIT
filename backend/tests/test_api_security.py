@@ -9,6 +9,8 @@ import types
 from pathlib import Path
 
 import pytest
+
+from tests.conftest import DEVICE_HEADERS
 from fastapi.testclient import TestClient
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -76,13 +78,13 @@ def _fake_analysis(file_path, exercise_type, **kwargs):
 @pytest.fixture()
 def client(monkeypatch):
     db = SessionLocal()
-    for table in (models.AnalysisResult, models.Video, models.User):
+    for table in (models.AnalysisResult, models.Video, models.DeviceChange, models.User):
         db.query(table).delete()
     db.commit()
     db.close()
     auth._failed_logins.clear()
     monkeypatch.setattr(ai_analyzer, "analyze_video", _fake_analysis)
-    with TestClient(main.app) as test_client:
+    with TestClient(main.app, headers=DEVICE_HEADERS) as test_client:
         yield test_client
 
 

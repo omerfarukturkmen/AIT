@@ -43,3 +43,9 @@ def _run_analysis_inline(monkeypatch):
 
     monkeypatch.setattr(analysis_jobs, "submit", analysis_jobs.run_analysis)
     yield
+
+
+# Every test client signs in from this device (one device per account,
+# see devices.py); tests of the device rules pass their own header.
+TEST_DEVICE = "test-device-0000000001"
+DEVICE_HEADERS = {"X-Device-Id": TEST_DEVICE}

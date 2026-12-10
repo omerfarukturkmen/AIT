@@ -29,6 +29,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 PASSWORD_RESET = "password_reset"
 EMAIL_VERIFICATION = "email_verification"
 ACCOUNT_DELETION = "account_deletion"
+DEVICE_CHANGE = "device_change"
 CODE_TTL = timedelta(minutes=15)
 MAX_CODE_ATTEMPTS = 5
 # A new code does not cancel the one before it: an e-mail that arrives late
@@ -138,6 +139,16 @@ def _code_email(code: str, purpose: str) -> tuple[str, str]:
         subject = "AIT şifre sıfırlama kodu / Password reset code"
         intro_tr = "Şifreni sıfırlamak için kodun"
         intro_en = "Your password reset code is"
+    elif purpose == DEVICE_CHANGE:
+        subject = "AIT yeni cihaz kodu / New device code"
+        intro_tr = (
+            "Hesabını yeni bir cihaza taşımak için kodun (taşıyınca diğer "
+            "cihazdaki oturumun kapanır; bu isteği sen yapmadıysan şifreni değiştir)"
+        )
+        intro_en = (
+            "Your code to move your account to a new device (your other "
+            "device will be signed out; if this wasn't you, change your password) is"
+        )
     elif purpose == ACCOUNT_DELETION:
         subject = "AIT hesap silme kodu / Account deletion code"
         intro_tr = (
