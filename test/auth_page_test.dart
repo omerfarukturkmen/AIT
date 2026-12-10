@@ -60,9 +60,9 @@ void main() {
     await _pumpAuthPage(tester);
 
     expect(find.text('Tekrar hoş geldin'), findsOneWidget);
-    expect(find.text('Google ile devam et'), findsOneWidget);
-    expect(find.text('Apple ile devam et'), findsOneWidget);
-    expect(find.text('veya'), findsOneWidget);
+    // Google/Apple are hidden until set up (see the test further below).
+    expect(find.text('Google ile devam et'), findsNothing);
+    expect(find.text('veya'), findsNothing);
 
     await _tapVisible(tester, find.byKey(const Key('login_submit')));
 
@@ -94,8 +94,8 @@ void main() {
 
     await _tapVisible(tester, find.text('Kayıt ol'));
     expect(find.text('Hesabını oluştur'), findsOneWidget);
-    expect(find.text('Google ile kayıt ol'), findsOneWidget);
-    expect(find.text('Apple ile kayıt ol'), findsOneWidget);
+    // Google/Apple are hidden until set up (see the test further below).
+    expect(find.text('Google ile kayıt ol'), findsNothing);
 
     await _tapVisible(tester, find.text('Giriş yap'));
     expect(find.text('Tekrar hoş geldin'), findsOneWidget);
