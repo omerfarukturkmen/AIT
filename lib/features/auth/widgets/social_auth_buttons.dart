@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../app.dart';
 import '../../../core/services/social_sign_in.dart';
 import '../../../core/theme/app_theme.dart';
+import 'google_web_button.dart'
+    if (dart.library.js_interop) 'google_web_button_web.dart';
 
 /// Google and Apple buttons styled after each brand's sign-in guidelines:
 /// Google uses the four-color "G" on a neutral surface; Apple uses a solid
@@ -27,16 +29,29 @@ class SocialAuthButtons extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SocialButton(
-          label: isSignUp ? l10n.authGoogleSignUp : l10n.authGoogleContinue,
-          logo: const GoogleLogo(size: 18),
-          background: isDark ? const Color(0xFF131314) : Colors.white,
-          foreground: isDark
-              ? const Color(0xFFE3E3E3)
-              : const Color(0xFF1F1F1F),
-          border: isDark ? const Color(0xFF8E918F) : const Color(0xFF747775),
-          onPressed: enabled ? () => onPressed(SocialProvider.google) : null,
-        ),
+        if (SocialSignIn.usesGoogleWebButton)
+          LayoutBuilder(
+            builder: (context, constraints) => IgnorePointer(
+              ignoring: !enabled,
+              child: googleWebButton(
+                isSignUp: isSignUp,
+                isDark: isDark,
+                width: constraints.maxWidth,
+                locale: Localizations.localeOf(context).languageCode,
+              ),
+            ),
+          )
+        else
+          _SocialButton(
+            label: isSignUp ? l10n.authGoogleSignUp : l10n.authGoogleContinue,
+            logo: const GoogleLogo(size: 18),
+            background: isDark ? const Color(0xFF131314) : Colors.white,
+            foreground: isDark
+                ? const Color(0xFFE3E3E3)
+                : const Color(0xFF1F1F1F),
+            border: isDark ? const Color(0xFF8E918F) : const Color(0xFF747775),
+            onPressed: enabled ? () => onPressed(SocialProvider.google) : null,
+          ),
         const SizedBox(height: Gap.md),
         _SocialButton(
           label: isSignUp ? l10n.authAppleSignUp : l10n.authAppleContinue,

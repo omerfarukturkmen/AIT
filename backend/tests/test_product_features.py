@@ -836,3 +836,21 @@ def test_social_account_deletes_with_an_emailed_code(client, providers):
     assert client.post("/auth/account-deletion/request", headers=headers).status_code == 202
     assert _delete(client, headers, code=_latest_code()).status_code == 200
     assert not _account_exists("ayse@gmail.com")
+
+
+def test_apple_android_callback_redirects_to_app(client):
+    response = client.post(
+        "/auth/apple/callback",
+        content="code=abc&id_token=tok.en&user=%7B%22name%22%3A1%7D&extra=x",
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 307
+    location = response.headers["location"]
+    assert location.startswith("intent://callback?")
+    assert "code=abc" in location and "id_token=tok.en" in location
+    assert "user=%7B%22name%22%3A1%7D" in location
+    assert "extra" not in location
+    assert location.endswith(
+        "#Intent;package=com.ait.fitness;scheme=signinwithapple;end"
+    )

@@ -8,14 +8,18 @@ Configuration (comma-separated client ids = accepted token audiences):
 - GOOGLE_CLIENT_IDS: OAuth client ids of the web, Android and iOS apps.
 - APPLE_CLIENT_IDS: iOS bundle id (com.ait.fitness) and, for web/Android,
   the Sign in with Apple Services ID.
+- APPLE_ANDROID_PACKAGE: Android app id that /auth/apple/callback hands
+  Apple's answer back to (default com.ait.fitness).
 Without them the endpoints answer 503 ("not configured").
 """
 
 import logging
 import os
+from urllib.parse import parse_qsl, urlencode
 
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -191,3 +195,32 @@ def apple_sign_in(
     _social_limiter.check(client_ip(http_request))
     claims = verify_id_token("apple", request.identity_token)
     return sign_in(db, "apple", claims, request.full_name, request.remember_me)
+
+
+# Fields of Apple's form post that the app needs (see the
+# sign_in_with_apple package's Android flow).
+_APPLE_CALLBACK_FIELDS = ("code", "id_token", "state", "user", "error")
+
+
+@router.post("/apple/callback", include_in_schema=False)
+async def apple_android_callback(http_request: Request):
+    """Return URL of the Sign in with Apple web flow on Android.
+
+    Apple posts its answer here (response_mode=form_post) from the Chrome
+    Custom Tab; this redirects to the app's signinwithapple://callback
+    activity with the same fields, and the app then calls /auth/apple with
+    the identity token. Nothing is trusted here: the token is verified there.
+    """
+    _social_limiter.check(client_ip(http_request))
+    body = (await http_request.body())[:16384].decode("utf-8", "replace")
+    fields = {
+        key: value
+        for key, value in parse_qsl(body, keep_blank_values=True)
+        if key in _APPLE_CALLBACK_FIELDS
+    }
+    package = os.environ.get("APPLE_ANDROID_PACKAGE", "com.ait.fitness").strip()
+    target = (
+        f"intent://callback?{urlencode(fields)}"
+        f"#Intent;package={package};scheme=signinwithapple;end"
+    )
+    return RedirectResponse(target, status_code=307)

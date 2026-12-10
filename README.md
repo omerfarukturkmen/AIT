@@ -159,8 +159,9 @@ olmalıdır; `http://` yalnızca yerel geliştirme içindir.
 | Parametre | Açıklama |
 | --- | --- |
 | `API_BASE_URL` | Backend adresi (varsayılan `http://127.0.0.1:8000`; Android emülatöründe `http://10.0.2.2:8000`). |
-| `GOOGLE_SERVER_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID` | Google ile giriş. |
+| `GOOGLE_SERVER_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID` | Google ile giriş (Android, iOS ve web). |
 | `APPLE_SIGN_IN_ENABLED` | `true` ise iOS/macOS'ta Apple ile giriş açılır. |
+| `APPLE_SERVICE_ID`, `APPLE_REDIRECT_URI` | Web ve Android'de Apple ile giriş (Services ID ve dönüş adresi). |
 
 - **Analiz edilebilen hareketler:** Squat ve şınav. Diğer egzersizler
   kütüphanede "Yakında" olarak görünür.

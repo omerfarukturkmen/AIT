@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../models/auth_session_model.dart';
 import '../app_exception.dart';
 import '../services/auth_service.dart';
+import '../services/social_sign_in.dart';
 import 'user_data.dart';
 
 class AuthStore {
@@ -101,6 +102,8 @@ class AuthStore {
     // Data is per user; don't show it to the next account.
     UserData.clearInMemory();
     await _clearStorage();
+    // A shared computer's next user should pick their own Google account.
+    await SocialSignIn.signOutGoogle();
     if (token != null) {
       // Revoke server-side too, so a copied token stops working.
       await AuthService.logout(token, allDevices: allDevices);

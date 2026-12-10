@@ -21,6 +21,7 @@ services:
       SMTP_FROM: ${SMTP_FROM}
       GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_IDS}
       APPLE_CLIENT_IDS: ${APPLE_CLIENT_IDS}
+      APPLE_ANDROID_PACKAGE: ${APPLE_ANDROID_PACKAGE:-com.ait.fitness}
       VIDEO_RETENTION_DAYS: ${VIDEO_RETENTION_DAYS:-30}
       # Concurrent video analyses; raise after upgrading the server's CPUs.
       ANALYSIS_WORKERS: ${ANALYSIS_WORKERS:-2}
