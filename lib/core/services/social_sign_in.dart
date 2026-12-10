@@ -43,6 +43,20 @@ class SocialSignIn {
     SocialProvider.apple => _isApplePlatform && SocialSignInConfig.appleEnabled,
   };
 
+  /// Providers to show on the sign-in and sign-up screens: only those that
+  /// work here, so no button ends in "not available yet". On iOS, Google is
+  /// offered only together with Apple: App Store Review Guideline 4.8 asks
+  /// apps with a third-party sign-in to offer Sign in with Apple as well.
+  static List<SocialProvider> get offered {
+    final google = isAvailable(SocialProvider.google);
+    final apple = isAvailable(SocialProvider.apple);
+    final iOS = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+    return [
+      if (google && (apple || !iOS)) SocialProvider.google,
+      if (apple) SocialProvider.apple,
+    ];
+  }
+
   /// Signs in with the provider and exchanges its ID token for an AIT
   /// session. Returns null if the user cancelled.
   static Future<AuthSession?> signIn(SocialProvider provider) async {

@@ -12,6 +12,8 @@
 	<string>AIT egzersiz videolarını sessiz kaydeder; bu izin yalnızca kamera kaydı altyapısı için tanımlıdır.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>AIT, analiz etmek istediğin egzersiz videosunu galerinden seçebilmen için fotoğraf arşivine erişir.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

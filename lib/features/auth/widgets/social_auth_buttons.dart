@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 /// Google and Apple buttons styled after each brand's sign-in guidelines:
 /// Google uses the four-color "G" on a neutral surface; Apple uses a solid
 /// black (light mode) or white (dark mode) button with the Apple logo.
+/// Only the providers in [SocialSignIn.offered] are shown.
 class SocialAuthButtons extends StatelessWidget {
   final bool isSignUp;
   final bool enabled;
@@ -23,33 +24,44 @@ class SocialAuthButtons extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final offered = SocialSignIn.offered;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SocialButton(
-          label: isSignUp ? l10n.authGoogleSignUp : l10n.authGoogleContinue,
-          logo: const GoogleLogo(size: 18),
-          background: isDark ? const Color(0xFF131314) : Colors.white,
-          foreground: isDark
-              ? const Color(0xFFE3E3E3)
-              : const Color(0xFF1F1F1F),
-          border: isDark ? const Color(0xFF8E918F) : const Color(0xFF747775),
-          onPressed: enabled ? () => onPressed(SocialProvider.google) : null,
-        ),
-        const SizedBox(height: Gap.md),
-        _SocialButton(
-          label: isSignUp ? l10n.authAppleSignUp : l10n.authAppleContinue,
-          logo: Icon(
-            Icons.apple,
-            size: 21,
-            color: isDark ? Colors.black : Colors.white,
+        if (offered.contains(SocialProvider.google))
+          _SocialButton(
+            label: isSignUp
+                ? l10n.authGoogleSignUp
+                : l10n.authGoogleContinue,
+            logo: const GoogleLogo(size: 18),
+            background: isDark ? const Color(0xFF131314) : Colors.white,
+            foreground: isDark
+                ? const Color(0xFFE3E3E3)
+                : const Color(0xFF1F1F1F),
+            border: isDark
+                ? const Color(0xFF8E918F)
+                : const Color(0xFF747775),
+            onPressed: enabled
+                ? () => onPressed(SocialProvider.google)
+                : null,
           ),
-          background: isDark ? Colors.white : Colors.black,
-          foreground: isDark ? Colors.black : Colors.white,
-          border: isDark ? Colors.white : Colors.black,
-          onPressed: enabled ? () => onPressed(SocialProvider.apple) : null,
-        ),
+        if (offered.length == 2) const SizedBox(height: Gap.md),
+        if (offered.contains(SocialProvider.apple))
+          _SocialButton(
+            label: isSignUp ? l10n.authAppleSignUp : l10n.authAppleContinue,
+            logo: Icon(
+              Icons.apple,
+              size: 21,
+              color: isDark ? Colors.black : Colors.white,
+            ),
+            background: isDark ? Colors.white : Colors.black,
+            foreground: isDark ? Colors.black : Colors.white,
+            border: isDark ? Colors.white : Colors.black,
+            onPressed: enabled
+                ? () => onPressed(SocialProvider.apple)
+                : null,
+          ),
       ],
     );
   }
